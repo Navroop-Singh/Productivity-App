@@ -1,14 +1,16 @@
 import "@/styles/globals.css";
 import MainNavbar from "@/components/MainNavbar";
+import EmptyPageLayout from "@/components/EmptyPageLayout";
 
 
 export default function App({ Component, pageProps }) {
   return (
     <div>
-      <MainNavbar />
-      <p>Hey there, my name is Ebenezer</p>
-      <p>Hey there, my name is Gurinder</p>
-      <p>Hey there, my name is Navroop</p>
+      <EmptyPageLayout>
+        <div className="app-container">
+          Hello world
+        </div>
+      </EmptyPageLayout>
     </div>
   );
 }
