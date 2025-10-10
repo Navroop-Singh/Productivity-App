@@ -1,11 +1,11 @@
 import "@/styles/globals.css";
+import HomeCarousel from "@/components/HomeCarousel";
 
 export default function App({ Component, pageProps }) {
   return (
     <div>
-      <p>Hey there, my name is Ebenezer</p>
-      <p>Hey there, my name is Gurinder</p>
-      <p>Hey there, my name is Navroop</p>
+      <HomeCarousel />
+      
     </div>
   );
 }
