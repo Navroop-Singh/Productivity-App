@@ -33,7 +33,6 @@ const EmptyPageLayout = ({ children }) => {
                 }
                 .content-placeholder {
                     background-color: white;
-                    border: 1px solid #000;
                     border-radius: 8px;
                     padding: 2rem;
                     width: 80%;
