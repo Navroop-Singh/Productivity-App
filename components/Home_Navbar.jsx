@@ -9,35 +9,27 @@ const Home_Navbar = () => {
   return (
     <>
       <nav className="navbar">
-
+        {/* ---------- Left: Logo ---------- */}
         <div className="navbar-logo">
-          <Image src={logo} alt="Logo" width={72} height={65} />
-          <span className="navbar-title">Pancake Productivity</span>
+          <Image src={logo} alt="Logo" width={60} height={55} />
+          <span className="navbar-title">Pancake Productivity</span>
         </div>
 
-       
+        {/* ---------- Center: Links ---------- */}
         <ul className={`navbar-links ${menuOpen ? "active" : ""}`}>
           <li><a href="#features">Features</a></li>
-          <li><a href="#about">About Us</a></li>
-          <li><a href="#contact">Contact Us</a></li>
-          <li className="mobile-only">
-            <button className="signin-btn">Sign In</button>
-          </li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#contact">Contact Us</a></li>
+          <li className="show-mobile"><a href="#signin">Sign In</a></li>
         </ul>
 
-        {/* Buttons + Hamburger */}
-        <div className="navbar-buttons">
-          <button className="getstarted-btn">Get Started</button>
+        {/* ---------- Right: Buttons + Hamburger ---------- */}
+        <div className="navbar-actions">
+          <button className="signin-btn hide-mobile">Sign In</button>
+          <button className="getstarted-btn">Get Started</button>
 
-          {/* Hamburger icon for mobile only */}
           <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
-            <Image
-              src={hamburger}
-              alt="Menu"
-              width={30}
-              height={30}
-              className="hamburger-icon"
-            />
+            <Image src={hamburger} alt="Menu" width={26} height={26} />
           </div>
         </div>
       </nav>
@@ -45,25 +37,25 @@ const Home_Navbar = () => {
       <style jsx>{`
         .navbar {
           width: 100%;
-          max-width: 1920px;
-          height: 84px;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          background-color: #ffffff;
+          background: #fff;
+          height: 72px;
           padding: 0 40px;
           box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-          font-family: "Roboto", sans-serif;
           position: sticky;
           top: 0;
           z-index: 1000;
+          font-family: "Roboto", sans-serif;
         }
 
-        
+        /* ---------- Left ---------- */
         .navbar-logo {
           display: flex;
           align-items: center;
-          gap: 20px;
+          gap: 8px;
+          flex-shrink: 0;
         }
 
         .navbar-title {
@@ -71,33 +63,43 @@ const Home_Navbar = () => {
           font-weight: 400;
           color: #302640;
           white-space: nowrap;
+          line-height: 1;
         }
 
-       
+        /* ---------- Center Links ---------- */
         .navbar-links {
+          flex: 1;
           list-style: none;
           display: flex;
+          align-items: center;
+          justify-content: center;
           gap: 40px;
           font-size: 20px;
           font-weight: 400;
+          font-family: "Roboto", sans-serif;
+
+          /* optical centering tweak */
+          position: relative;
+          right: 25px;
         }
 
         .navbar-links a {
           text-decoration: none;
           color: #2b2431;
           transition: color 0.2s ease;
-          white-space: nowrap;
+          font-size: 20px;
         }
 
         .navbar-links a:hover {
           color: #8a74b3;
         }
 
-       
-        .navbar-buttons {
+        /* ---------- Right ---------- */
+        .navbar-actions {
           display: flex;
           align-items: center;
-          gap: 25px;
+          gap: 12px;
+          flex-shrink: 0;
         }
 
         .signin-btn {
@@ -105,8 +107,8 @@ const Home_Navbar = () => {
           border: none;
           color: #2b2431;
           cursor: pointer;
-          transition: color 0.2s ease;
-          white-space: nowrap;
+          font-size: 20px;
+          font-family: "Roboto", sans-serif;
         }
 
         .signin-btn:hover {
@@ -115,12 +117,13 @@ const Home_Navbar = () => {
 
         .getstarted-btn {
           background-color: #9b84c7;
-          color: white;
+          color: #fff;
           border: none;
-          padding: 10px 22px;
-          border-radius: 8px;
+          padding: 10px 20px;
+          border-radius: 6px;
           cursor: pointer;
-          transition: background-color 0.2s ease;
+          font-size: 20px;
+          font-family: "Roboto", sans-serif;
           white-space: nowrap;
         }
 
@@ -128,52 +131,79 @@ const Home_Navbar = () => {
           background-color: #8a74b3;
         }
 
-        /* Hamburger Image for mobile (hidden on desktop) */
         .hamburger {
           display: none;
+          align-items: center;
           cursor: pointer;
+          flex-shrink: 0;
         }
 
-        /* Mobile Layout */
-        @media (max-width: 900px) {
+        /* ---------- Mobile ---------- */
+        @media (max-width: 1000px) {
           .navbar {
-            flex-wrap: wrap;
-            justify-content: space-between;
+            flex-wrap: nowrap;
+            align-items: center;
+            height: 70px;
             padding: 10px 20px;
-            height: auto;
+          }
+
+          .navbar-logo img {
+            height: 45px;
+            width: auto;
+          }
+
+          .navbar-title {
+            font-size: 20px;
+            transform: translateY(2px);
           }
 
           .navbar-links {
             display: none;
             flex-direction: column;
+            align-items: center;
             width: 100%;
             text-align: center;
-            margin-top: 10px;
             gap: 20px;
+            margin-top: 10px;
+            padding-bottom: 15px;
+            right: 0;
           }
 
           .navbar-links.active {
             display: flex;
+            position: absolute;
+            top: 70px;
+            left: 0;
+            background: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            padding: 20px 0;
+          }
+
+          .navbar-actions {
+            gap: 10px;
+          }
+
+          .getstarted-btn {
+            padding: 8px 14px;
+            font-size: 20px;
           }
 
           .hamburger {
             display: flex;
-            align-items: center;
           }
 
-          .navbar-buttons {
-            display: flex;
-            align-items: center;
-            gap: 15px;
+          .hide-mobile {
+            display: none;
           }
 
-          .mobile-only {
+          .show-mobile {
             display: block;
           }
         }
 
-        @media (min-width: 901px) {
-          .mobile-only {
+        /* ---------- Desktop ---------- */
+        @media (min-width: 1001px) {
+          .show-mobile {
             display: none;
           }
         }
