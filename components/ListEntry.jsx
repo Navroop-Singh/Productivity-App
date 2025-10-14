@@ -3,6 +3,10 @@ import Image from "next/image";
 import deleteIcon from "../assets/delete.png";
 import editIcon from "../assets/edit.png";
 
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faTrash, faPen } from "@fortawesome/free-solid-svg-icons";
+
+
 
 const ListEntry = () => {
     const [status, setStatus] = useState("not-started");
