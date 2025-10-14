@@ -12,21 +12,21 @@ const Home_Navbar = () => {
         {/* ---------- Left: Logo ---------- */}
         <div className="navbar-logo">
           <Image src={logo} alt="Logo" width={60} height={55} />
-          <span className="navbar-title">Pancake Productivity</span>
+          <span className="navbar-title">Pancake Productivity</span>
         </div>
 
         {/* ---------- Center: Links ---------- */}
         <ul className={`navbar-links ${menuOpen ? "active" : ""}`}>
           <li><a href="#features">Features</a></li>
-          <li><a href="#about">About Us</a></li>
-          <li><a href="#contact">Contact Us</a></li>
-          <li className="show-mobile"><a href="#signin">Sign In</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#contact">Contact Us</a></li>
+          <li className="show-mobile"><a href="#signin">Sign In</a></li>
         </ul>
 
         {/* ---------- Right: Buttons + Hamburger ---------- */}
         <div className="navbar-actions">
-          <button className="signin-btn hide-mobile">Sign In</button>
-          <button className="getstarted-btn">Get Started</button>
+          <button className="signin-btn hide-mobile">Sign In</button>
+          <button className="getstarted-btn">Get Started</button>
 
           <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
             <Image src={hamburger} alt="Menu" width={26} height={26} />
@@ -78,7 +78,7 @@ const Home_Navbar = () => {
           font-weight: 400;
           font-family: "Roboto", sans-serif;
 
-          /* optical centering tweak */
+          /*centering tweak */
           position: relative;
           right: 25px;
         }
@@ -119,7 +119,8 @@ const Home_Navbar = () => {
           background-color: #9b84c7;
           color: #fff;
           border: none;
-          padding: 10px 20px;
+          margin: 10px;
+          padding: 10px 10px;
           border-radius: 6px;
           cursor: pointer;
           font-size: 20px;
@@ -144,7 +145,7 @@ const Home_Navbar = () => {
             flex-wrap: nowrap;
             align-items: center;
             height: 70px;
-            padding: 10px 20px;
+            padding: 10px 10px;
           }
 
           .navbar-logo img {
