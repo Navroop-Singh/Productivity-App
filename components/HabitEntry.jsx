@@ -1,13 +1,11 @@
 import React, {useState} from "react";
-import Image from "next/image";
-import deleteIcon from "../assets/delete.png";
-import editIcon from "../assets/edit.png";
-import addIcon from "../assets/add.png";
-import minusIcon from "../assets/minus.png";
-import resetIcon from "../assets/reset.png";
+import PropTypes from "prop-types";
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPlus, faMinus, faRotateLeft, faPen, faTrash } from "@fortawesome/free-solid-svg-icons";
 
 
-const HabitEntry = () => {
+const HabitEntry = ({habit_name = "Sample Habit", target = 45, progress = 27, description = "This is a sample description"}) => {
     const [status, setStatus] = useState("daily");
 
     const options = [
@@ -18,8 +16,8 @@ const HabitEntry = () => {
     return (
         <div className="list-entry">
             <ul className="list_entry_ul">
-                <li className="list-item">Task Name</li>
-                <li className="list-item">Target</li>
+                <li className="list-item">{habit_name}</li>
+                <li className="list-item">{target}</li>
                 <li className="list-item">
                     <div 
                         className="custom-dropdown"
@@ -48,16 +46,15 @@ const HabitEntry = () => {
 
                 </li>
                 <li className="list-item">
-                    15
-                    <Image src={addIcon} alt="Add" width={15} height={15} style={{cursor: "pointer"}} />
-                    <Image src={minusIcon} alt="Minus" width={15} height={15} style={{cursor: "pointer"}} />
-                    <Image src={resetIcon} alt="Reset" width={15} height={15} style={{cursor: "pointer"}} />
+                    {progress}
+                    <FontAwesomeIcon icon={faPlus} style={{cursor: "pointer", color: "#28a745", marginLeft: "5px"}} />
+                    <FontAwesomeIcon icon={faMinus} style={{cursor: "pointer", color: "#dc3545", marginLeft: "5px"}} />
+                    <FontAwesomeIcon icon={faRotateLeft} style={{cursor: "pointer", color: "#007bff", marginLeft: "5px"}} />
                 </li>
-                <li className="list-item">Description</li>
-                <li className="list-item">Notes</li>
+                <li className="list-item">{description}</li>
                 <li className="list-item">
-                    <Image src={editIcon} alt="Edit" width={20} height={20} style={{cursor: "pointer"}} />
-                    <Image src={deleteIcon} alt="Delete" width={20} height={20} style={{cursor: "pointer"}} />
+                    <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007bff"}} />
+                    <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
                 </li>
             </ul>
 
@@ -82,7 +79,10 @@ const HabitEntry = () => {
                     padding: 0 10px;
                     font-family: roboto;
                     font-size: 12px;
-                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    
+                    
                 }
                 .status-dropdown {
                     width: 100%;
@@ -98,6 +98,13 @@ const HabitEntry = () => {
             `}</style>
         </div>
     );
+};
+
+HabitEntry.propTypes = {
+    habit_name: PropTypes.string,
+    target: PropTypes.number,
+    progress: PropTypes.number,
+    description: PropTypes.string,
 };
 
 export default HabitEntry;

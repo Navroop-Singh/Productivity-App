@@ -1,14 +1,12 @@
 import React, {useState} from "react";
-import Image from "next/image";
-import deleteIcon from "../assets/delete.png";
-import editIcon from "../assets/edit.png";
+import PropTypes from "prop-types";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faPen } from "@fortawesome/free-solid-svg-icons";
 
 
 
-const ListEntry = () => {
+const ListEntry = ({task_name = "Sample Task", due_date = "2024-12-31", description = "This is a sample description.", notes = "These are sample notes."}) => {
     const [status, setStatus] = useState("not-started");
 
     const options = [
@@ -20,7 +18,7 @@ const ListEntry = () => {
     return (
         <div className="list-entry">
             <ul className="list_entry_ul">
-                <li className="list-item">Task Name</li>
+                <li className="list-item">{task_name}</li>
                 <li className="list-item">
                     <div 
                         className="custom-dropdown"
@@ -48,12 +46,12 @@ const ListEntry = () => {
                     </div>
 
                 </li>
-                <li className="list-item">Due Date</li>
-                <li className="list-item">Description</li>
-                <li className="list-item">Notes</li>
+                <li className="list-item">{due_date}</li>
+                <li className="list-item">{description}</li>
+                <li className="list-item">{notes}</li>
                 <li className="list-item">
-                    <Image src={editIcon} alt="Edit" width={20} height={20} style={{cursor: "pointer"}} />
-                    <Image src={deleteIcon} alt="Delete" width={20} height={20} style={{cursor: "pointer"}} />
+                    <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007bff"}} />
+                    <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
                 </li>
             </ul>
 
@@ -93,6 +91,19 @@ const ListEntry = () => {
             `}</style>
         </div>
     );
+};
+
+// ListEntry.defaultProps = {
+//     task_name: "Sample Task",
+//     due_date: "2024-12-31",
+//     description: "This is a sample description.",
+//     notes: "These are sample notes.",
+// };
+ListEntry.propTypes = {
+    task_name: PropTypes.string,
+    due_date: PropTypes.string,
+    description: PropTypes.string,
+    notes: PropTypes.string,
 };
 
 export default ListEntry;
