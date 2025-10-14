@@ -79,7 +79,7 @@ const MainNavbar = () => {
                 .navbar {
                     display: flex;
                     align-items: flex-start;
-                    position: fixed;
+                    position: static;
                     left: 0;
                     top: 0;
                     height: 100vh;
@@ -158,7 +158,6 @@ const MainNavbar = () => {
                     text-decoration: none;
                     font-size: 16px;
                     transition: color 0.3s;
-                    font-style: roboto;
                 }
                 .nav-item:hover {
                     background-color: #cbcaff;
