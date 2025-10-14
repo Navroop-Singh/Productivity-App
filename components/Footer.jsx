@@ -96,6 +96,14 @@ export default function Footer() {
                     display: flex;
                     align-items: flex-end;
                 }
+
+                h4 {
+                    color: #292875;
+                }
+
+                li {
+                    color: #302640;
+                }
             
             `}</style>
         </>
