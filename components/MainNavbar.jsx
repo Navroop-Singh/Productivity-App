@@ -79,7 +79,7 @@ const MainNavbar = () => {
                 .navbar {
                     display: flex;
                     align-items: flex-start;
-                    position: fixed;
+                    position: static;
                     left: 0;
                     top: 0;
                     height: 100vh;
