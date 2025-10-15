@@ -158,7 +158,6 @@ const MainNavbar = () => {
                     text-decoration: none;
                     font-size: 16px;
                     transition: color 0.3s;
-                    font-style: roboto;
                 }
                 .nav-item:hover {
                     background-color: #cbcaff;
