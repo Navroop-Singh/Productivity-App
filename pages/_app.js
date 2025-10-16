@@ -7,13 +7,7 @@ import Delete_Popup from "@/components/Delete_Popup.jsx";
 
 
 
+
 export default function App({ Component, pageProps }) {
-  return (
-    <>
-      <Component {...pageProps} />
-      {/* <Task_Manager_Sort_popup /> */}
-      <Status_Popup />
-      <Delete_Popup />
-    </>
-  );
+  return < Component {...pageProps} />;
 }
