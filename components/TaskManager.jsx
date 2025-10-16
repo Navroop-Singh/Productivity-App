@@ -68,56 +68,20 @@ const TaskManager = ({ children }) => {
 
                   <tbody>
                     <tr>
-                      <td>Prepare Presentation</td>
+                      <td></td>
                       <td>
-                        <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ backgroundColor: getBgColor(), color: "#FFFFFF"}}>
+                        {/* <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ backgroundColor: getBgColor(), color: "#FFFFFF"}}>
                           <option value="notStarted" key="notStarted" className="notStarted">Not Started</option>
                           <option value="Ongoing" key="Ongoing" id="ongoing">Ongoing</option>
                           <option value="complete" key="complete" className="complete">Complete</option>
-                        </select>
+                        </select> */}
                       </td>
-                      <td>Oct 19, 2025</td>
-                      <td>Prepare slides for upcoming project.</td>
-                      <td>Use the previous PPT design.</td>
+                      <td></td>
+                      <td></td>
+                      <td></td>
                       <td>
-                        <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007BFF" }} />
-                        <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#DC3545" }} />
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td>Read Book</td>
-                        <td>
-                          <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ backgroundColor: getBgColor(), color: "#FFFFFF" }}>
-                            <option value="notStarted" key="notStarted" className="notStarted">Not Started</option>
-                            <option value="Ongoing" key="Ongoing" id="ongoing">Ongoing</option>
-                            <option value="complete" key="complete" className="complete">Complete</option>
-                          </select>
-                        </td>
-                        <td>Oct 25, 2025</td>
-                        <td>Read “Atomic Habits” by James Clear.</td>
-                        <td>Collect the book from the school library.</td>
-                        <td>
-                          <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007BFF" }} />
-                          <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#DC3545" }} />
-                        </td>
-                    </tr>
-
-                    <tr>
-                      <td>Organize Desk</td>
-                      <td>
-                        <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ backgroundColor: getBgColor(), color: "#FFFFFF" }}>
-                          <option value="notStarted" key="notStarted" className="notStarted">Not Started</option>
-                          <option value="Ongoing" key="Ongoing" id="ongoing">Ongoing</option>
-                          <option value="complete" key="complete" className="complete">Complete</option>
-                        </select>
-                      </td>
-                      <td>Oct 27, 2025</td>
-                      <td>Clean and arrange your workspace for better focus.</td>
-                      <td>Sort documents into folders and wipe the surface.</td>
-                      <td>
-                        <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007BFF" }} />
-                        <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#DC3545" }} />
+                        {/* <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007BFF" }} />
+                        <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#DC3545" }} /> */}
                       </td>
                     </tr>
                   </tbody>
@@ -142,6 +106,7 @@ const TaskManager = ({ children }) => {
           flex-direction: row;
           height: 100vh;
           background-color: #ededed;
+          min-width: 1000px;
         }
 
         .navbar-placeholder {
@@ -161,8 +126,10 @@ const TaskManager = ({ children }) => {
           background-color: white;
           border-radius: 8px;
           padding: .5rem 2rem;
+          margin: 1em;
           width: 95%;
           max-width: 1600px;
+          min-width: 800px;
           height: 95%;
           box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
           display: flex;
@@ -181,8 +148,10 @@ const TaskManager = ({ children }) => {
 
         .topButtons{
           display: flex;
+          flex-flow: wrap;
           margin-top: 1em;
           background-color: #EDEDED;
+          min-width: 750px;
           max-width: 1600px;
           width: 95%;
           border-radius: 8px;
@@ -271,6 +240,9 @@ const TaskManager = ({ children }) => {
 
         table{
           text-align: left;
+          display: flex;
+          flex-direction: column;
+          width: 100%;
         }
 
         table thead tr th, table tbody tr td{
@@ -284,6 +256,33 @@ const TaskManager = ({ children }) => {
 
         table tbody tr td{
           font-size: 14px;
+        }
+
+        .tbl thead {
+          display: flex;
+        }
+
+        .tbl thead tr {
+          display: flex;
+          width: 100%;
+        }
+
+        .tbl tbody {
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+        }
+
+        .tbl tbody tr {
+          display: flex;
+          width: 100%;
+        }
+
+        .tbl th, .tbl td {
+          flex: 1;
+          padding: 1em;
+          text-align: left;
+          min-width: 120px;
         }
       `}</style>
     </>
