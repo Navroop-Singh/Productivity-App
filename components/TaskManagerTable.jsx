@@ -1,104 +1,116 @@
+"use client"
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faToggleOff, faSearch, faSort, faPlus, faSliders } from "@fortawesome/free-solid-svg-icons"
 
 export default function TaskManagerTable() {
   return (
-    <div style={styles.header}>
-      {/* Habit toggle button + Title */}
-      <div style={styles.leftSection}>
-        <FontAwesomeIcon icon={faToggleOff} style={styles.toggleIcon} />
-        <h2 style={styles.title}>Habits</h2>
+    <>
+      <div className="header">
+        {/* Habit toggle button + Title */}
+        <div className="left-section">
+          <FontAwesomeIcon icon={faToggleOff} className="toggle-icon" />
+          <h2 className="title">Habits</h2>
+        </div>
+
+        {/* Search Bar */}
+        <div className="search-container">
+          <FontAwesomeIcon icon={faSearch} className="search-icon" />
+          <input type="text" placeholder="Search here...." className="search-input" />
+        </div>
+
+        {/* Icons */}
+        <div className="icon-group">
+          <div className="icon-box">
+            <FontAwesomeIcon icon={faSort} />
+          </div>
+          <div className="icon-box">
+            <FontAwesomeIcon icon={faPlus} />
+          </div>
+          <div className="icon-box">
+            <FontAwesomeIcon icon={faSliders} />
+          </div>
+        </div>
       </div>
 
-      {/* Search Bar */}
-      <div style={styles.searchContainer}>
-        <FontAwesomeIcon icon={faSearch} style={styles.searchIcon} />
-        <input type="text" placeholder="Search here...." style={styles.searchInput} />
-      </div>
+      <style jsx>{`
+        .header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 10px 20px;
+          background-color: #ffffff;
+          border-bottom: 1px solid #eee;
+          font-family: 'Roboto', sans-serif;
+        }
 
-      {/* Icons */}
-      <div style={styles.iconGroup}>
-        <div style={styles.iconBox}>
-          <FontAwesomeIcon icon={faSort} />
-        </div>
-        <div style={styles.iconBox}>
-          <FontAwesomeIcon icon={faPlus} />
-        </div>
-        <div style={styles.iconBox}>
-          <FontAwesomeIcon icon={faSliders} />
-        </div>
-      </div>
-    </div>
+        .left-section {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .left-section :global(.toggle-icon) {
+          color: #2b7fff;
+          font-size: 20px;
+          cursor: pointer;
+        }
+
+        .title {
+          font-size: 22px;
+          font-weight: 700;
+          color: #000000;
+          margin: 0;
+        }
+
+        .search-container {
+          flex: 1;
+          display: flex;
+          justify-content: center;
+          position: relative;
+        }
+
+        .search-container :global(.search-icon) {
+          position: absolute;
+          left: calc(20% + 12px);
+          top: 50%;
+          transform: translateY(-50%);
+          color: #9d9d9d;
+          font-size: 14px;
+          pointer-events: none;
+        }
+
+        .search-input {
+          width: 60%;
+          padding: 8px 14px 8px 36px;
+          border-radius: 10px;
+          background-color: #fff;
+          color: #111;
+          border: 1px solid #9d9d9d;
+          font-size: 14px;
+          outline: none;
+        }
+
+        .icon-group {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .icon-box {
+          background-color: #2b7fff;
+          color: #ffffff;
+          border-radius: 6px;
+          padding: 8px;
+          cursor: pointer;
+          font-size: 14px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 32px;
+          height: 32px;
+        }
+      `}</style>
+    </>
   )
-}
-
-const styles = {
-  header: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    padding: "10px 20px",
-    backgroundColor: "#FFFFFF",
-    borderBottom: "1px solid #eee",
-    fontFamily: "'Roboto', sans-serif",
-  },
-  leftSection: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-  },
-  toggleIcon: {
-    color: "#2B7FFF",
-    fontSize: "20px",
-    cursor: "pointer",
-  },
-  title: {
-    fontSize: "22px",
-    fontWeight: "700",
-    color: "#000000",
-    margin: 0,
-  },
-  searchContainer: {
-    flex: 1,
-    display: "flex",
-    justifyContent: "center",
-    position: "relative",
-  },
-  searchIcon: {
-    position: "absolute",
-    left: "calc(20% + 12px)",
-    top: "50%",
-    transform: "translateY(-50%)",
-    color: "#9D9D9D",
-    fontSize: "14px",
-    pointerEvents: "none",
-  },
-  searchInput: {
-    width: "60%",
-    padding: "8px 14px 8px 36px",
-    borderRadius: "10px",
-    backgroundColor: "#fff",
-    color: "#111",
-    border: "1px solid #9D9D9D",
-    fontSize: "14px",
-    outline: "none",
-  },
-  iconGroup: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-  },
-  iconBox: {
-    backgroundColor: "#2B7FFF",
-    color: "#FFFFFF",
-    borderRadius: "6px",
-    padding: "8px",
-    cursor: "pointer",
-    fontSize: "14px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    width: "32px",
-    height: "32px",
-  },
 }
