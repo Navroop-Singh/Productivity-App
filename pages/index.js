@@ -8,6 +8,7 @@ export default function Home() {
   // you can import your components here
   return (
     <div>
+      <ListEntry />
   
     </div>
   );
