@@ -45,8 +45,8 @@ const Delete_Popup = () => {
             <BasicPopup
                 isOpen={isOpen}
                 onClose={() => setIsOpen(false)}
-                title="Change Status"
-                titleAlign="center"
+                title="Delete Item"
+                textAlign="center"
                 footer={footerContent}
                 >
                 <div className="body">

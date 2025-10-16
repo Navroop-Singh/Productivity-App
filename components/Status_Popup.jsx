@@ -46,7 +46,7 @@ const Status_Popup = () => {
                 isOpen={isOpen}
                 onClose={() => setIsOpen(false)}
                 title="Change Status"
-                titleAlign="center"
+                textAlign="left"
                 footer={footerContent}
                 >
                 <div className="status-options">

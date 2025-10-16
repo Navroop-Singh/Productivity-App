@@ -59,11 +59,16 @@ function BasicPopup({
                 }
 
                 .header.left {
+                    display: flex;
+                    flex-direction: column;
                     justify-content: flex-start;
                 }
 
                 .header.center {
-                    justify-content: flex-start;
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;       
+                    text-align: center;  
                 }
 
                 .popup-title {
@@ -83,7 +88,7 @@ function BasicPopup({
                 .content.center {
                     display: flex;
                     flex-direction: column;
-                    align-items: flex-start;
+                    align-items: center;
                     flex: 1;
                     gap: 0.75rem;
                 }
