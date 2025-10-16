@@ -7,10 +7,15 @@ import TaskManagerTable from "@/components/TaskManagerTable";
 
 export default function Home() {
   // you can import your components here
+
   return (
     <div>
       <HomeCarousel />
       <TaskManagerTable />
     </div>
+    
   );
+
+
+
 }
