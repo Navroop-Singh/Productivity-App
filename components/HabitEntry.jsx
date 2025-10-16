@@ -1,110 +1,93 @@
-import React, {useState} from "react";
-import PropTypes from "prop-types";
-
+import { useState } from 'react';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faMinus, faRotateLeft, faPen, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faToggleOn, faSort, faPlus, faSliders } from "@fortawesome/free-solid-svg-icons";
 
+export default function Task_Manager_Table_Mobile() {
+  const [searchQuery, setSearchQuery] = useState('');
 
-const HabitEntry = ({habit_name = "Sample Habit", target = 45, progress = 27, description = "This is a sample description"}) => {
-    const [status, setStatus] = useState("daily");
+  const handleSearchChange = (e) => {
+    setSearchQuery(e.target.value);
+  };
 
-    const options = [
-        { value: "daily", label: "Daily", color:"#91eb2bff" },
-        { value: "Weekly", label: "Weekly", color:"#e7cb2eff" },
-        { value: "Monthly", label: "Monthly", color:"#b3b4ffff" },
-    ];
-    return (
-        <div className="list-entry">
-            <ul className="list_entry_ul">
-                <li className="list-item">{habit_name}</li>
-                <li className="list-item">{target}</li>
-                <li className="list-item">
-                    <div 
-                        className="custom-dropdown"
-                        style={{
-                            backgroundColor: options.find(option => option.value === status).color,
-                            borderRadius: "5px",
-                            color: "white",
-                            padding: "2px 5px",
-                            fontSize: "12px",
-                            textAlign: "center",
-                            cursor: "pointer",
-                        }}
-                    >
-                        <select
-                            value={status}
-                            onChange={(e) => setStatus(e.target.value)}
-                            className="status-dropdown"
-                        >
-                            {options.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+  return (
+    <div style={styles.container}>
+      <div style={styles.toggleContainer}>
+        <button style={styles.toggleButton}>
+          <FontAwesomeIcon icon={faToggleOn} style={{ color: '#2B7FFF' }} />
+        </button>
+      </div>
 
-                </li>
-                <li className="list-item">
-                    {progress}
-                    <FontAwesomeIcon icon={faPlus} style={{cursor: "pointer", color: "#28a745", marginLeft: "5px"}} />
-                    <FontAwesomeIcon icon={faMinus} style={{cursor: "pointer", color: "#dc3545", marginLeft: "5px"}} />
-                    <FontAwesomeIcon icon={faRotateLeft} style={{cursor: "pointer", color: "#007bff", marginLeft: "5px"}} />
-                </li>
-                <li className="list-item">{description}</li>
-                <li className="list-item">
-                    <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007bff"}} />
-                    <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
-                </li>
-            </ul>
+      <h2 style={styles.title}>Habit</h2>
 
-            <style jsx>{`
-                .list-entry {
-                    width: 100%;
-                    border-bottom: 1px solid #ccc;
-                    padding: 10px 0;
-                }
-                .list_entry_ul {
-                    list-style: none;
-                    display: flex;
-                    justify-content: space-between;
-                    padding: 0;
-                    margin: 0;
-                }
-                .list_entry_ul li {
-                    flex: 1;
-                    text-align: center;
-                }
-                .list-item {
-                    padding: 0 10px;
-                    font-family: roboto;
-                    font-size: 12px;
-                    justify-content: center;
-                    align-items: center;
-                    
-                    
-                }
-                .status-dropdown {
-                    width: 100%;
-                    border: none;
-                    background: transparent;
-                    color: black;
-                    font-size: 12px;
-                    cursor: pointer;
-                }
-                .status-dropdown:focus {
-                    outline: none;
-                }
-            `}</style>
-        </div>
-    );
+      <div style={styles.searchContainer}>
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={handleSearchChange}
+          placeholder="Search here..."
+          style={styles.searchInput}
+        />
+      </div>
+
+      <div style={styles.iconContainer}>
+        <button style={styles.iconButton}>
+          <FontAwesomeIcon icon={faSort} style={{ color: '#FFFFFF' }} />
+        </button>
+        <button style={styles.iconButton}>
+          <FontAwesomeIcon icon={faPlus} style={{ color: '#FFFFFF' }} />
+        </button>
+        <button style={styles.iconButton}>
+          <FontAwesomeIcon icon={faSliders} style={{ color: '#FFFFFF' }} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const styles = {
+  container: {
+    padding: '10px',
+    backgroundColor: '#FFFFFF',
+  },
+  toggleContainer: {
+    marginBottom: '10px',
+  },
+  toggleButton: {
+    background: 'none',
+    border: 'none',
+    cursor: 'pointer',
+    fontSize: '20px',
+  },
+  title: {
+    fontSize: '20px',
+    fontWeight: '700',
+    color: '#000000',
+    marginBottom: '10px',
+  },
+  searchContainer: {
+    marginBottom: '10px',
+  },
+  searchInput: {
+    padding: '8px',
+    width: '100%',
+    border: '1px solid #ccc',
+    borderRadius: '20px',
+    fontSize: '14px',
+    outline: 'none',
+  },
+  iconContainer: {
+    display: 'flex',
+    gap: '8px',
+  },
+  iconButton: {
+    backgroundColor: '#2B7FFF',
+    border: 'none',
+    borderRadius: '50%',
+    width: '36px',
+    height: '36px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+  },
 };
-
-HabitEntry.propTypes = {
-    habit_name: PropTypes.string,
-    target: PropTypes.number,
-    progress: PropTypes.number,
-    description: PropTypes.string,
-};
-
-export default HabitEntry;
