@@ -4,6 +4,8 @@ import MainNavbar from "@/components/MainNavbar";
 import EmptyPageLayout from "@/components/EmptyPageLayout";
 import ListEntry from "@/components/ListEntry";
 import TaskManagerTable from "@/components/TaskManagerTable";
+import BasicPopup from "@/components/BasicPopup";
+import Filter_popup from "@/components/Filter_popup";
 
 export default function Home() {
   // you can import your components here
@@ -11,7 +13,7 @@ export default function Home() {
   return (
     <div>
       <HomeCarousel />
-      <TaskManagerTable />
+      <Filter_popup />
     </div>
     
   );
