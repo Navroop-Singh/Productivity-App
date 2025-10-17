@@ -1,17 +1,26 @@
 import React from "react";
 import HomeCarousel from "@/components/HomeCarousel";
-import MainNavbar from "@/components/MainNavbar";
-import EmptyPageLayout from "@/components/EmptyPageLayout";
-import ListEntry from "@/components/ListEntry";
-import TaskManagerTable from "@/components/TaskManagerTable";
+import Home_Navbar from "@/components/Home_Navbar";
+import Footer from "@/components/Footer";
 
 export default function Home() {
   // you can import your components here
 
   return (
-    <div>
-      <HomeCarousel />
-      <TaskManagerTable />
+    <div className="page-container">
+      <Home_Navbar />
+      <div className="page-body">
+        <div className="top-and-middle-body">
+
+        </div>
+        <div className="carousel-container">
+          <HomeCarousel />
+        </div>
+
+      </div>
+      <Footer />
+
+      
     </div>
     
   );
