@@ -57,12 +57,12 @@ const TaskManager = ({ children }) => {
                 <table>
                   <thead>
                     <tr>
-                      <th>Task</th>
+                      <th className="taskDescriptionNotes">Task</th>
                       <th>Status</th>
                       <th>Deadline</th>
-                      <th>Description</th>
-                      <th>Notes</th>
-                      <th>Edit/Delete</th>
+                      <th className="taskDescriptionNotes">Description</th>
+                      <th className="taskDescriptionNotes">Notes</th>
+                      <th className="editDelete">Edit/Delete</th>
                     </tr>
                   </thead>
 
@@ -106,38 +106,36 @@ const TaskManager = ({ children }) => {
           flex-direction: row;
           height: 100vh;
           background-color: #ededed;
-          min-width: 1000px;
         }
-
+      
         .navbar-placeholder {
           flex: 0 0 auto;
         }
-
+      
         .content-wrapper{
           flex: 1;
           display: flex;
           justify-content: center;
           align-items: center;
           overflow: auto;
-          height: 90%
+          width: 100%;
         }
-
+      
         .content-placeholder {
           background-color: white;
           border-radius: 8px;
           padding: .5rem 2rem;
           margin: 1em;
           width: 95%;
-          max-width: 1600px;
-          min-width: 800px;
           height: 95%;
           box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
           display: flex;
           justify-content: center;
           text-align: center;
         }
-
+      
         .content{
+          flex: 1;
           padding-left:0;
           display: flex;
           flex-direction: column;
@@ -145,14 +143,12 @@ const TaskManager = ({ children }) => {
           align-items: center;
           overflow: auto;
         }
-
+      
         .topButtons{
           display: flex;
           flex-flow: wrap;
           margin-top: 1em;
           background-color: #EDEDED;
-          min-width: 750px;
-          max-width: 1600px;
           width: 95%;
           border-radius: 8px;
           justify-content: center;
@@ -167,7 +163,7 @@ const TaskManager = ({ children }) => {
           justify-content: center; 
           padding: .02em .4em;
         }
-
+      
         .button{
           background-color: #d2d2d2;
           width: 2em;
@@ -178,7 +174,7 @@ const TaskManager = ({ children }) => {
           transition: 0.2s;
           margin-right: .5em;
         }
-
+      
         .button::before{
           position: absolute;
           content: '';
@@ -189,15 +185,15 @@ const TaskManager = ({ children }) => {
           margin: .05em;
           transition: 0.2s;
         }
-
+      
         input:checked + .button{
           background-color: #2B7FFF;
         }
-
+      
         input:checked + .button::before{
           transform: translateX(1em);
         }
-
+      
         .searchBar{
           background-color: white;
           position: absolute;
@@ -206,17 +202,17 @@ const TaskManager = ({ children }) => {
           justify-content: center;
           align-items: center;
         }
-
+      
         #searchBar{
           background-color: white;
           border: none;
         }
-
+      
         .topBtns{
           background-color: white;
           background-color: #EDEDED;
         }
-
+      
         .sortFilterCreate{
           border: none;
           border-radius: 10px;
@@ -225,7 +221,7 @@ const TaskManager = ({ children }) => {
           background-color: #2B7FFF;
             
         }
-
+      
         .pageButton{
           border: none;
           border-radius: 10px;
@@ -233,57 +229,44 @@ const TaskManager = ({ children }) => {
           margin-bottom: 1em;
           background-color: #2B7FFF;
         }
-
+      
         #check{
           display: none;
         }
-
-        table{
-          text-align: left;
-          display: flex;
-          flex-direction: column;
+      
+        .tbl {
           width: 100%;
+          overflow-x: auto;
         }
 
-        table thead tr th, table tbody tr td{
-          padding: 1em;
-        }
-
-        table thead tr th{
-          font-size: 12px;
-          color: #6D6D6D;
-        }
-
-        table tbody tr td{
-          font-size: 14px;
-        }
-
-        .tbl thead {
-          display: flex;
-        }
-
-        .tbl thead tr {
-          display: flex;
+        table {
           width: 100%;
+          border-collapse: collapse;
         }
 
-        .tbl tbody {
-          display: flex;
-          flex-direction: column;
-          width: 100%;
-        }
-
-        .tbl tbody tr {
-          display: flex;
-          width: 100%;
-        }
-
-        .tbl th, .tbl td {
-          flex: 1;
+        th, td {
           padding: 1em;
           text-align: left;
           min-width: 120px;
         }
+
+        thead th {
+          font-size: 12px;
+          color: #6D6D6D;
+        }
+
+        tbody td {
+          font-size: 14px;
+        }
+
+        .taskDescriptionNotes{
+          width: 20%;
+        }
+
+        .editDelete{
+          width: 7%;
+        }
+                
       `}</style>
     </>
   );
