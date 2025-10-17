@@ -1,13 +1,28 @@
 import React, { useState } from "react";
 import BasicPopup from "./BasicPopup";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faSquareCheck, faCircleXmark } from "@fortawesome/free-solid-svg-icons";
 
-const Task_Manager_Filter_Popup = () => {
+const Filter_Popup = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   const footerContent = (
     <div className="footer-buttons">
-      <button className="apply-btn" onClick={() => setIsOpen(false)}>Apply</button>
-      <button className="cancel-btn" onClick={() => setIsOpen(false)}>Cancel</button>
+      <button className="apply-btn" onClick={() => setIsOpen(false)}>
+        <FontAwesomeIcon 
+          icon={faSquareCheck} 
+          style={{ marginRight: "8px", color:"#ffffff" }} 
+        />
+        Apply
+      </button>
+
+      <button className="cancel-btn" onClick={() => setIsOpen(false)}>
+        <FontAwesomeIcon
+        icon={faCircleXmark}
+        style={{ marginRight: "8px", color:"#ffffff" }} 
+        />
+        Cancel
+        </button>
 
       <style jsx>{`
         .footer-buttons {
@@ -18,15 +33,22 @@ const Task_Manager_Filter_Popup = () => {
 
         .apply-btn,
         .cancel-btn {
-          background-color: #a197c5;
           color: white;
           border: none;
-          border-radius: 30px;
-          padding: 10px 30px;
+          border-radius: 10px; 
+          padding: 10px 25px;
           font-size: 18px;
           font-weight: bold;
           cursor: pointer;
           transition: all 0.2s ease;
+        }
+
+        .apply-btn {
+          background-color: #2B7FFF; 
+        }
+
+        .cancel-btn {
+          background-color: #6D6D6D; 
         }
 
         .apply-btn:hover,
@@ -40,7 +62,6 @@ const Task_Manager_Filter_Popup = () => {
 
   return (
     <div>
-
       <button onClick={() => setIsOpen(true)}>Open Filter Popup</button>
 
       <BasicPopup
@@ -52,17 +73,16 @@ const Task_Manager_Filter_Popup = () => {
       >
         <div className="filter-section">
           <h2 className="subtitle">Status</h2>
-          <ul className="filter-list">
+          <ul className="filter-list status-list">
             <li><input type="checkbox" /> Not Started</li>
             <li><input type="checkbox" /> In Progress</li>
-            <li><input type="checkbox" /> Stuck</li>
             <li><input type="checkbox" /> Completed</li>
           </ul>
         </div>
 
         <div className="filter-section">
           <h2 className="subtitle">Timeline</h2>
-          <ul className="filter-list">
+          <ul className="filter-list timeline-list">
             <li><input type="checkbox" /> Today</li>
             <li><input type="checkbox" /> This Week</li>
             <li><input type="checkbox" /> This Month</li>
@@ -72,14 +92,15 @@ const Task_Manager_Filter_Popup = () => {
 
         <style jsx>{`
           .filter-section {
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.8rem;
+            color: #000000;
           }
 
           .subtitle {
             font-size: 1.25rem;
             font-weight: bold;
-            margin-bottom: 0.5rem;
-            color: #292875;
+            color: #000000;
+            margin-bottom: 1.5rem;
           }
 
           .filter-list {
@@ -88,15 +109,47 @@ const Task_Manager_Filter_Popup = () => {
             margin: 0;
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
             font-size: 1rem;
+            color: #000000;
+          }
+
+          .status-list {
+            gap: 1.2rem;
+          }
+
+          .timeline-list {
+            gap: 1.2rem;
           }
 
           .filter-list li {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            color: #292875;
+            gap: 1.25rem;
+            color: #000000;
+          }
+
+          input[type="checkbox"] {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #000000;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: transparent;
+            position: relative;
+          }
+
+          input[type="checkbox"]:checked {
+            background-color: transparent;
+          }
+
+          input[type="checkbox"]:checked::after {
+            content: '✔';
+            position: absolute;
+            top: -1px;
+            left: 2px;
+            color: #000000;
+            font-size: 14px;
           }
         `}</style>
       </BasicPopup>
@@ -104,4 +157,4 @@ const Task_Manager_Filter_Popup = () => {
   );
 };
 
-export default Task_Manager_Filter_Popup;
+export default Filter_Popup;
