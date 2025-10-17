@@ -6,6 +6,7 @@ import ListEntry from "@/components/ListEntry";
 import TaskManagerTable from "@/components/TaskManagerTable";
 import BasicPopup from "@/components/BasicPopup";
 import Filter_popup from "@/components/Filter_popup";
+import SortPopup from "@/components/SortPopup"
 
 export default function Home() {
   // you can import your components here
@@ -14,6 +15,7 @@ export default function Home() {
     <div>
       <HomeCarousel />
       <Filter_popup />
+      <SortPopup />
     </div>
     
   );
