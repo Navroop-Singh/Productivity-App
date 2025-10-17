@@ -97,7 +97,6 @@ const Task_Manager_Filter_Popup = () => {
             align-items: center;
             gap: 0.5rem;
             color: #292875;
-            font-family: 'Roboto Mono', monospace;
           }
         `}</style>
       </BasicPopup>
