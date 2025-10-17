@@ -42,6 +42,7 @@ export default function HomeCarousel() {
   return (
     <div className='carousel-container'>
       <Swiper
+      className='my-swiper'
         modules={[Navigation, Pagination, Autoplay]}
         navigation
         pagination={{ clickable: true }}
@@ -49,7 +50,7 @@ export default function HomeCarousel() {
         slidesPerView={1}
       >
         {slides.map((slide, index) => (
-          <SwiperSlide key={index}>
+          <SwiperSlide key={index} className='slide-outer'>
             <div className='slide-inner'>
               <div className='image-wrapper'>
                 <Image
@@ -85,24 +86,22 @@ export default function HomeCarousel() {
             width: 100%;
             height: 100%;
             min-width: 420px;
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
           }
 
+        
 
           .slide-inner {
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100%;
             gap: 2rem;
             flex-shrink: 0;
-            padding: 0 2rem;
-
-          }
-          
-          .swiper-slide {
-            display: flex;
-            gap: 4rem;
-            padding: 2rem;
+            width: 100%; 
+            padding: 1rem;         
+            box-sizing: border-box;  
           }
 
           .swiper-wrapper {
@@ -113,8 +112,8 @@ export default function HomeCarousel() {
 
           .image-wrapper {
             position: relative;
-            width: 350px;
-            height: 350px;
+            width: 300px;
+            height: 300px;
             flex-shrink: 0;
             display: flex;
             justify-content: center;
@@ -136,7 +135,7 @@ export default function HomeCarousel() {
           }
 
           .slide-title {
-            font-size: 2rem;
+            font-size: 1.5rem;
             color: #292875;
             font-weight: bold;
           }
