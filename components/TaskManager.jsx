@@ -142,6 +142,7 @@ const TaskManager = ({ children }) => {
           justify-content: center;
           align-items: center;
           overflow: auto;
+          min-width: 800px;
         }
       
         .topButtons{
