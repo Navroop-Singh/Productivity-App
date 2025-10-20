@@ -2,6 +2,8 @@ import React from "react";
 import HomeCarousel from "@/components/HomeCarousel";
 import Home_Navbar from "@/components/Home_Navbar";
 import Footer from "@/components/Footer";
+import about from "@/assets/about.png";
+import hero from "@/assets/pancake-hero.png";
 
 export default function Home() {
   // you can import your components here
@@ -11,9 +13,14 @@ export default function Home() {
       <Home_Navbar />
       <div className="page-body">
         <div className="top-and-middle-body">
-          <div className="hero">
-            <div className="hero-title">Time Stacked Back in YOUR Favour!</div>
-            <button className="hero-btn">Try Now</button>
+          <div className="hero-wrapper">
+            <div className="hero-left">
+              <div className="hero-title">Time Stacked Back in YOUR Favour!</div>
+              <button className="hero-btn">Join Free</button>
+            </div>
+            <div className="hero-right">
+              <img src={hero.src} alt="hero image" width={450} height={300} />
+            </div>
           </div>
           <div className="about-section">
 
@@ -45,7 +52,26 @@ export default function Home() {
 
         .top-and-middle-body {
           flex: 1;
-          height: 70%;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 4rem;
+          padding: 2rem;
+        }
+
+        .hero-wrapper {
+          display: flex;
+          flex-direction: row;
+          gap: 4rem;
+        }
+        .hero-left {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 2rem;
         }
 
         .carousel-container {
@@ -73,6 +99,28 @@ export default function Home() {
           color: #302640;
           font-weight: bold;
         
+        }
+
+        
+
+        .hero-btn {
+          background-color: #9b84c7;
+          color: #fff;
+          padding: 10px;
+          border-radius: 6px;
+          border: none;
+          cursor: pointer;
+          font-size: 1.2rem;
+        }
+
+        .hero-btn:hover {
+          background-color: #8a74b3;
+        }
+
+        .hero-title {
+          font-size: 1.7rem;
+          color: #302640;
+          text-align: center;
         }
 
       `}</style>

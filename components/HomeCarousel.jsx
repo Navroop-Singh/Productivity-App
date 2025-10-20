@@ -160,7 +160,7 @@ export default function HomeCarousel() {
             }
           }
 
-          @media (max-width: 500px) {
+          @media (max-width: 600px) {
             .slide-title {
               font-size: 1.2rem
             }
