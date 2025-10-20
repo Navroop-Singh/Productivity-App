@@ -1,5 +1,6 @@
 import React, {useState} from "react";
 import PropTypes from "prop-types";
+import {useMediaQuery} from 'react-responsive';
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faPen } from "@fortawesome/free-solid-svg-icons";
@@ -7,6 +8,7 @@ import { faTrash, faPen } from "@fortawesome/free-solid-svg-icons";
 
 
 const ListEntry = ({task_name = "Sample Task", due_date = "2024-12-31", description = "This is a sample description.", notes = "These are sample notes."}) => {
+    const isMobile = useMediaQuery({ query: '(max-width: 600px)' });
     const [status, setStatus] = useState("not-started");
 
     const options = [
@@ -17,8 +19,21 @@ const ListEntry = ({task_name = "Sample Task", due_date = "2024-12-31", descript
     ];
     return (
         <div className="list-entry">
-            <ul className="list_entry_ul">
-                <li className="list-item">{task_name}</li>
+            <ul className="list-entry-ul">
+                {/* Task Title */}
+                <li className="list-item">
+                    <div className="title-wrapper">
+                        
+                        {task_name}
+                        {isMobile && (
+                            <div className="button-container">
+                            <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007bff"}} />
+                            <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
+                        </div>
+                    ) }
+                    </div>
+                </li>
+                {/* Status Dropdown */}
                 <li className="list-item">
                     <div 
                         className="custom-dropdown"
@@ -46,13 +61,28 @@ const ListEntry = ({task_name = "Sample Task", due_date = "2024-12-31", descript
                     </div>
 
                 </li>
+                
+                {/* Due Date */}
                 <li className="list-item">{due_date}</li>
+                
+                {/* Description */}
                 <li className="list-item">{description}</li>
-                <li className="list-item">{notes}</li>
+                
+                {/* Notes */}
                 <li className="list-item">
-                    <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007bff"}} />
-                    <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
+                    <div className="notes-container">
+                        {notes}
+                    </div>
                 </li>
+                
+                {/* Edit/Delete */}
+                {!isMobile && (
+
+                    <li className="list-item">
+                        <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007bff"}} />
+                        <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
+                    </li>
+                ) }
             </ul>
 
             <style jsx>{`
@@ -61,14 +91,14 @@ const ListEntry = ({task_name = "Sample Task", due_date = "2024-12-31", descript
                     border-bottom: 1px solid #ccc;
                     padding: 10px 0;
                 }
-                .list_entry_ul {
+                .list-entry-ul {
                     list-style: none;
                     display: flex;
                     justify-content: space-between;
                     padding: 0;
                     margin: 0;
                 }
-                .list_entry_ul li {
+                .list-entry-ul li {
                     flex: 1;
                     text-align: center;
                 }
@@ -87,6 +117,47 @@ const ListEntry = ({task_name = "Sample Task", due_date = "2024-12-31", descript
                 }
                 .status-dropdown:focus {
                     outline: none;
+                }
+
+                @media (max-width: 600px) {
+                    .list-entry {
+                        max-width: 260px;
+                        margin: auto;
+                        padding: 10px;
+                        border: 1px solid #ccc;
+                        border-radius: 5px;
+                        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+                    }
+                    .list-entry-ul {
+                        flex-direction: column;
+                        align-items: flex-start;
+                    }
+                    .list-entry-ul li {
+                        text-align: left;
+                        margin-bottom: 5px;
+                        display: flex;
+                        justify-content: space-between;
+                        width: 100%;
+                    }
+                    .title-wrapper{
+                        font-size: 16px;
+                        font-weight: bold;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        width: 100%;
+                        flex-direction: row;
+                    }
+                    .button-container {
+                        display: flex;
+                        gap: 10px;
+                    }
+                    
+                    .notes-container{
+                        background-color: #ededed;
+                        padding: 5px;
+                        border-radius: 5px;
+                    }
                 }
             `}</style>
         </div>
