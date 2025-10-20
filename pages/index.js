@@ -4,6 +4,7 @@ import Home_Navbar from "@/components/Home_Navbar";
 import Footer from "@/components/Footer";
 import about from "@/assets/about.png";
 import hero from "@/assets/pancake-hero.png";
+import Image from "next/image";
 
 export default function Home() {
   // you can import your components here
@@ -19,11 +20,37 @@ export default function Home() {
               <button className="hero-btn">Join Free</button>
             </div>
             <div className="hero-right">
-              <img src={hero.src} alt="hero image" width={450} height={300} />
+              <Image  
+                src={hero}
+                alt="hero image"
+                style={{
+                  width: "100%",
+                  height: "auto",
+                }}
+              />
             </div>
           </div>
           <div className="about-section">
-
+            <div className="about-img-wrapper">
+              <Image  
+                src={about}
+                alt="about image"
+                className="about-image"
+                style={{
+                  width: "100%",
+                  height: "auto",
+                }}
+              />
+            </div>
+            <div className="about-text-container">
+              <h2 className="about-header">About Us</h2>
+              <p>eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
+                  minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
+                  ea commodo consequat.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+                  eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
+                  minim veniam
+              </p>
+            </div>
           </div>
         </div>
         <div className="carousel-container">
@@ -31,9 +58,7 @@ export default function Home() {
           <div className="carousel-wrapper">
             <HomeCarousel />
           </div>
-          
         </div>
-
       </div>
       <Footer />
 
@@ -51,20 +76,21 @@ export default function Home() {
         }
 
         .top-and-middle-body {
-          flex: 1;
-          height: 100%;
           display: flex;
           flex-direction: column;
           justify-content: center;
           align-items: center;
-          gap: 4rem;
+          gap: 200px;
           padding: 2rem;
+          height: auto;
         }
 
         .hero-wrapper {
           display: flex;
           flex-direction: row;
           gap: 4rem;
+          height: auto;
+          padding-top: 4rem;
         }
         .hero-left {
           display: flex;
@@ -76,7 +102,7 @@ export default function Home() {
 
         .carousel-container {
           width: 100%;
-          height: 600px;
+          height: 700px;
           display: flex;
           flex-direction: column;
           justify-content: center;
@@ -88,7 +114,8 @@ export default function Home() {
 
         .carousel-wrapper {
           display: flex;
-          width: 90%;
+          width: 80%;
+          height: 500px;
           display: flex;
           justify-content: center;
           align-items: center;
@@ -122,6 +149,69 @@ export default function Home() {
           color: #302640;
           text-align: center;
         }
+
+        .about-section {
+          display: flex;
+          flex-direction: row;
+          gap: 2rem;
+          justify-content: center;
+          align-items: center;
+          height: auto;
+          
+        }
+
+        .about-text-container {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: flex-start;
+          gap: 1rem;
+          width: 50%;
+          border-left: 1px solid #F0E6EF;
+          padding-left: 2rem;
+        }
+
+        .about-img-wrapper {
+          border-radius: 10px;
+          width: 100%;
+          max-width: 450px;
+        }
+
+        .about-header {
+          font-size: 1.5rem;
+          color: #292875;
+          font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+          .about-header {
+            font-size: 1.2rem;
+          }
+          .about-text-container {
+            font-size: 0.9rem;
+          }
+
+          .carousel-header {
+            font-size: 1.2rem;
+          }
+
+          .hero-title {
+            font-size: 1.2rem;
+          }
+
+          .hero-btn {
+            font-size: 1rem;
+          }
+        }
+
+        
+
+        
+
+
+        
+
+
 
       `}</style>
 
