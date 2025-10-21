@@ -13,46 +13,51 @@ export default function Home() {
     <div className="page-container">
       <Home_Navbar />
       <div className="page-body">
+
         <div className="top-and-middle-body">
-          <div className="hero-wrapper">
-            <div className="hero-left">
-              <div className="hero-title">Time Stacked Back in YOUR Favour!</div>
-              <button className="hero-btn">Join Free</button>
-            </div>
-            <div className="hero-right">
-              <Image  
-                src={hero}
-                alt="hero image"
-                style={{
-                  width: "100%",
-                  height: "auto",
-                }}
-              />
-            </div>
-          </div>
-          <div className="about-section">
-            <div className="about-img-wrapper">
-              <Image  
-                src={about}
-                alt="about image"
-                className="about-image"
-                style={{
-                  width: "100%",
-                  height: "auto",
-                }}
-              />
-            </div>
-            <div className="about-text-container">
-              <h2 className="about-header">About Us</h2>
-              <p>eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-                  minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
-                  ea commodo consequat.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-                  eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-                  minim veniam
-              </p>
-            </div>
-          </div>
+              <div className="angled-bg" />
+              <div className="hero-wrapper">
+                
+                <div className="hero-left">
+                  <div className="hero-title">Time Stacked Back in YOUR Favour!</div>
+                  <button className="hero-btn">Join Free</button>
+                </div>
+                <div className="hero-right">
+                  <Image  
+                    src={hero}
+                    alt="hero image"
+                    style={{
+                      width: "100%",
+                      height: "auto",
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="about-section">
+                <div className="about-img-wrapper">
+                  <Image  
+                    src={about}
+                    alt="about image"
+                    className="about-image"
+                    style={{
+                      width: "100%",
+                      height: "auto",
+                      borderRadius: "10px",
+                    }}
+                  />
+                </div>
+                <div className="about-text-container">
+                  <h2 className="about-header">About Us</h2>
+                  <p>eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
+                      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
+                      ea commodo consequat.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
+                      eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
+                      minim veniam
+                  </p>
+                </div>
+              </div>
         </div>
+        
         <div className="carousel-container">
           <h2 className="carousel-header">Learn About Features</h2>
           <div className="carousel-wrapper">
@@ -73,24 +78,37 @@ export default function Home() {
           flex: 1;
           display: flex;
           flex-direction: column;
+          gap: 200px;
         }
 
         .top-and-middle-body {
+          position: relative;
           display: flex;
           flex-direction: column;
           justify-content: center;
           align-items: center;
-          gap: 200px;
-          padding: 2rem;
+          gap: 300px;
           height: auto;
         }
 
+        .angled-bg {
+          position: absolute;
+          top: -60%;
+          width: 20%;
+          height: 160%;
+          background-color: #f4effb;
+          transform: rotate(55deg) scale(1.6);
+          z-index: -1;
+        }
+
         .hero-wrapper {
+          position: relative;
           display: flex;
           flex-direction: row;
           gap: 4rem;
           height: auto;
           padding-top: 4rem;
+          overflow: hidden;
         }
         .hero-left {
           display: flex;
@@ -115,8 +133,7 @@ export default function Home() {
         .carousel-wrapper {
           display: flex;
           width: 80%;
-          height: 500px;
-          display: flex;
+          height: auto;
           justify-content: center;
           align-items: center;
         }
@@ -202,7 +219,19 @@ export default function Home() {
           .hero-btn {
             font-size: 1rem;
           }
+
+          .angled-bg {
+            position: absolute;
+            top: -50%;
+            width: 55%;
+            height: 120%;
+            background-color: #f4effb;
+            transform: rotate(55deg) scale(1.2);
+            z-index: -1;
+          }
         }
+
+    
 
         
 

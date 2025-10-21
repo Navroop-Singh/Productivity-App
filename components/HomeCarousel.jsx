@@ -145,7 +145,7 @@ export default function HomeCarousel() {
             color: #292875;
           }
 
-          @media (max-width: 768px) {
+          @media (max-width: 800px) {
             .slide-title {
               font-size: 1.5rem
             }
@@ -160,7 +160,7 @@ export default function HomeCarousel() {
             }
           }
 
-          @media (max-width: 600px) {
+          @media (max-width: 700px) {
             .slide-title {
               font-size: 1.2rem
             }
