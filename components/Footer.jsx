@@ -50,7 +50,7 @@ export default function Footer() {
 
             <style jsx>{`
                 footer{
-                    background-color: #F0E6EF;
+                    border: 1px solid #F0E6EF;
                     display: flex;
                     flex-direction: row;
                     justify-content: space-evenly;

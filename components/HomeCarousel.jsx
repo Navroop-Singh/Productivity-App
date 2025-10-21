@@ -1,13 +1,14 @@
-import Image from 'next/image'
-import Carousel from 'react-multi-carousel'
-import 'react-multi-carousel/lib/styles.css'
-import clock from "../assets/clock.png"
+"use client";
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Navigation, Pagination, Autoplay } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
+import React from 'react';
+import Image from 'next/image';
+import clock from "@/assets/clock.png";
 
-const responsive = {
-  desktop: { breakpoint: { max: 3000, min: 1024 }, items: 1, slidesToSlide: 1 },
-  tablet: { breakpoint: { max: 1024, min: 464 }, items: 1, slidesToSlide: 1 },
-  mobile: { breakpoint: { max: 464, min: 0 }, items: 1, slidesToSlide: 1 }
-};
+
 
 export default function HomeCarousel() {
   
@@ -19,9 +20,7 @@ export default function HomeCarousel() {
       eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
       minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
       ea commodo consequat.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-      eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
-      ea commodo consequat.`
+      eiusmod tempor.`
     },
 
     {
@@ -42,14 +41,16 @@ export default function HomeCarousel() {
   
   return (
     <div className='carousel-container'>
-      <Carousel
-        responsive={responsive}
-        showDots={true}
-        arrows={true}
-        infinite={true}
+      <Swiper
+      className='my-swiper'
+        modules={[Navigation, Pagination, Autoplay]}
+        navigation
+        pagination={{ clickable: true }}
+        loop={true}
+        slidesPerView={1}
       >
         {slides.map((slide, index) => (
-          <div key={index} className='carousel-slide'>
+          <SwiperSlide key={index} className='slide-outer'>
             <div className='slide-inner'>
               <div className='image-wrapper'>
                 <Image
@@ -67,15 +68,14 @@ export default function HomeCarousel() {
                 <div>
                   <p className='slide-text'>{slide.text}</p>
                 </div>
-               
               </div>
 
             </div>
             
-          </div>
+          </SwiperSlide>
         
         ))}
-      </Carousel>
+      </Swiper>
 
       <style jsx>
         {`
@@ -85,32 +85,35 @@ export default function HomeCarousel() {
             align-items: center;
             width: 100%;
             height: 100%;
+            min-width: 420px;
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
           }
 
-          .carousel-slide {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: center;
-            gap: 2rem;
-
-
-          }
+        
 
           .slide-inner {
             display: flex;
             justify-content: center;
             align-items: center;
-            width: 80%;
-            gap: 4rem;
+            gap: 2rem;
             flex-shrink: 0;
+            width: 100%; 
+            padding: 1rem;         
+            box-sizing: border-box;  
+          }
 
+          .swiper-wrapper {
+            display: flex;
+            gap: 4rem;
+            padding: 2rem;
           }
 
           .image-wrapper {
             position: relative;
-            width: 350px;
-            height: 350px;
+            width: 300px;
+            height: 300px;
             flex-shrink: 0;
             display: flex;
             justify-content: center;
@@ -125,14 +128,14 @@ export default function HomeCarousel() {
           .text-container {
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: flex-start;
             gap: 1rem;
             flex: 1;
           }
 
           .slide-title {
-            font-size: 2rem;
+            font-size: 1.5rem;
             color: #292875;
             font-weight: bold;
           }
@@ -142,7 +145,7 @@ export default function HomeCarousel() {
             color: #292875;
           }
 
-          @media (max-width: 768px) {
+          @media (max-width: 800px) {
             .slide-title {
               font-size: 1.5rem
             }
@@ -157,7 +160,7 @@ export default function HomeCarousel() {
             }
           }
 
-          @media (max-width: 500px) {
+          @media (max-width: 700px) {
             .slide-title {
               font-size: 1.2rem
             }
