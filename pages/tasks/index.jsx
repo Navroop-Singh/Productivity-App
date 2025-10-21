@@ -2,14 +2,13 @@ import React, { useState } from "react";
 import MainNavbar from "@/components/MainNavbar";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSort, faFilter, faPlus, faTrash, faPen, faSearch } from "@fortawesome/free-solid-svg-icons";
-
+import { faBars, faSort, faFilter, faPlus, faTrash, faPen, faSearch } from "@fortawesome/free-solid-svg-icons";
 
 
 
 const TaskManager = ({ children }) => {
   const [status, setStatus] = useState("notStarted");
-
+  
   const getBgColor = () => {
     switch (status) {
     case "notStarted":
@@ -28,8 +27,14 @@ const TaskManager = ({ children }) => {
     <>
       <div className="empty-page-layout">
         <div className="navbar-placeholder">
-          <MainNavbar />
+
+              <MainNavbar />
+
         </div>
+
+          <div className="mobile-navbar">
+              <FontAwesomeIcon icon={faBars} />
+          </div>
 
         <div className="content">
           <div className="topButtons">
@@ -70,18 +75,18 @@ const TaskManager = ({ children }) => {
                     <tr>
                       <td></td>
                       <td>
-                        {/* <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ backgroundColor: getBgColor(), color: "#FFFFFF"}}>
+                        <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ backgroundColor: getBgColor(), color: "#FFFFFF"}}>
                           <option value="notStarted" key="notStarted" className="notStarted">Not Started</option>
                           <option value="Ongoing" key="Ongoing" id="ongoing">Ongoing</option>
                           <option value="complete" key="complete" className="complete">Complete</option>
-                        </select> */}
+                        </select>
                       </td>
                       <td></td>
                       <td></td>
                       <td></td>
                       <td>
-                        {/* <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007BFF" }} />
-                        <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#DC3545" }} /> */}
+                        <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007BFF" }} />
+                        <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#DC3545" }} />
                       </td>
                     </tr>
                   </tbody>
@@ -106,6 +111,10 @@ const TaskManager = ({ children }) => {
           flex-direction: row;
           height: 100vh;
           background-color: #ededed;
+        }
+
+        .mobile-navbar{
+          display: none;
         }
       
         .navbar-placeholder {
@@ -267,7 +276,201 @@ const TaskManager = ({ children }) => {
         .editDelete{
           width: 7%;
         }
-                
+
+
+        /* --- Mobile Version Styling --- */
+        @media (max-width: 768px) {
+          /* Hide desktop navbar */
+          .navbar-placeholder {
+            display: none;
+          }
+
+          /* Show hamburger icon */
+          .mobile-navbar {
+            width: 100%;
+            background-color: #ffffff;
+            padding: 0.6rem 1rem;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          }
+
+          .hamburger {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #2B7FFF;
+          }
+
+          /* Hidden by default */
+          .mobile-menu {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 3.5rem;
+            right: 1rem;
+            width: 70%;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            padding: 1rem;
+          }
+
+          /* Show when active */
+          .mobile-menu.active {
+            display: flex;
+            animation: slideDown 0.3s ease-in-out forwards;
+          }
+
+          @keyframes slideDown {
+            from {
+              opacity: 0;
+              transform: translateY(-10px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+        
+
+
+          .empty-page-layout {
+            flex-direction: column;
+            height: auto;
+          }
+
+          .navbar-placeholder {
+            width: 100%;
+          }
+
+          .content {
+            min-width: 100%;
+            padding: 0.5rem;
+            align-items: center;
+          }
+
+          .topButtons {
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            background-color: transparent;
+            margin-bottom: 1rem;
+          }
+
+          .toggleBtn {
+            margin: 0.5em 0;
+            background-color: transparent;
+            padding: 0;
+          }
+
+          .searchBar {
+            position: relative;
+            display: flex;
+            width: 90%;
+            margin: 0.5em 0;
+            padding: 0.4em 0.8em;
+            background-color: white;
+            border-radius: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+          }
+
+          #searchBar {
+            width: 100%;
+            font-size: 14px;
+            padding: 0.2em;
+          }
+
+          .topBtns {
+            display: flex;
+            justify-content: center;
+            gap: 0.5em;
+            background-color: transparent;
+            margin-bottom: 1em;
+          }
+
+          .sortFilterCreate {
+            padding: 0.3em 0.8em;
+            font-size: 14px;
+            background-color: #2B7FFF;
+            color: white;
+          }
+
+          .content-wrapper {
+            width: 100%;
+            justify-content: center;
+            padding-bottom: 2em;
+          }
+
+          .content-placeholder {
+            flex-direction: column;
+            background-color: #EDEDED;
+            box-shadow: none;
+            width: 100%;
+            height: auto;
+            padding: 0;
+          }
+
+          /* Replace table layout with card style */
+          .tbl table,
+          .tbl thead {
+            display: none;
+          }
+
+          .tbl tbody {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+            align-items: center;
+          }
+
+          .tbl tr {
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-radius: 10px;
+            padding: 1rem;
+            width: 90%;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+          }
+
+          .tbl td {
+            text-align: left;
+            padding: 0.3em 0;
+          }
+
+          .tbl td:first-child {
+            font-weight: bold;
+            font-size: 16px;
+          }
+
+          .tbl td:nth-child(2) select {
+            border: none;
+            border-radius: 6px;
+            padding: 0.3em 0.6em;
+            color: #fff;
+            font-weight: 600;
+          }
+
+          .tbl td:nth-child(6) {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.6em;
+          }
+
+          .pageButton {
+            background-color: #2B7FFF;
+            color: white;
+            margin-bottom: 2rem;
+          }
+        }
+     
       `}</style>
     </>
   );
