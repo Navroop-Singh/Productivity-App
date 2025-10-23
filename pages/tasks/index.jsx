@@ -1,8 +1,10 @@
 import React, { useState } from "react";
-import MainNavbar from "@/components/MainNavbar";
+import MainNavbar from "../../components/MainNavbar";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faSort, faFilter, faPlus, faTrash, faPen, faSearch } from "@fortawesome/free-solid-svg-icons";
+
+
 
 
 
@@ -277,199 +279,173 @@ const TaskManager = ({ children }) => {
           width: 7%;
         }
 
+  @media (max-width: 768px) {
+  /* Layout adjustments */
+  .empty-page-layout {
+    flex-direction: column;
+    height: auto;
+    width: 100%;
+  }
 
-        /* --- Mobile Version Styling --- */
-        @media (max-width: 768px) {
-          /* Hide desktop navbar */
-          .navbar-placeholder {
-            display: none;
-          }
+  .navbar-placeholder {
+    display: none; /* Hide desktop navbar */
+  }
 
-          /* Show hamburger icon */
-          .mobile-navbar {
-            width: 100%;
-            background-color: #ffffff;
-            padding: 0.6rem 1rem;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-          }
+  .mobile-navbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 1rem;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    width: 100%;
+  }
 
-          .hamburger {
-            background: none;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: #2B7FFF;
-          }
+  .content {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    justify-content: flex-start;
+    align-items: stretch;
+    min-width: auto;
+  }
 
-          /* Hidden by default */
-          .mobile-menu {
-            display: none;
-            flex-direction: column;
-            position: absolute;
-            top: 3.5rem;
-            right: 1rem;
-            width: 70%;
-            background-color: #fff;
-            border-radius: 8px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-            padding: 1rem;
-          }
+  /* Top section: toggle, search, buttons in one row */
+  .topButtons {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0.5rem;
+    background-color: #fff;
+    border-radius: 8px;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
 
-          /* Show when active */
-          .mobile-menu.active {
-            display: flex;
-            animation: slideDown 0.3s ease-in-out forwards;
-          }
+  .toggleBtn {
+    display: flex;
+    align-items: center;
+    background-color: #fff;
+    padding: 0.3rem 0.5rem;
+    border-radius: 8px;
+    flex: 1;
+    min-width: 80px;
+  }
 
-          @keyframes slideDown {
-            from {
-              opacity: 0;
-              transform: translateY(-10px);
-            }
-            to {
-              opacity: 1;
-              transform: translateY(0);
-            }
-          }
-        
+  .searchBar {
+    display: flex;
+    align-items: center;
+    background-color: #fff;
+    border-radius: 25px;
+    padding: 0 0.8rem;
+    flex: 2;
+    min-width: 120px;
+  }
 
+  #searchBar {
+    width: 100%;
+    border: none;
+    font-size: 14px;
+    padding: 0.3rem;
+  }
 
-          .empty-page-layout {
-            flex-direction: column;
-            height: auto;
-          }
+  .topBtns {
+    display: flex;
+    justify-content: flex-end;
+    flex: 2;
+    gap: 0.3rem;
+  }
 
-          .navbar-placeholder {
-            width: 100%;
-          }
+  /* Buttons: icons only on mobile */
+  .sortFilterCreate {
+    flex: 0 0 auto;
+    padding: 0.4rem;
+    font-size: 16px; /* Slightly bigger for icon visibility */
+    border-radius: 6px;
+    background-color: #2B7FFF;
+    color: #fff;
+    text-align: center;
+  }
 
-          .content {
-            min-width: 100%;
-            padding: 0.5rem;
-            align-items: center;
-          }
+  .sortFilterCreate a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-size: 18px;
+  }
 
-          .topButtons {
-            flex-direction: column;
-            align-items: center;
-            width: 100%;
-            background-color: transparent;
-            margin-bottom: 1rem;
-          }
+  .sortFilterCreate a span {
+    display: none; /* Hide text labels */
+  }
 
-          .toggleBtn {
-            margin: 0.5em 0;
-            background-color: transparent;
-            padding: 0;
-          }
+  /* Content wrapper adjustments */
+  .content-wrapper {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    justify-content: flex-start;
+    align-items: stretch;
+  }
 
-          .searchBar {
-            position: relative;
-            display: flex;
-            width: 90%;
-            margin: 0.5em 0;
-            padding: 0.4em 0.8em;
-            background-color: white;
-            border-radius: 25px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-          }
+  .content-placeholder {
+    width: 100%;
+    margin: 0;
+    padding: 1rem;
+    border-radius: 0;
+    box-shadow: none;
+    display: block;
+    text-align: left;
+  }
 
-          #searchBar {
-            width: 100%;
-            font-size: 14px;
-            padding: 0.2em;
-          }
+  /* Table becomes card layout */
+  .tbl table,
+  .tbl thead {
+    display: none; /* Hide table header */
+  }
 
-          .topBtns {
-            display: flex;
-            justify-content: center;
-            gap: 0.5em;
-            background-color: transparent;
-            margin-bottom: 1em;
-          }
+  .tbl tbody tr {
+    display: block;
+    background-color: #fff;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
 
-          .sortFilterCreate {
-            padding: 0.3em 0.8em;
-            font-size: 14px;
-            background-color: #2B7FFF;
-            color: white;
-          }
+  .tbl tbody td {
+    display: block;
+    text-align: left;
+    padding: 0.3rem 0;
+    font-size: 14px;
+  }
 
-          .content-wrapper {
-            width: 100%;
-            justify-content: center;
-            padding-bottom: 2em;
-          }
+  .tbl tbody td select {
+    width: auto;
+    padding: 0.3rem;
+    font-size: 14px;
+    border-radius: 4px;
+  }
 
-          .content-placeholder {
-            flex-direction: column;
-            background-color: #EDEDED;
-            box-shadow: none;
-            width: 100%;
-            height: auto;
-            padding: 0;
-          }
+  .editDelete {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
 
-          /* Replace table layout with card style */
-          .tbl table,
-          .tbl thead {
-            display: none;
-          }
-
-          .tbl tbody {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            width: 100%;
-            align-items: center;
-          }
-
-          .tbl tr {
-            display: flex;
-            flex-direction: column;
-            background: #fff;
-            border-radius: 10px;
-            padding: 1rem;
-            width: 90%;
-            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
-          }
-
-          .tbl td {
-            text-align: left;
-            padding: 0.3em 0;
-          }
-
-          .tbl td:first-child {
-            font-weight: bold;
-            font-size: 16px;
-          }
-
-          .tbl td:nth-child(2) select {
-            border: none;
-            border-radius: 6px;
-            padding: 0.3em 0.6em;
-            color: #fff;
-            font-weight: 600;
-          }
-
-          .tbl td:nth-child(6) {
-            display: flex;
-            justify-content: flex-end;
-            gap: 0.6em;
-          }
-
-          .pageButton {
-            background-color: #2B7FFF;
-            color: white;
-            margin-bottom: 2rem;
-          }
-        }
+  /* Pagination button */
+  .pageButton {
+    width: 90%;
+    margin: 1rem auto;
+    display: flex;
+    justify-content: center;
+    font-size: 14px;
+  }
+}  
      
       `}</style>
     </>
