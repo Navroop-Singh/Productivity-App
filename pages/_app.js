@@ -4,10 +4,7 @@ import ForgotPassword from "@/components/ForgotPassword.jsx";
 
 export default function App({ Component, pageProps }) {
   return (
-    <div>
-      <ForgotPassword />
-
-    </div>
+    <Component {...pageProps} />
     
   );
 }
