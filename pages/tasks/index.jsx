@@ -13,7 +13,36 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import ListEntry from "@/components/ListEntry";
 
-const TaskManager = ({ children }) => {
+// function used to fetch data from Strapi
+export async function getServerSideProps() {
+  try {
+    // Fetch from your deployed Strapi API
+    const res = await fetch('https://strapi.pancake-ch14-t4.civiconnect.net/api/tasks?populate=*');
+    const json = await res.json(); 
+
+    // Safely access the array inside Strapi's response
+    const data = Array.isArray(json.data) ? json.data : [];
+
+    // Map the Strapi structure to your task format
+    const tasks = data.map((task) => ({
+      documentId: task.documentId,
+      taskName: task.taskName,
+      entryStatus: task.entryStatus || "Not Started",
+      deadline: task.deadline || "N/A",
+      description: task.description || "",
+      notes: task.notes || "",
+    }));
+
+    return {
+      props: { tasks },
+    };
+  } catch (error) {
+    console.error("Error fetching tasks:", error);
+    return { props: { tasks: [] } };
+  }
+}
+
+const TaskManager = ({ tasks }) => {
   return (
     <>
       <div className="empty-page-layout">
@@ -95,7 +124,16 @@ const TaskManager = ({ children }) => {
                     <li className="list-item">Edit/Delete</li>
                   </ul>
 
-                  <ListEntry />
+                  {/* map list entries */}
+                  {tasks.map((task) => (
+                    <ListEntry
+                      key={task.documentId}
+                      task_name={task.taskName}
+                      due_date={task.deadline}
+                      description={task.description}
+                      notes={task.notes}
+                      status={task.entryStatus}
+                    />))}
                 </div>
               </div>
             </div>
