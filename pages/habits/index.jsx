@@ -12,7 +12,37 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import HabitEntry from "@/components/HabitEntry";
 
-const Habits = ({ children }) => {
+// function used to fetch data from Strapi
+export async function getServerSideProps() {
+  try {
+    // Fetch from your deployed Strapi API
+    const res = await fetch('https://strapi.pancake-ch14-t4.civiconnect.net/api/habits?populate=*');
+    const json = await res.json(); 
+
+    // access the array inside Strapi's response
+    const data = Array.isArray(json.data) ? json.data : [];
+
+    // map the Strapi structure our habit format
+    const habits = data.map((habit) => ({
+      documentId: habit.documentId,
+      habitName: habit.habitName,
+      habitTarget: habit.habitTarget,
+      habitCycle: habit.habitCycle || "Daily",
+      habitProgress: habit.habitProgress || 0,
+      description: habit.habitDescription || "",
+    }));
+
+    return {
+      props: { habits },
+    };
+  } catch (error) {
+    console.error("Error fetching tasks:", error);
+    return { props: { habits: [] } };
+  }
+}
+
+
+const Habits = ({ habits }) => {
   return (
     <>
       <div className="empty-page-layout">
@@ -83,40 +113,17 @@ const Habits = ({ children }) => {
                     <li className="list-item">Edit/Delete</li>
                   </ul>
 
-                  <HabitEntry
-                    habit_name="Morning Stretch"
-                    target={30}
-                    progress={11}
-                    description="Start your day with a refreshing stretch!"
-                  />
+                  {/* map habit entries */}
+                  {habits.map((habit) => (
+                    <HabitEntry
+                      key={habit.documentId}
+                      habit_name={habit.habitName}
+                      target={habit.habitTarget}
+                      progress={habit.habitProgress}
+                      description={habit.habitDescription}
+                      status={habit.habitCycle}
+                    />))}
 
-                  <HabitEntry
-                    habit_name="Read a Book"
-                    target={20}
-                    progress={5}
-                    description="Enhance your knowledge by reading daily."
-                  />
-
-                  <HabitEntry
-                    habit_name="Meditation"
-                    target={15}
-                    progress={7}
-                    description="Calm your mind with regular meditation."
-                  />
-
-                  <HabitEntry
-                    habit_name="Exercise"
-                    target={25}
-                    progress={10}
-                    description="Stay fit and healthy with daily exercise."
-                  />
-
-                  <HabitEntry
-                    habit_name="Drink Water"
-                    target={40}
-                    progress={20}
-                    description="Keep yourself hydrated throughout the day."
-                  />
                 </div>
               </div>
             </div>

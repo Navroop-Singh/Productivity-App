@@ -7,15 +7,21 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faMinus, faRotateLeft, faPen, faTrash } from "@fortawesome/free-solid-svg-icons";
 
 
-const HabitEntry = ({habit_name = "Sample Habit", target = 45, progress = 27, description = "This is a sample description"}) => {
+const HabitEntry = ({
+    habit_name = "Sample Habit", 
+    target = 45, 
+    progress = 27, 
+    description = "",
+    status: initialCycle = "Daily",
+}) => {
     const isMobile = useMediaQuery({ query: '(max-width: 600px)' });
-    const [status, setStatus] = useState("daily");
+    const [status, setStatus] = useState(initialCycle || "Daily");
     const currentProgress = target === 0 ? 0 : Math.min(100, Math.round((progress / target) * 100));
 
     const options = [
-        { value: "daily", label: "Daily", color:"#91eb2bff" },
-        { value: "Weekly", label: "Weekly", color:"#e7cb2eff" },
-        { value: "Monthly", label: "Monthly", color:"#b3b4ffff" },
+        { value: "Daily", label: "Daily", color:"#b7d7a8" },
+        { value: "Weekly", label: "Weekly", color:"#ffbc78" },
+        { value: "Monthly", label: "Monthly", color:"#e5c7ff" },
     ];
     return (
         <div className="list-entry">
@@ -216,6 +222,7 @@ HabitEntry.propTypes = {
     target: PropTypes.number,
     progress: PropTypes.number,
     description: PropTypes.string,
+    status: PropTypes.string,
 };
 
 export default HabitEntry;
