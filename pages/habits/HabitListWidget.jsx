@@ -55,29 +55,47 @@ const HabitListWidget = ({ habits }) => {
     }
   };
 
-  // ✅ Increase progress
+  // Increase progress
   const increaseProgress = (habitId) => {
     const habitToUpdate = habitsData.find((habit) => habit.id === habitId);
     if (habitToUpdate) {
-      habitToUpdate.progress = Number(habitToUpdate.progress) + 1;
+      const currentProgress = Number(habitToUpdate.progress);
+      const target = Number(habitToUpdate.target);
+
+      if (currentProgress < target) {
+        habitToUpdate.progress = currentProgress + 1;
+
+        // mark completed if target reached
+        if (habitToUpdate.progress === target) {
+          habitToUpdate.status = "completed";
+        }
+      }
+
       setHabits([...habitsData]);
     }
   };
 
-  // ✅ Decrease progress
+  // Decrease progress
   const decreaseProgress = (habitId) => {
     const habitToUpdate = habitsData.find((habit) => habit.id === habitId);
     if (habitToUpdate) {
-      habitToUpdate.progress = Math.max(0, Number(habitToUpdate.progress) - 1);
+      const newProgress = Math.max(0, Number(habitToUpdate.progress) - 1);
+      habitToUpdate.progress = newProgress;
+
+      // If progress less than target, mark as ongoing
+      if (newProgress < Number(habitToUpdate.target)) {
+        habitToUpdate.status = "ongoing";
+      }
+
       setHabits([...habitsData]);
     }
   };
 
-  // ✅ Reset progress
   const resetProgress = (habitId) => {
     const habitToUpdate = habitsData.find((habit) => habit.id === habitId);
     if (habitToUpdate) {
       habitToUpdate.progress = 0;
+      habitToUpdate.status = "ongoing";
       setHabits([...habitsData]);
     }
   };
@@ -127,12 +145,20 @@ const HabitListWidget = ({ habits }) => {
                 <FontAwesomeIcon
                   icon={faPlusCircle}
                   style={{
-                    cursor: "pointer",
-                    color: "gray",
+                    cursor:
+                      Number(habit.progress) >= Number(habit.target)
+                        ? "not-allowed"
+                        : "pointer",
+                    color:
+                      Number(habit.progress) >= Number(habit.target)
+                        ? "lightgray"
+                        : "gray",
                     padding: "0 3px",
                   }}
                   onClick={() => {
-                    increaseProgress(habit.id);
+                    if (Number(habit.progress) < Number(habit.target)) {
+                      increaseProgress(habit.id);
+                    }
                   }}
                 />
               )}
@@ -236,7 +262,7 @@ const HabitListWidget = ({ habits }) => {
             list-style: none;
             display: flex;
             padding: 0.5em;
-            align-items: center; /* ✅ aligns vertically */
+            align-items: center;
           }
 
           .header-li,
