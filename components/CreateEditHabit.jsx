@@ -164,6 +164,8 @@ const CreateEditTHabit= ({title="Create Habit",habit_name="", description="", no
                 }
                 .input-field {
                     width: 100%;
+                    max-width: 800px;
+                    resize: none;
                     padding: 10px;
                     margin-bottom: 10px;
                     border: 1px solid #ccc;

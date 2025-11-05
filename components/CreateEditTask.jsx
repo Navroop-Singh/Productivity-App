@@ -158,6 +158,8 @@ const CreateEditTask = ({title="Create Task",task_name="", description="", notes
                 }
                 .input-field {
                     width: 100%;
+                    max-width: 800px;
+                    resize: none;
                     padding: 10px;
                     margin-bottom: 10px;
                     border: 1px solid #ccc;
