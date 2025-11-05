@@ -62,13 +62,11 @@ const HabitListWidget = ({ habits }) => {
       const currentProgress = Number(habitToUpdate.progress);
       const target = Number(habitToUpdate.target);
 
-      if (currentProgress < target) {
-        habitToUpdate.progress = currentProgress + 1;
+      habitToUpdate.progress = currentProgress + 1;
 
-        // mark completed if target reached
-        if (habitToUpdate.progress === target) {
-          habitToUpdate.status = "completed";
-        }
+      // mark completed if target reached
+      if (habitToUpdate.progress >= target) {
+        habitToUpdate.status = "completed";
       }
 
       setHabits([...habitsData]);
@@ -145,20 +143,12 @@ const HabitListWidget = ({ habits }) => {
                 <FontAwesomeIcon
                   icon={faPlusCircle}
                   style={{
-                    cursor:
-                      Number(habit.progress) >= Number(habit.target)
-                        ? "not-allowed"
-                        : "pointer",
-                    color:
-                      Number(habit.progress) >= Number(habit.target)
-                        ? "lightgray"
-                        : "gray",
+                    cursor: "pointer",
+                    color: "gray",
                     padding: "0 3px",
                   }}
                   onClick={() => {
-                    if (Number(habit.progress) < Number(habit.target)) {
-                      increaseProgress(habit.id);
-                    }
+                    increaseProgress(habit.id);
                   }}
                 />
               )}
