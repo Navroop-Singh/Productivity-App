@@ -30,6 +30,8 @@ const EmptyPageLayout = ({ children }) => {
                     justify-content: center;
                     align-items: center;
                     overflow: auto;
+                    margin: auto;
+                    container-type: inline-size;
                 }
                 .content-placeholder {
                     background-color: white;
@@ -42,7 +44,8 @@ const EmptyPageLayout = ({ children }) => {
                     display: flex;
                     justify-content: center;
                     align-items: center;
-                    text-align: center;}
+                    text-align: center;
+                    }
             `}</style>
         </div>
     );
