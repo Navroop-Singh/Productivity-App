@@ -7,15 +7,21 @@ import { faTrash, faPen } from "@fortawesome/free-solid-svg-icons";
 
 
 
-const ListEntry = ({task_name = "Sample Task", due_date = "2024-12-31", description = "This is a sample description.", notes = "These are sample notes."}) => {
+const ListEntry = ({
+    task_name = "Sample Task", 
+    due_date = "2024-12-31", 
+    description = "This is a sample description.", 
+    notes = "These are sample notes.",
+    status: initialStatus = "not-started",
+}) => {
     const isMobile = useMediaQuery({ query: '(max-width: 600px)' });
-    const [status, setStatus] = useState("not-started");
+    const [status, setStatus] = useState(initialStatus || "not-started");
 
     const options = [
-        { value: "not-started", label: "Not Started", color:"gray" },
-        { value: "in-progress", label: "In Progress", color:"yellow" },
-        { value: "completed", label: "Completed", color:"green" },
-        { value: "on-hold", label: "On Hold", color:"orange" },
+        { value: "Not Started", label: "Not Started", color:"#d5d5d5" },
+        { value: "In Progress", label: "In Progress", color:"#e5c7ff" },
+        { value: "Completed", label: "Completed", color:"#b7d7a8" },
+        { value: "On Hold", label: "On Hold", color:"#ffbc78" },
     ];
     return (
         <div className="list-entry">
@@ -175,6 +181,7 @@ ListEntry.propTypes = {
     due_date: PropTypes.string,
     description: PropTypes.string,
     notes: PropTypes.string,
+    status: PropTypes.string,
 };
 
 export default ListEntry;
