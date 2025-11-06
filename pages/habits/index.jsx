@@ -14,9 +14,10 @@ import HabitEntry from "@/components/HabitEntry";
 
 // function used to fetch data from Strapi
 export async function getServerSideProps() {
+  const STRAPI_URL = process.env.STRAPI_URL
   try {
     // Fetch from your deployed Strapi API
-    const res = await fetch('https://strapi.pancake-ch14-t4.civiconnect.net/api/habits?populate=*');
+    const res = await fetch(`${STRAPI_URL}/api/habits?populate=*`);
     const json = await res.json(); 
 
     // access the array inside Strapi's response

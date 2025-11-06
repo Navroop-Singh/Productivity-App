@@ -1,15 +1,15 @@
 import React from "react";
 import { useState } from "react";
 
-const CreateEditTask = ({title="Create Task",task_name="", description="", notes="", current_status="not-started" ,date="2025-10-09"}) => {
+const CreateEditTask = ({title="Create Task",task_name="", description="", notes="", current_status="Not Started" ,date="2025-10-09"}) => {
 
     const [status, setStatus] = useState(current_status);
     
         const options = [
-            { value: "not-started", label: "Not Started", color:"gray" },
-            { value: "in-progress", label: "In Progress", color:"yellow" },
-            { value: "completed", label: "Completed", color:"green" },
-            { value: "on-hold", label: "On Hold", color:"orange" },
+            { value: "Not Started", label: "Not Started", color:"#d5d5d5" },
+            { value: "In Progress", label: "In Progress", color:"#e5c7ff" },
+            { value: "Completed", label: "Completed", color:"#b7d7a8" },
+            { value: "On Hold", label: "On Hold", color:"#ffbc78" },
         ];
 
     return (

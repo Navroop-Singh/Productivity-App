@@ -15,9 +15,10 @@ import ListEntry from "@/components/ListEntry";
 
 // function used to fetch data from Strapi
 export async function getServerSideProps() {
+  const STRAPI_URL = process.env.STRAPI_URL
   try {
     // Fetch from your deployed Strapi API
-    const res = await fetch('https://strapi.pancake-ch14-t4.civiconnect.net/api/tasks?populate=*');
+    const res = await fetch(`${STRAPI_URL}/api/tasks?populate=*`);
     const json = await res.json(); 
 
     // Safely access the array inside Strapi's response
