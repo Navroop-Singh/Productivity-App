@@ -6,19 +6,21 @@ import ChartDataLabels from "chartjs-plugin-datalabels";
 // Register chart.js components and plugin
 ChartJS.register(ArcElement, Tooltip, Legend, ChartDataLabels);
 
-const HabitsPieChart = () => {
-  const notStarted = 70;
-  const ongoing = 40;
-  const completed = 300;
+const HabitsPieChart = (dataNumbers) => {
+  dataNumbers = {
+    daily: 70,
+    weekly: 40,
+    monthly: 300,
+  };
 
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 
   const data = {
-    labels: ["Not Started", "Ongoing", "Completed"],
+    labels: ["Daily", "Weekly", "Monthly"],
     datasets: [
       {
         label: "Habits Progress",
-        data: [notStarted, ongoing, completed],
+        data: [dataNumbers.daily, dataNumbers.weekly, dataNumbers.monthly],
         backgroundColor: ["#989797", "#ac6c13", "#00a83b"],
         borderWidth: 1,
       },
@@ -68,13 +70,13 @@ const HabitsPieChart = () => {
 
         <div className="description">
           <div className="circle circleNotStarted"></div>
-          <p className="pTags">Not Started</p>
+          <p className="pTags">Daily</p>
 
           <div className="circle circleOngoing"></div>
-          <p className="pTags">Ongoing</p>
+          <p className="pTags">Weekly</p>
 
           <div className="circle circleCompleted"></div>
-          <p className="pTags">Completed</p>
+          <p className="pTags">Monthly</p>
         </div>
       </div>
 

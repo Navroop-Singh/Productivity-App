@@ -6,10 +6,12 @@ import ChartDataLabels from "chartjs-plugin-datalabels";
 // Register chart.js components and plugin
 ChartJS.register(ArcElement, Tooltip, Legend, ChartDataLabels);
 
-const TasksPieChart = () => {
-  const notStarted = 70;
-  const ongoing = 40;
-  const completed = 300;
+const TasksPieChart = (dataNumbers) => {
+  dataNumbers = {
+    notStarted: 20,
+    ongoing: 30,
+    completed: 10,
+  };
 
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 
@@ -18,7 +20,11 @@ const TasksPieChart = () => {
     datasets: [
       {
         label: "Habits Progress",
-        data: [notStarted, ongoing, completed],
+        data: [
+          dataNumbers.notStarted,
+          dataNumbers.ongoing,
+          dataNumbers.completed,
+        ],
         backgroundColor: ["#989797", "#ac6c13", "#00a83b"],
         borderWidth: 1,
       },

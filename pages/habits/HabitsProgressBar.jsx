@@ -1,11 +1,13 @@
 import { useMediaQuery } from "react-responsive";
 
-const HabitsProgressBar = () => {
-  const notStarted = 20;
-  const ongoing = 30;
-  const completed = 40;
+const HabitsProgressBar = (dataNumbers) => {
+  dataNumbers = {
+    daily: 20,
+    weekly: 30,
+    monthly: 10,
+  };
 
-  const total = notStarted + ongoing + completed; // 90
+  const total = dataNumbers.daily + dataNumbers.weekly + dataNumbers.monthly;
 
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
   return (
@@ -18,28 +20,28 @@ const HabitsProgressBar = () => {
         {/* Progress Bar */}
         <div className="bar">
           <div
-            className="barSegment notStartedBar"
-            style={{ width: `${(notStarted / total) * 100}%` }}
+            className="barSegment dailyBar"
+            style={{ width: `${(dataNumbers.daily / total) * 100}%` }}
           ></div>
           <div
-            className="barSegment ongoingBar"
-            style={{ width: `${(ongoing / total) * 100}%` }}
+            className="barSegment weeklyBar"
+            style={{ width: `${(dataNumbers.weekly / total) * 100}%` }}
           ></div>
           <div
-            className="barSegment completedBar"
-            style={{ width: `${(completed / total) * 100}%` }}
+            className="barSegment monthlyBar"
+            style={{ width: `${(dataNumbers.monthly / total) * 100}%` }}
           ></div>
         </div>
 
         <div className="description">
-          <div className="circle circleNotStarted"></div>
-          <p className="pTags">Not Started</p>
+          <div className="circle circleDaily"></div>
+          <p className="pTags">Daily</p>
 
-          <div className="circle circleOngoing"></div>
-          <p className="pTags">Ongoing</p>
+          <div className="circle circleWeekly"></div>
+          <p className="pTags">Weekly</p>
 
-          <div className="circle circleCompleted"></div>
-          <p className="pTags">Completed</p>
+          <div className="circle circleMonthly"></div>
+          <p className="pTags">Monthly</p>
         </div>
       </div>
 
@@ -67,15 +69,15 @@ const HabitsProgressBar = () => {
           height: 100%;
         }
 
-        .notStartedBar {
+        .dailyBar {
           background-color: #989797;
         }
 
-        .ongoingBar {
+        .weeklyBar {
           background-color: #ac6c13;
         }
 
-        .completedBar {
+        .monthlyBar {
           background-color: #00a83b;
         }
 
@@ -97,13 +99,13 @@ const HabitsProgressBar = () => {
           margin-right: 30px;
         }
 
-        .circleNotStarted {
+        .circleDaily {
           background-color: #989797;
         }
-        .circleOngoing {
+        .circleWeekly {
           background-color: #ac6c13;
         }
-        .circleCompleted {
+        .circleMonthly {
           background-color: #00a83b;
         }
 

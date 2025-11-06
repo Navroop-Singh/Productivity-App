@@ -1,11 +1,14 @@
 import { useMediaQuery } from "react-responsive";
 
-const TasksProgressBar = () => {
-  const notStarted = 20;
-  const ongoing = 30;
-  const completed = 40;
+const TasksProgressBar = (dataNumbers) => {
+  dataNumbers = {
+    notStarted: 20,
+    ongoing: 30,
+    completed: 10,
+  };
 
-  const total = notStarted + ongoing + completed; // 90
+  const total =
+    dataNumbers.notStarted + dataNumbers.ongoing + dataNumbers.completed;
 
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
   return (
@@ -19,15 +22,15 @@ const TasksProgressBar = () => {
         <div className="bar">
           <div
             className="barSegment notStartedBar"
-            style={{ width: `${(notStarted / total) * 100}%` }}
+            style={{ width: `${(dataNumbers.notStarted / total) * 100}%` }}
           ></div>
           <div
             className="barSegment ongoingBar"
-            style={{ width: `${(ongoing / total) * 100}%` }}
+            style={{ width: `${(dataNumbers.ongoing / total) * 100}%` }}
           ></div>
           <div
             className="barSegment completedBar"
-            style={{ width: `${(completed / total) * 100}%` }}
+            style={{ width: `${(dataNumbers.completed / total) * 100}%` }}
           ></div>
         </div>
 
