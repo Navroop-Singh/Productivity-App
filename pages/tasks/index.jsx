@@ -2,6 +2,8 @@ import React from "react";
 import MainNavbar from "../../components/MainNavbar";
 import Image from "next/image";
 import logo from "../../assets/logo.png";
+import dynamic from 'next/dynamic';
+
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -11,7 +13,10 @@ import {
   faPlus,
   faSearch,
 } from "@fortawesome/free-solid-svg-icons";
-import ListEntry from "@/components/ListEntry";
+
+const ListEntry = dynamic(() => import('../../components/ListEntry'), {
+  ssr: false,
+});
 
 // function used to fetch data from Strapi
 export async function getServerSideProps() {
