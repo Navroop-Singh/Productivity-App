@@ -44,7 +44,6 @@ const EmptyPageLayout = ({ children }) => {
                 
                 <div className="content-wrapper">
                     <div className="content-placeholder">
-                        {/* Dropdown moved inside content placeholder */}
                         <div className="dropdown-section">
                             <div className="time-range-dropdown">
                                 <button className="dropdown-trigger" onClick={() => setIsDropdownOpen(!isDropdownOpen)}>
@@ -160,14 +159,14 @@ const EmptyPageLayout = ({ children }) => {
                     position: relative;
                 }
                 
-                /* Dropdown Section Styles - Now inside content placeholder */
+               
                 .dropdown-section {
                     display: flex;
                     justify-content: flex-end;
                     margin-bottom: 2rem;
                 }
                 
-                /* Time Range Dropdown Styles */
+            
                 .time-range-dropdown {
                     position: relative;
                     display: inline-block;
