@@ -11,7 +11,7 @@ export default async function handler(req, res) {
             return res.status(400).json({ error: "Missing required fields" });
         }
 
-        // Construct payload for Strapi
+        // Construct payload for Strapi, the fields on the left must be same as strapi fields
         const newTask = {
             data: {
             taskName: task_name,

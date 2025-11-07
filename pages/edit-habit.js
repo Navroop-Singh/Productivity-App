@@ -8,9 +8,9 @@ export default function Create() {
             <CreateEditHabit 
                 title="Edit Habit"
                 habit_name="Sample Habit"
+                target="10"
                 description="This is a sample habit description."
-                notes="These are some sample notes."
-                current_cycle="weekly"
+                current_cycle="Weekly"
                 progress="5"
             />
         </EmptyPageLayout>

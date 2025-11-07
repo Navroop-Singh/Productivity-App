@@ -321,7 +321,6 @@ const CreateEditTask = ({
                         gap: 10px;
                     }
 
-                   
                 }
 
 

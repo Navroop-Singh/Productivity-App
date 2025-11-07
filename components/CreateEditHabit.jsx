@@ -1,36 +1,92 @@
 import React from "react";
 import { useState } from "react";
 
-const CreateEditTHabit= ({title="Create Habit",habit_name="", description="", notes="", current_cycle="daily" , progress="0"}) => {
+const CreateEditTHabit= ({
+    title="Create Habit",
+    habit_name="", 
+    target="",
+    description="", 
+    current_cycle="Daily", 
+    progress="0"}) => {
 
     const [cycle, setCycle] = useState(current_cycle);
     const [progressValue, setProgress] = useState(progress);
+    const [habitName, setHabitName] = useState(habit_name);
+    const [habitTarget, setHabitTarget] = useState(target);
+    const [habitDescription, setHabitDescription] = useState(description);
     
         const options = [
-        { value: "daily", label: "Daily", color:"#91eb2bff" },
-        { value: "weekly", label: "Weekly", color:"#e7cb2eff" },
-        { value: "monthly", label: "Monthly", color:"#b3b4ffff" },
+        { value: "Daily", label: "Daily", color:"#91eb2bff" },
+        { value: "Weekly", label: "Weekly", color:"#e7cb2eff" },
+        { value: "Monthly", label: "Monthly", color:"#b3b4ffff" },
     ];
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        const res = await fetch("/api/habits", {
+            method: "POST",
+            headers: {
+            "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+            habit_name: habitName,
+            habit_target: habitTarget,
+            habit_cycle: cycle,
+            habit_progress: progressValue,
+            habit_description: habitDescription,
+            }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            console.log("Habit created:", data);
+            setHabitName("");
+            setHabitTarget("");
+            setHabitDescription("");
+            setCycle("Daily");
+        } else {
+            console.error("Error creating habit:", data);
+        }
+    };
+
 
     return (
         <div className="create-habit-container">
             <div className="title">{title}</div>
             <div className="create-habit-form">
                 {/* Habit creation form elements will go here */}
-                <form className="create-habit-form">
+                <form className="create-habit-form" onSubmit={handleSubmit}>
                     <div className="content-wrapper">
                         <div className="left-content-wrapper">
                             {/* habit Name */}
                             <div className="input-field-title">Habit Name</div>
-                            <textarea type="text" placeholder="Enter habit name" className="input-field" >{habit_name}</textarea>
+                            <textarea 
+                                type="text" 
+                                placeholder="Enter habit name" 
+                                className="input-field" 
+                                value={habitName}
+                                onChange={(e) => setHabitName(e.target.value)} 
+                            />
 
                             {/* Description */}
                             <div className="input-field-title">Description</div>
-                            <textarea placeholder="Enter habit description" className="input-field">{description}</textarea>
+                            <textarea 
+                                placeholder="Enter habit description" 
+                                className="input-field" 
+                                value={habitDescription}
+                                onChange={(e) => setHabitDescription(e.target.value)}    
+                            />
 
                             {/* Notes */}
-                            <div className="input-field-notes">Notes</div>
-                            <textarea placeholder="Additional notes" className="input-field">{notes}</textarea>
+                            <div className="input-field-notes">Target</div>
+                            <textarea 
+                                placeholder="Target for habit"
+                                className="input-field" 
+                                value={habitTarget}
+                                onChange={(e) => setHabitTarget(e.target.value)}
+                            />
 
                             <div className="status-progress-wrapper">
                                 {/* Status Dropdown */}
