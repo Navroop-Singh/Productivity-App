@@ -1,12 +1,14 @@
 import React from 'react'
 import EmptyPageLayout from '@/components/EmptyPageLayout';
-impo
+import HabitPageLayout from '@/components/HabitPageLayout';
+
 
 
 function dashboard() {
     return (
         <div>
-            <EmptyPageLayout/>
+            <EmptyPageLayout /> 
+            <HabitPageLayout />
           
             
         </div>
