@@ -30,7 +30,7 @@ export async function getServerSideProps() {
       habitTarget: habit.habitTarget,
       habitCycle: habit.habitCycle || "Daily",
       habitProgress: habit.habitProgress || 0,
-      description: habit.habitDescription || "",
+      habitDescription: habit.habitDescription || "",
     }));
 
     return {

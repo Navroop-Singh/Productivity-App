@@ -12,22 +12,23 @@ const TaskListWidget = ({ tasks }) => {
     {
       id: 1,
       name: "Prepare Presentation",
-      status: "ongoing",
+      status: "Ongoing",
       deadline: "2024-10-15",
     },
     {
       id: 2,
       name: "Submit Report",
-      status: "completed",
+      status: "Completed",
       deadline: "2024-09-30",
     },
   ]; // Sample tasks data
 
   const options = [
-    { value: "not-started", label: "Not Started", color: "#989797" },
-    { value: "ongoing", label: "Ongoing", color: "#AC6C13" },
-    { value: "completed", label: "Completed", color: "#00A83B" },
-  ];
+        { value: "Not Started", label: "Not Started", color:"#d5d5d5" },
+        { value: "In Progress", label: "In Progress", color:"#e5c7ff" },
+        { value: "Completed", label: "Completed", color:"#b7d7a8" },
+        { value: "On Hold", label: "On Hold", color:"#ffbc78" },
+    ];
 
   const [tasksData, setTasks] = useState(tasks);
 
@@ -35,7 +36,7 @@ const TaskListWidget = ({ tasks }) => {
     const taskToUpdate = tasksData.find((task) => task.id === taskId);
     if (taskToUpdate) {
       taskToUpdate.status =
-        taskToUpdate.status === "completed" ? "ongoing" : "completed";
+        taskToUpdate.status === "Completed" ? "In Progress" : "Completed";
       setTasks([...tasksData]);
     }
   };
@@ -94,11 +95,11 @@ const TaskListWidget = ({ tasks }) => {
               <li className="list-li status">
                 <FontAwesomeIcon
                   icon={
-                    task.status === "completed" ? faClipboardCheck : faClipboard
+                    task.status === "Completed" ? faClipboardCheck : faClipboard
                   }
                   style={{
                     cursor: "pointer",
-                    color: task.status === "completed" ? "green" : "gray",
+                    color: task.status === "Completed" ? "#b7d7a8" : "#d5d5d5",
                     height: "20px",
                   }}
                   onClick={() => {
@@ -145,7 +146,7 @@ const TaskListWidget = ({ tasks }) => {
           .container {
             padding: 0.5em;
             margin: 0.5em;
-            border: 1px solid #6d6d6d;
+            border: 0.5px solid #6d6d6d;
           }
 
           .header-li {
@@ -161,7 +162,7 @@ const TaskListWidget = ({ tasks }) => {
             list-style: none;
             display: flex;
             padding: 0.5em;
-            align-items: center; /* ✅ aligns vertically */
+            align-items: center; 
           }
 
           .header-li,
