@@ -1,82 +1,72 @@
+import { useState } from "react";
 import { useMediaQuery } from "react-responsive";
-import { Pie } from "react-chartjs-2";
-import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
-import ChartDataLabels from "chartjs-plugin-datalabels";
+import PieChart from "../../components/PieChart";
+import BarChart from "../../components/BarChart";
 
-// Register chart.js components and plugin
-ChartJS.register(ArcElement, Tooltip, Legend, ChartDataLabels);
-
-const HabitsPieChart = (dataNumbers) => {
+const TasksChart = (dataNumbers) => {
+  // Task progress data
   dataNumbers = {
-    daily: 70,
-    weekly: 40,
-    monthly: 300,
+    notStarted: 70,
+    ongoing: 300,
+    completed: 40,
   };
 
+  // Chart view state
+  const [chartType, setChartType] = useState("pie");
+
+  // Responsive check
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 
-  const data = {
-    labels: ["Daily", "Weekly", "Monthly"],
+  // Chart dataset
+  const chartData = {
+    labels: ["Not Started", "Ongoing", "Completed"],
     datasets: [
       {
-        label: "Habits Progress",
-        data: [dataNumbers.daily, dataNumbers.weekly, dataNumbers.monthly],
+        label: "Tasks Progress",
+        data: [
+          dataNumbers.notStarted,
+          dataNumbers.ongoing,
+          dataNumbers.completed,
+        ],
         backgroundColor: ["#989797", "#ac6c13", "#00a83b"],
-        borderWidth: 1,
+        borderWidth: 0,
       },
     ],
-  };
-
-  const options = {
-    plugins: {
-      legend: {
-        display: false, // remove legend above chart
-      },
-      datalabels: {
-        color: "white",
-        formatter: (value, context) => {
-          const total = context.chart.data.datasets[0].data.reduce(
-            (acc, val) => acc + val,
-            0
-          );
-          const percentage = ((value / total) * 100).toFixed(0);
-          return percentage + "%"; // add % sign
-        },
-        font: {
-          weight: "bold",
-          size: 14,
-        },
-      },
-    },
   };
 
   return (
     <>
       <div className="container">
         <div className="header">
-          <h1 className="heading">Habits Overview</h1>
+          <h1 className="heading">Tasks Overview</h1>
 
-          {/* Dropdown Button */}
-          <select className="dropdown">
-            <option>Pie Chart</option>
-            {/* <option>Option 2</option> */}
+          <select
+            className="dropdown"
+            value={chartType}
+            onChange={(e) => setChartType(e.target.value)}
+          >
+            <option value="pie">Pie Chart</option>
+            <option value="bar">Bar Graph</option>
           </select>
         </div>
 
-        {/* Pie Chart */}
-        <div className="pieChart">
-          <Pie data={data} options={options} />
+        <div className="chart">
+          {chartType === "pie" ? (
+            <PieChart data={chartData} />
+          ) : (
+            <BarChart data={chartData} />
+          )}
         </div>
 
         <div className="description">
           <div className="circle circleNotStarted"></div>
-          <p className="pTags">Daily</p>
+          <p className="pTags">Not Started</p>
 
           <div className="circle circleOngoing"></div>
-          <p className="pTags">Weekly</p>
+          <p className="pTags">Ongoing</p>
 
           <div className="circle circleCompleted"></div>
-          <p className="pTags">Monthly</p>
+          <p className="pTags">Completed</p>
         </div>
       </div>
 
@@ -91,12 +81,13 @@ const HabitsPieChart = (dataNumbers) => {
           display: flex;
           justify-content: space-between;
         }
+
         .heading {
           padding: 1em;
         }
 
         .dropdown {
-          background-color: #989797; /* same as not started */
+          background-color: #989797;
           color: white;
           border: none;
           padding: 6px 10px;
@@ -105,9 +96,9 @@ const HabitsPieChart = (dataNumbers) => {
           height: max-content;
         }
 
-        .pieChart {
+        .chart {
           width: 100%;
-          max-width: 300px;
+          max-width: 400px;
           margin: 0 auto 20px auto;
           padding: 20px;
         }
@@ -165,7 +156,7 @@ const HabitsPieChart = (dataNumbers) => {
             gap: 5px;
           }
 
-          .pieChart {
+          .chart {
             max-width: 250px;
             padding: 10px;
           }
@@ -175,4 +166,4 @@ const HabitsPieChart = (dataNumbers) => {
   );
 };
 
-export default HabitsPieChart;
+export default TasksChart;
