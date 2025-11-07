@@ -1,6 +1,6 @@
 import React from 'react';
 import ChartPopup from '@/components/ChartPopup';
-import ManageWidget from '@/components/ManageWidgets';
+import ManageWidget from '@/components/ManageWidget';
 import HabitPopup from '@/components/HabitPopup';
 import FilterDashboard from '@/components/FilterDashboard';
 

@@ -86,7 +86,7 @@ const FilterDashboard = () => {
 
   return (
     <div>
-      <button onClick={() => setIsOpen(true)}>Filter Popup</button>
+      <button onClick={() => setIsOpen(true)}>Filter </button>
 
       <BasicPopup
         isOpen={isOpen}
