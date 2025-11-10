@@ -1,7 +1,9 @@
 import React from "react";
 import { useState } from "react";
+import { useRouter} from "next/router";
 
 const CreateEditTask = ({
+    documentId = null,
     title="Create Task",
     task_name="", 
     description="", 
@@ -10,12 +12,14 @@ const CreateEditTask = ({
     date="2025-10-09"}) => {
 
     const [status, setStatus] = useState(current_status);
-
     const [taskName, setTaskName] = useState(task_name);
     const [taskDescription, setTaskDescription] = useState(description);
     const [taskNotes, setTaskNotes] = useState(notes);
     const [deadline, setDeadline] = useState(date);
+
     
+    const router = useRouter();
+
     const options = [
         { value: "Not Started", label: "Not Started", color:"#d5d5d5" },
         { value: "In Progress", label: "In Progress", color:"#e5c7ff" },
@@ -23,11 +27,15 @@ const CreateEditTask = ({
         { value: "On Hold", label: "On Hold", color:"#ffbc78" },
     ];
 
+    // handles submission for create and edit tasks
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        const res = await fetch("/api/tasks", {
-            method: "POST",
+        const method = documentId ? "PUT" : "POST";
+        const url = documentId ? `/api/tasks/${documentId}` : "/api/tasks";
+
+        const res = await fetch(url, {
+            method,
             headers: {
             "Content-Type": "application/json",
             },
@@ -35,7 +43,7 @@ const CreateEditTask = ({
             task_name: taskName,
             description: taskDescription,
             notes: taskNotes,
-            status: status,
+            status,
             date: deadline,
             }),
         });
@@ -43,15 +51,22 @@ const CreateEditTask = ({
         const data = await res.json();
 
         if (res.ok) {
-            console.log("Task created:", data);
+            console.log(`Task ${documentId ? "updated" : "created"}:`, data);
+
+            if (documentId) {
+            router.push("/tasks");
+            } 
+            else {
             setTaskName("");
             setTaskDescription("");
             setTaskNotes("");
             setStatus("Not Started");
+            setDeadline("2025-10-09");
+            }
         } else {
-            console.error("Error creating task:", data);
+            console.error(`Error ${documentId ? "updating" : "creating"} task:`, data);
         }
-    };
+        };
 
     return (
         <div className="create-task-container">

@@ -7,15 +7,15 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faPen } from "@fortawesome/free-solid-svg-icons";
 
 
-
 const ListEntry = ({
-    document_id,
+    documentId,
     task_name = "Sample Task", 
     due_date = "2024-12-31", 
     description = "This is a sample description.", 
     notes = "These are sample notes.",
     status: initialStatus = "not-started",
 }) => {
+    const router = useRouter();
     const isMobile = useMediaQuery({ query: '(max-width: 600px)' });
     const [status, setStatus] = useState(initialStatus || "not-started");
 
@@ -25,6 +25,15 @@ const ListEntry = ({
         { value: "Completed", label: "Completed", color:"#b7d7a8" },
         { value: "On Hold", label: "On Hold", color:"#ffbc78" },
     ];
+
+    const handleEdit = () => {
+        if (!documentId) {
+            console.warn("No documentId provided for this task.");
+            return;
+        }
+        router.push(`/tasks/edit-task?documentId=${documentId}`);
+    };
+
     return (
         <div className="list-entry">
             <ul className="list-entry-ul">
@@ -35,7 +44,7 @@ const ListEntry = ({
                         {task_name}
                         {isMobile && (
                             <div className="button-container">
-                            <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007bff"}} />
+                            <FontAwesomeIcon icon={faPen} onClick={handleEdit} style={{cursor: "pointer", color: "#007bff"}} />
                             <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
                         </div>
                     ) }
@@ -87,7 +96,7 @@ const ListEntry = ({
                 {!isMobile && (
 
                     <li className="list-item">
-                        <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007bff"}} />
+                        <FontAwesomeIcon icon={faPen} onClick={handleEdit} style={{cursor: "pointer", color: "#007bff"}} />
                         <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
                     </li>
                 ) }

@@ -1,3 +1,4 @@
+// task manager index.js
 import React from "react";
 import MainNavbar from "../../components/MainNavbar";
 import Image from "next/image";
@@ -133,6 +134,7 @@ const TaskManager = ({ tasks }) => {
                   {/* map list entries */}
                   {tasks.map((task) => (
                     <ListEntry
+                      documentId={task.documentId}
                       key={task.documentId}
                       task_name={task.taskName}
                       due_date={task.deadline}
