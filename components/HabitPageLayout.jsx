@@ -3,8 +3,8 @@ import MainNavbar from "./MainNavbar";
 import FilterDashboard from "./FilterDashboard";
 import ManageWidget from "./ManageWidget";
 import HabitListWidget from "@/pages/habits/HabitListWidget";
-import HabitsChart from "@/pages/habits/HabitsChart";
 import HabitsProgressBar from "@/pages/habits/HabitsProgressBar";
+import HabitsChart from "@/pages/habits/HabitsChart";
 import NumericalStatusHabits from "@/pages/habits/NumericalStatusHabits";
 import { faToggleOn } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -75,10 +75,10 @@ const HabitPageLayout = ({ children }) => {
                             <div className="Pie-chart">
                                 <HabitsChart />
                             </div>
-                            <div className="task-status">
+                            <div className="habit-list">
                                 <HabitListWidget />
                             </div>
-                            <div className="task-overview">
+                            <div className="habit-overview">
                                 <HabitsProgressBar />
                             </div>
                             <div className="numerical-status">
@@ -106,6 +106,7 @@ const HabitPageLayout = ({ children }) => {
                     display: flex;
                     flex-direction: column;
                     background-color: #ededed;
+                    overflow-y: auto; 
                 }
 
                 .header {
@@ -117,6 +118,7 @@ const HabitPageLayout = ({ children }) => {
                     border-bottom: 1px solid #e9ecef;
                     flex-wrap: wrap;
                     gap: 1rem;
+                    flex-shrink: 0; 
                 }
 
                 .habit-toggle {
@@ -143,12 +145,12 @@ const HabitPageLayout = ({ children }) => {
                 }
 
                 .content-wrapper {
-                    flex: 1;
                     display: flex;
                     justify-content: center;
                     align-items: flex-start;
                     overflow: auto;
                     padding: 2rem;
+                    min-height: 0;
                 }
 
                 .content-placeholder {
@@ -160,7 +162,6 @@ const HabitPageLayout = ({ children }) => {
                     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
                     display: flex;
                     flex-direction: column;
-                    height: auto;
                     min-height: fit-content;
                 }
 
@@ -191,7 +192,6 @@ const HabitPageLayout = ({ children }) => {
 
                 .dropdown-trigger:hover {
                     border-color: #2b7fff;
-                    background-color: #989797;
                 }
 
                 .dropdown-arrow {
@@ -243,18 +243,9 @@ const HabitPageLayout = ({ children }) => {
                     margin-top: 1rem;
                 }
 
-                .widgets-grid > * {
-                    min-height: 0;
-                }
-
-               
-
                 @media (max-width: 1200px) {
                     .widgets-grid {
                         grid-template-columns: 1fr;
-                    }
-                    .dropdown-section {
-                        margin-right: 0;
                     }
                     .content-wrapper {
                         padding: 1.5rem;
@@ -269,10 +260,6 @@ const HabitPageLayout = ({ children }) => {
                     .action-btns {
                         width: 100%;
                         justify-content: flex-start;
-                    }
-                    .dropdown-section {
-                        justify-content: flex-start;
-                        margin-right: 0;
                     }
                     .content-placeholder {
                         padding: 1.5rem;

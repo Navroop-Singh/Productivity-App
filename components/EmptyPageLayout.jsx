@@ -106,6 +106,7 @@ const EmptyPageLayout = ({ children }) => {
                     display: flex;
                     flex-direction: column;
                     background-color: #ededed;
+                    overflow-y: auto; 
                 }
 
                 .header {
@@ -117,6 +118,7 @@ const EmptyPageLayout = ({ children }) => {
                     border-bottom: 1px solid #e9ecef;
                     flex-wrap: wrap;
                     gap: 1rem;
+                    flex-shrink: 0; 
                 }
 
                 .habit-toggle {
@@ -143,12 +145,12 @@ const EmptyPageLayout = ({ children }) => {
                 }
 
                 .content-wrapper {
-                    flex: 1;
                     display: flex;
                     justify-content: center;
                     align-items: flex-start;
                     overflow: auto;
                     padding: 2rem;
+                    min-height: 0;
                 }
 
                 .content-placeholder {
@@ -160,7 +162,6 @@ const EmptyPageLayout = ({ children }) => {
                     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
                     display: flex;
                     flex-direction: column;
-                    height: auto;
                     min-height: fit-content;
                 }
 
@@ -168,7 +169,6 @@ const EmptyPageLayout = ({ children }) => {
                     display: flex;
                     justify-content: flex-end;
                     margin-bottom: 2rem;
-                     
                 }
 
                 .time-range-dropdown {
@@ -192,7 +192,6 @@ const EmptyPageLayout = ({ children }) => {
 
                 .dropdown-trigger:hover {
                     border-color: #2b7fff;
-                    background-color: #989797;
                 }
 
                 .dropdown-arrow {
@@ -244,17 +243,9 @@ const EmptyPageLayout = ({ children }) => {
                     margin-top: 1rem;
                 }
 
-                .widgets-grid > * {
-                    min-height: 0;
-                }
-
-
                 @media (max-width: 1200px) {
                     .widgets-grid {
                         grid-template-columns: 1fr;
-                    }
-                    .dropdown-section {
-                        margin-right: 0;
                     }
                     .content-wrapper {
                         padding: 1.5rem;
@@ -269,10 +260,6 @@ const EmptyPageLayout = ({ children }) => {
                     .action-btns {
                         width: 100%;
                         justify-content: flex-start;
-                    }
-                    .dropdown-section {
-                        justify-content: flex-start;
-                        margin-right: 0;
                     }
                     .content-placeholder {
                         padding: 1.5rem;

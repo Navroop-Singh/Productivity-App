@@ -7,10 +7,9 @@ import HabitPageLayout from '@/components/HabitPageLayout';
 function dashboard() {
     return (
         <div>
-            <EmptyPageLayout /> 
-            <HabitPageLayout />
-          
-            
+            <HabitPageLayout/>
+           
+                
         </div>
     )
 }
