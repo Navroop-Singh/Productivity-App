@@ -1,6 +1,7 @@
 import React, {useState} from "react";
 import PropTypes from "prop-types";
 import {useMediaQuery} from 'react-responsive';
+import { useRouter } from "next/router";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faPen } from "@fortawesome/free-solid-svg-icons";
@@ -8,6 +9,7 @@ import { faTrash, faPen } from "@fortawesome/free-solid-svg-icons";
 
 
 const ListEntry = ({
+    document_id,
     task_name = "Sample Task", 
     due_date = "2024-12-31", 
     description = "This is a sample description.", 
@@ -177,6 +179,7 @@ const ListEntry = ({
 //     notes: "These are sample notes.",
 // };
 ListEntry.propTypes = {
+    documentId: PropTypes.string,
     task_name: PropTypes.string,
     due_date: PropTypes.string,
     description: PropTypes.string,
