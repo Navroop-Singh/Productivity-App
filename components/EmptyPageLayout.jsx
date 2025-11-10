@@ -168,7 +168,7 @@ const EmptyPageLayout = ({ children }) => {
                     display: flex;
                     justify-content: flex-end;
                     margin-bottom: 2rem;
-                    margin-right: -2rem; 
+                     
                 }
 
                 .time-range-dropdown {

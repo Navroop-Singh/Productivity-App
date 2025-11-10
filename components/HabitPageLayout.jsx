@@ -168,7 +168,6 @@ const HabitPageLayout = ({ children }) => {
                     display: flex;
                     justify-content: flex-end;
                     margin-bottom: 2rem;
-                    margin-right: -2rem;
                 }
 
                 .time-range-dropdown {
@@ -248,7 +247,7 @@ const HabitPageLayout = ({ children }) => {
                     min-height: 0;
                 }
 
-                /* ===== Responsive Design ===== */
+               
 
                 @media (max-width: 1200px) {
                     .widgets-grid {
