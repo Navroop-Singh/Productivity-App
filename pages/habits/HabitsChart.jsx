@@ -46,22 +46,36 @@ const HabitsChart = (dataNumbers) => {
           </select>
         </div>
 
-        <div className="chart">
-          {chartType === "pie" ? (
-            <PieChart data={chartData} />
-          ) : (
-            <BarChart data={chartData} />
-          )}
+        <div className="chart-container">
+          <div className="chart">
+            {chartType === "pie" ? (
+              <PieChart
+                data={chartData}
+                options={{
+                  maintainAspectRatio: false,
+                  responsive: true,
+                }}
+              />
+            ) : (
+              <BarChart
+                data={chartData}
+                options={{
+                  maintainAspectRatio: false,
+                  responsive: true,
+                }}
+              />
+            )}
+          </div>
         </div>
 
         <div className="description">
-          <div className="circle circleNotStarted"></div>
+          <div className="circle circleDaily"></div>
           <p className="pTags">Daily</p>
 
-          <div className="circle circleOngoing"></div>
+          <div className="circle circleWeekly"></div>
           <p className="pTags">Weekly</p>
 
-          <div className="circle circleCompleted"></div>
+          <div className="circle circleMonthly"></div>
           <p className="pTags">Monthly</p>
         </div>
       </div>
@@ -76,10 +90,12 @@ const HabitsChart = (dataNumbers) => {
         .header {
           display: flex;
           justify-content: space-between;
+          align-items: center;
         }
 
         .heading {
           padding: 1em;
+          font-size: 16px;
         }
 
         .dropdown {
@@ -92,37 +108,47 @@ const HabitsChart = (dataNumbers) => {
           height: max-content;
         }
 
+        .chart-container {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 180px; /* reduced height using container */
+          width: 100%;
+          margin-bottom: 15px;
+        }
+
         .chart {
           width: 100%;
-          max-width: 400px;
-          margin: 0 auto 20px auto;
-          padding: 20px;
+          max-width: 350px;
+          height: 100%;
         }
 
         .description {
           display: flex;
           align-items: center;
           justify-content: center;
+          flex-wrap: wrap;
         }
 
         .circle {
-          width: 15px;
-          height: 15px;
+          width: 12px;
+          height: 12px;
           border-radius: 100%;
-          margin: 10px;
+          margin: 8px;
         }
 
         .pTags {
-          margin-right: 30px;
+          margin-right: 20px;
+          font-size: 13px;
         }
 
-        .circleNotStarted {
+        .circleDaily {
           background-color: #989797;
         }
-        .circleOngoing {
+        .circleWeekly {
           background-color: #ac6c13;
         }
-        .circleCompleted {
+        .circleMonthly {
           background-color: #00a83b;
         }
 
@@ -148,13 +174,15 @@ const HabitsChart = (dataNumbers) => {
           }
 
           .description {
-            flex-wrap: wrap;
             gap: 5px;
+          }
+
+          .chart-container {
+            height: 150px;
           }
 
           .chart {
             max-width: 250px;
-            padding: 10px;
           }
         }
       `}</style>

@@ -76,7 +76,7 @@ const ManageWidget = () => {
 
   return (
     <div>
-      <button onClick={() => setIsOpen(true)}> Manage Widgets</button>
+      <button onClick={() => setIsOpen(true)}> Manage </button>
 
       <BasicPopup
         isOpen={isOpen}
