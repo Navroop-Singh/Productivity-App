@@ -32,19 +32,17 @@ const CreateEditTask = ({
         e.preventDefault();
 
         const method = documentId ? "PUT" : "POST";
-        const url = documentId ? `/api/tasks/${documentId}` : "/api/tasks";
 
-        const res = await fetch(url, {
+        const res = await fetch("/api/tasks", {
             method,
-            headers: {
-            "Content-Type": "application/json",
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-            task_name: taskName,
-            description: taskDescription,
-            notes: taskNotes,
-            status,
-            date: deadline,
+                documentId,
+                task_name: taskName,
+                description: taskDescription,
+                notes: taskNotes,
+                status,
+                date: deadline,
             }),
         });
 
@@ -160,7 +158,9 @@ const CreateEditTask = ({
                     </div>
 
                     <div className="button-wrapper">
-                        <button type="submit" className="create-task-button">Create Task</button>
+                        <button type="submit" className="create-task-button">
+                            {documentId ? "Save Changes" : "Create Task"}
+                        </button>
                         <button type="button" className="cancel-task-button">Cancel</button>
                     </div>
                 </form>
