@@ -64,11 +64,11 @@ export default async function handler(req, res) {
 
         const updatedTask = {
             data: {
-            taskName: task_name,
-            description,
-            notes,
-            entryStatus: status,
-            deadline: date,
+                taskName: task_name,
+                description,
+                notes,
+                entryStatus: status,
+                deadline: date,
             },
         };
 

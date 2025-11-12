@@ -1,7 +1,8 @@
-import React from "react";
-import { useState } from "react";
+import React, { useState } from "react";
+import { useRouter } from "next/router";
 
 const CreateEditTHabit= ({
+    documentId = null,
     title="Create Habit",
     habit_name="", 
     target="",
@@ -14,8 +15,11 @@ const CreateEditTHabit= ({
     const [habitName, setHabitName] = useState(habit_name);
     const [habitTarget, setHabitTarget] = useState(target);
     const [habitDescription, setHabitDescription] = useState(description);
+    const [loading, setLoading] = useState(false);
     
-        const options = [
+    const router = useRouter();
+    
+    const options = [
         { value: "Daily", label: "Daily", color:"#91eb2bff" },
         { value: "Weekly", label: "Weekly", color:"#e7cb2eff" },
         { value: "Monthly", label: "Monthly", color:"#b3b4ffff" },
@@ -24,30 +28,40 @@ const CreateEditTHabit= ({
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        const method = documentId ? "PUT" : "POST";
+
         const res = await fetch("/api/habits", {
-            method: "POST",
+            method,
             headers: {
             "Content-Type": "application/json",
             },
             body: JSON.stringify({
-            habit_name: habitName,
-            habit_target: habitTarget,
-            habit_cycle: cycle,
-            habit_progress: progressValue,
-            habit_description: habitDescription,
+                documentId,
+                habit_name: habitName,
+                habit_target: habitTarget,
+                habit_cycle: cycle,
+                habit_progress: progressValue,
+                habit_description: habitDescription,
             }),
         });
 
         const data = await res.json();
 
         if (res.ok) {
-            console.log("Habit created:", data);
-            setHabitName("");
-            setHabitTarget("");
-            setHabitDescription("");
-            setCycle("Daily");
-        } else {
-            console.error("Error creating habit:", data);
+            console.log(`Habit ${documentId ? "updated" : "created"}:`, data);
+
+            if (documentId) {
+                router.push("/habits");
+            } else {
+                setHabitName("");
+                setHabitTarget("");
+                setHabitDescription("");
+                setCycle("Daily");
+                setProgress("0");
+            }
+        } 
+        else {
+            console.error(`Error ${documentId ? "updating" : "creating"} habit:`, data);
         }
     };
 
@@ -150,8 +164,15 @@ const CreateEditTHabit= ({
                     </div>
 
                     <div className="button-wrapper">
-                        <button type="submit" className="create-habit-button">Create habit</button>
-                        <button type="button" className="cancel-habit-button">Cancel</button>
+                        <button type="submit" className="create-habit-button">
+                            {documentId ? "Save Changes" : "Create Habit"}
+                        </button>
+                        <button 
+                            type="button" 
+                            onClick={() => router.push("/habits")} 
+                            className="cancel-habit-button">
+                            Cancel
+                        </button>
                     </div>
                 </form>
 

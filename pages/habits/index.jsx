@@ -1,8 +1,9 @@
+// habits/index.jsx
 import React from "react";
 import MainNavbar from "../../components/MainNavbar";
 import Image from "next/image";
 import logo from "../../assets/logo.png";
-
+import dynamic from "next/dynamic";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBars,
@@ -10,7 +11,11 @@ import {
   faPlus,
   faSearch,
 } from "@fortawesome/free-solid-svg-icons";
-import HabitEntry from "@/components/HabitEntry";
+
+
+const HabitEntry = dynamic(() => import('../../components/HabitEntry'), {
+  ssr: false,
+});
 
 // function used to fetch data from Strapi
 export async function getServerSideProps() {
@@ -118,6 +123,7 @@ const Habits = ({ habits }) => {
                   {habits.map((habit) => (
                     <HabitEntry
                       key={habit.documentId}
+                      documentId={habit.documentId}
                       habit_name={habit.habitName}
                       target={habit.habitTarget}
                       progress={habit.habitProgress}
