@@ -1,7 +1,10 @@
+// task manager index.js
 import React from "react";
 import MainNavbar from "../../components/MainNavbar";
 import Image from "next/image";
 import logo from "../../assets/logo.png";
+import dynamic from 'next/dynamic';
+
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -11,13 +14,17 @@ import {
   faPlus,
   faSearch,
 } from "@fortawesome/free-solid-svg-icons";
-import ListEntry from "@/components/ListEntry";
+
+const ListEntry = dynamic(() => import('../../components/ListEntry'), {
+  ssr: false,
+});
 
 // function used to fetch data from Strapi
 export async function getServerSideProps() {
+  const STRAPI_URL = process.env.STRAPI_URL
   try {
     // Fetch from your deployed Strapi API
-    const res = await fetch('https://strapi.pancake-ch14-t4.civiconnect.net/api/tasks?populate=*');
+    const res = await fetch(`${STRAPI_URL}/api/tasks?populate=*`);
     const json = await res.json(); 
 
     // Safely access the array inside Strapi's response
@@ -127,6 +134,7 @@ const TaskManager = ({ tasks }) => {
                   {/* map list entries */}
                   {tasks.map((task) => (
                     <ListEntry
+                      documentId={task.documentId}
                       key={task.documentId}
                       task_name={task.taskName}
                       due_date={task.deadline}

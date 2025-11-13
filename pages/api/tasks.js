@@ -1,0 +1,95 @@
+export default async function handler(req, res) {
+    const STRAPI_URL = process.env.STRAPI_URL;
+
+    if (req.method === "GET") {
+        try {
+        const { documentId } = req.query;
+        if (!documentId) {
+            return res.status(400).json({ error: "Task ID is required" });
+        }
+
+        const strapiRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}?populate=*`, {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+        });
+
+        const data = await strapiRes.json();
+        if (!strapiRes.ok) return res.status(strapiRes.status).json({ error: data });
+        return res.status(200).json(data.data);
+        } catch (error) {
+        console.error("Error fetching task:", error);
+        return res.status(500).json({ error: "Internal Server Error" });
+        }
+    }
+
+    else if (req.method === "POST") {
+        try {
+        const { task_name, description, notes, status, date } = req.body;
+        if (!task_name || !status) {
+            return res.status(400).json({ error: "Missing required fields" });
+        }
+
+        const newTask = {
+            data: {
+            taskName: task_name,
+            description,
+            notes,
+            entryStatus: status,
+            deadline: date,
+            },
+        };
+
+        const strapiRes = await fetch(`${STRAPI_URL}/api/tasks`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newTask),
+        });
+
+        const data = await strapiRes.json();
+        if (!strapiRes.ok) return res.status(strapiRes.status).json({ error: data });
+        return res.status(200).json(data);
+        } catch (error) {
+        console.error("Error posting to Strapi:", error);
+        return res.status(500).json({ error: "Internal Server Error" });
+        }
+    }
+
+    
+    else if (req.method === "PUT") {
+        try {
+        const { documentId, task_name, description, notes, status, date } = req.body;
+        if (!documentId) {
+            return res.status(400).json({ error: "Task ID is required" });
+        }
+
+        const updatedTask = {
+            data: {
+                taskName: task_name,
+                description,
+                notes,
+                entryStatus: status,
+                deadline: date,
+            },
+        };
+
+        const strapiRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updatedTask),
+        });
+
+        const data = await strapiRes.json();
+        if (!strapiRes.ok) return res.status(strapiRes.status).json({ error: data });
+
+        return res.status(200).json(data);
+        } catch (error) {
+        console.error("Error updating task:", error);
+        return res.status(500).json({ error: "Internal Server Error" });
+        }
+    }
+
+    else {
+        res.setHeader("Allow", ["GET", "POST", "PUT"]);
+        return res.status(405).end(`Method ${req.method} Not Allowed`);
+    }
+}

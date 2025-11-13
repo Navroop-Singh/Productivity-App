@@ -1,36 +1,106 @@
-import React from "react";
-import { useState } from "react";
+import React, { useState } from "react";
+import { useRouter } from "next/router";
 
-const CreateEditTHabit= ({title="Create Habit",habit_name="", description="", notes="", current_cycle="daily" , progress="0"}) => {
+const CreateEditTHabit= ({
+    documentId = null,
+    title="Create Habit",
+    habit_name="", 
+    target="",
+    description="", 
+    current_cycle="Daily", 
+    progress="0"}) => {
 
     const [cycle, setCycle] = useState(current_cycle);
     const [progressValue, setProgress] = useState(progress);
+    const [habitName, setHabitName] = useState(habit_name);
+    const [habitTarget, setHabitTarget] = useState(target);
+    const [habitDescription, setHabitDescription] = useState(description);
+    const [loading, setLoading] = useState(false);
     
-        const options = [
-        { value: "daily", label: "Daily", color:"#91eb2bff" },
-        { value: "weekly", label: "Weekly", color:"#e7cb2eff" },
-        { value: "monthly", label: "Monthly", color:"#b3b4ffff" },
+    const router = useRouter();
+    
+    const options = [
+        { value: "Daily", label: "Daily", color:"#91eb2bff" },
+        { value: "Weekly", label: "Weekly", color:"#e7cb2eff" },
+        { value: "Monthly", label: "Monthly", color:"#b3b4ffff" },
     ];
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        const method = documentId ? "PUT" : "POST";
+
+        const res = await fetch("/api/habits", {
+            method,
+            headers: {
+            "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                documentId,
+                habit_name: habitName,
+                habit_target: habitTarget,
+                habit_cycle: cycle,
+                habit_progress: progressValue,
+                habit_description: habitDescription,
+            }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            console.log(`Habit ${documentId ? "updated" : "created"}:`, data);
+
+            if (documentId) {
+                router.push("/habits");
+            } else {
+                setHabitName("");
+                setHabitTarget("");
+                setHabitDescription("");
+                setCycle("Daily");
+                setProgress("0");
+            }
+        } 
+        else {
+            console.error(`Error ${documentId ? "updating" : "creating"} habit:`, data);
+        }
+    };
+
 
     return (
         <div className="create-habit-container">
             <div className="title">{title}</div>
             <div className="create-habit-form">
                 {/* Habit creation form elements will go here */}
-                <form className="create-habit-form">
+                <form className="create-habit-form" onSubmit={handleSubmit}>
                     <div className="content-wrapper">
                         <div className="left-content-wrapper">
                             {/* habit Name */}
                             <div className="input-field-title">Habit Name</div>
-                            <textarea type="text" placeholder="Enter habit name" className="input-field" >{habit_name}</textarea>
+                            <textarea 
+                                type="text" 
+                                placeholder="Enter habit name" 
+                                className="input-field" 
+                                value={habitName}
+                                onChange={(e) => setHabitName(e.target.value)} 
+                            />
 
                             {/* Description */}
                             <div className="input-field-title">Description</div>
-                            <textarea placeholder="Enter habit description" className="input-field">{description}</textarea>
+                            <textarea 
+                                placeholder="Enter habit description" 
+                                className="input-field" 
+                                value={habitDescription}
+                                onChange={(e) => setHabitDescription(e.target.value)}    
+                            />
 
                             {/* Notes */}
-                            <div className="input-field-notes">Notes</div>
-                            <textarea placeholder="Additional notes" className="input-field">{notes}</textarea>
+                            <div className="input-field-notes">Target</div>
+                            <textarea 
+                                placeholder="Target for habit"
+                                className="input-field" 
+                                value={habitTarget}
+                                onChange={(e) => setHabitTarget(e.target.value)}
+                            />
 
                             <div className="status-progress-wrapper">
                                 {/* Status Dropdown */}
@@ -94,8 +164,15 @@ const CreateEditTHabit= ({title="Create Habit",habit_name="", description="", no
                     </div>
 
                     <div className="button-wrapper">
-                        <button type="submit" className="create-habit-button">Create habit</button>
-                        <button type="button" className="cancel-habit-button">Cancel</button>
+                        <button type="submit" className="create-habit-button">
+                            {documentId ? "Save Changes" : "Create Habit"}
+                        </button>
+                        <button 
+                            type="button" 
+                            onClick={() => router.push("/habits")} 
+                            className="cancel-habit-button">
+                            Cancel
+                        </button>
                     </div>
                 </form>
 

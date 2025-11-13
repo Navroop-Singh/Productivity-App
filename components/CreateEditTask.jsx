@@ -1,36 +1,106 @@
 import React from "react";
 import { useState } from "react";
+import { useRouter} from "next/router";
 
-const CreateEditTask = ({title="Create Task",task_name="", description="", notes="", current_status="not-started" ,date="2025-10-09"}) => {
+const CreateEditTask = ({
+    documentId = null,
+    title="Create Task",
+    task_name="", 
+    description="", 
+    notes="", 
+    current_status="Not Started",
+    date="2025-10-09"}) => {
 
     const [status, setStatus] = useState(current_status);
+    const [taskName, setTaskName] = useState(task_name);
+    const [taskDescription, setTaskDescription] = useState(description);
+    const [taskNotes, setTaskNotes] = useState(notes);
+    const [deadline, setDeadline] = useState(date);
+
     
-        const options = [
-            { value: "not-started", label: "Not Started", color:"gray" },
-            { value: "in-progress", label: "In Progress", color:"yellow" },
-            { value: "completed", label: "Completed", color:"green" },
-            { value: "on-hold", label: "On Hold", color:"orange" },
-        ];
+    const router = useRouter();
+
+    const options = [
+        { value: "Not Started", label: "Not Started", color:"#d5d5d5" },
+        { value: "In Progress", label: "In Progress", color:"#e5c7ff" },
+        { value: "Completed", label: "Completed", color:"#b7d7a8" },
+        { value: "On Hold", label: "On Hold", color:"#ffbc78" },
+    ];
+
+    // handles submission for create and edit tasks
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        const method = documentId ? "PUT" : "POST";
+
+        const res = await fetch("/api/tasks", {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                documentId,
+                task_name: taskName,
+                description: taskDescription,
+                notes: taskNotes,
+                status,
+                date: deadline,
+            }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            console.log(`Task ${documentId ? "updated" : "created"}:`, data);
+
+            if (documentId) {
+            router.push("/tasks");
+            } 
+            else {
+            setTaskName("");
+            setTaskDescription("");
+            setTaskNotes("");
+            setStatus("Not Started");
+            setDeadline("2025-10-09");
+            }
+        } else {
+            console.error(`Error ${documentId ? "updating" : "creating"} task:`, data);
+        }
+        };
 
     return (
         <div className="create-task-container">
             <div className="title">{title}</div>
             <div className="create-task-form">
                 {/* Task creation form elements will go here */}
-                <form className="create-task-form">
+                <form className="create-task-form" onSubmit={handleSubmit}>
                     <div className="content-wrapper">
                         <div className="left-content-wrapper">
                             {/* Task Name */}
                             <div className="input-field-title">Task Name</div>
-                            <textarea type="text" placeholder="Enter task name" className="input-field" >{task_name}</textarea>
+                            <textarea 
+                                type="text" 
+                                placeholder="Enter task name" 
+                                className="input-field" 
+                                onChange={(e) => setTaskName(e.target.value)} 
+                                value={taskName}
+                            />
 
                             {/* Description */}
                             <div className="input-field-title">Description</div>
-                            <textarea placeholder="Enter task description" className="input-field">{description}</textarea>
+                            <textarea 
+                                placeholder="Enter task description" 
+                                className="input-field" 
+                                onChange={(e) => setTaskDescription(e.target.value)} 
+                                value={taskDescription}
+                            />
 
                             {/* Notes */}
                             <div className="input-field-notes">Notes</div>
-                            <textarea placeholder="Additional notes" className="input-field">{notes}</textarea>
+                            <textarea 
+                                placeholder="Additional notes" 
+                                className="input-field" 
+                                onChange={(e) => setTaskNotes(e.target.value)}
+                                value={taskNotes}
+                            />
 
                             <div className="status-deadline-wrapper">
                                 {/* Status Dropdown */}
@@ -65,7 +135,7 @@ const CreateEditTask = ({title="Create Task",task_name="", description="", notes
                                 {/* Deadline */}
                                 <div className="deadline-container">
                                     <div className="create-task-deadline">Deadline:</div>
-                                    <input type="date" className="input-field" value={date}/>
+                                    <input type="date" className="input-field" value={deadline} onChange={(e) => setDeadline(e.target.value)}/>
                                 </div>
                             </div>
                         </div>
@@ -88,7 +158,9 @@ const CreateEditTask = ({title="Create Task",task_name="", description="", notes
                     </div>
 
                     <div className="button-wrapper">
-                        <button type="submit" className="create-task-button">Create Task</button>
+                        <button type="submit" className="create-task-button">
+                            {documentId ? "Save Changes" : "Create Task"}
+                        </button>
                         <button type="button" className="cancel-task-button">Cancel</button>
                     </div>
                 </form>
@@ -264,7 +336,6 @@ const CreateEditTask = ({title="Create Task",task_name="", description="", notes
                         gap: 10px;
                     }
 
-                   
                 }
 
 

@@ -2,18 +2,22 @@ import React, {useState} from "react";
 import PropTypes from "prop-types";
 import {useMediaQuery} from 'react-responsive';
 
-
+import { useRouter } from "next/router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faMinus, faRotateLeft, faPen, faTrash } from "@fortawesome/free-solid-svg-icons";
 
 
 const HabitEntry = ({
+    documentId,
     habit_name = "Sample Habit", 
     target = 45, 
     progress = 27, 
     description = "",
     status: initialCycle = "Daily",
 }) => {
+    // used for page navigation
+    const router = useRouter();
+
     const isMobile = useMediaQuery({ query: '(max-width: 600px)' });
     const [status, setStatus] = useState(initialCycle || "Daily");
     const currentProgress = target === 0 ? 0 : Math.min(100, Math.round((progress / target) * 100));
@@ -23,6 +27,16 @@ const HabitEntry = ({
         { value: "Weekly", label: "Weekly", color:"#ffbc78" },
         { value: "Monthly", label: "Monthly", color:"#e5c7ff" },
     ];
+
+    // redirect for edit-habit page when click pen icon
+    const handleEdit = () => {
+        if (!documentId) {
+            console.warn("No documentId provided for this habit.");
+            return;
+        }
+        router.push(`/habits/edit-habit?documentId=${documentId}`);
+    }
+
     return (
         <div className="list-entry">
             <ul className="list_entry_ul">
@@ -32,7 +46,7 @@ const HabitEntry = ({
                         {habit_name}
                         {isMobile && (
                             <div className="button-container">
-                                <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007bff"}} />
+                                <FontAwesomeIcon icon={faPen} onClick={handleEdit} style={{cursor: "pointer", color: "#007bff"}} />
                                 <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
                             </div>
                         ) }     
@@ -128,7 +142,7 @@ const HabitEntry = ({
                 {/* Edit/Delete */}
                 {!isMobile && (
                 <li className="list-item">
-                    <FontAwesomeIcon icon={faPen} style={{cursor: "pointer", color: "#007bff"}} />
+                    <FontAwesomeIcon icon={faPen} onClick={handleEdit} style={{cursor: "pointer", color: "#007bff"}} />
                     <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
                 </li>
                 ) }
@@ -218,6 +232,7 @@ const HabitEntry = ({
 };
 
 HabitEntry.propTypes = {
+    documentId: PropTypes.string,
     habit_name: PropTypes.string,
     target: PropTypes.number,
     progress: PropTypes.number,

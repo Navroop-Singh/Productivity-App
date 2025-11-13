@@ -1,4 +1,4 @@
-import React from 'react';
+import React from 'react'       
 import HabitPageLayout from '@/components/HabitPageLayout';
 
 
