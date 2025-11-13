@@ -3,14 +3,12 @@ import HabitPageLayout from '@/components/HabitPageLayout';
 
 
 
-function dashboard() {
+function hdashboard() {
     return (
         <div>
-            <HabitPageLayout /> 
-    
-            
+            <HabitPageLayout/> 
         </div>
     )
 }
 
-export default dashboard
+export default hdashboard

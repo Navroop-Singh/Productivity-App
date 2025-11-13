@@ -204,8 +204,8 @@ const HabitListWidget = ({ habits }) => {
 
       <style jsx>{`
         .container {
-          border: 2px solid #6d6d6d;
-          border-radius: 10px;
+          border: 1px solid #6d6d6d;
+          border-radius: 10px; 
           margin: 1em;
           padding: 1em;
         }
