@@ -1,16 +1,11 @@
 import React from 'react'
-import EmptyPageLayout from '@/components/EmptyPageLayout';
-
-
-
-    
-            
+import TaskPageLayout from '@/components/TaskPageLayout';
 
 
 function tdashboard() {
     return (
         <div>
-            <EmptyPageLayout/> 
+            <TaskPageLayout/> 
         </div>
     )
 }
