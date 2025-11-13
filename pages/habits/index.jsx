@@ -1,8 +1,9 @@
+// habits/index.jsx
 import React from "react";
 import MainNavbar from "../../components/MainNavbar";
 import Image from "next/image";
 import logo from "../../assets/logo.png";
-
+import dynamic from "next/dynamic";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBars,
@@ -10,13 +11,18 @@ import {
   faPlus,
   faSearch,
 } from "@fortawesome/free-solid-svg-icons";
-import HabitEntry from "@/components/HabitEntry";
+
+
+const HabitEntry = dynamic(() => import('../../components/HabitEntry'), {
+  ssr: false,
+});
 
 // function used to fetch data from Strapi
 export async function getServerSideProps() {
+  const STRAPI_URL = process.env.STRAPI_URL
   try {
     // Fetch from your deployed Strapi API
-    const res = await fetch('https://strapi.pancake-ch14-t4.civiconnect.net/api/habits?populate=*');
+    const res = await fetch(`${STRAPI_URL}/api/habits?populate=*`);
     const json = await res.json(); 
 
     // access the array inside Strapi's response
@@ -29,7 +35,7 @@ export async function getServerSideProps() {
       habitTarget: habit.habitTarget,
       habitCycle: habit.habitCycle || "Daily",
       habitProgress: habit.habitProgress || 0,
-      description: habit.habitDescription || "",
+      habitDescription: habit.habitDescription || "",
     }));
 
     return {
@@ -117,6 +123,7 @@ const Habits = ({ habits }) => {
                   {habits.map((habit) => (
                     <HabitEntry
                       key={habit.documentId}
+                      documentId={habit.documentId}
                       habit_name={habit.habitName}
                       target={habit.habitTarget}
                       progress={habit.habitProgress}
