@@ -18,50 +18,56 @@ const SignUp = () => {
     const [error, setError] = useState("");
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
+    e.preventDefault();
 
-        if (!agreeTerms) {
-            setError("You must agree to the terms and privacy policy");
-            return;
+    if (!agreeTerms) {
+        setError("You must agree to the terms and privacy policy");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        setError("Passwords do not match");
+        return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+        const res = await fetch("/api/auth", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                action: "register",
+                username,
+                email,
+                password,
+            }),
+        });
+
+        const data = await res.json();
+        console.log("Strapi response:", data); 
+
+        if (!res.ok) {
+        // If Strapi provides a detailed error message, show it
+        const message =
+            data?.error?.message || 
+            data?.message || 
+            JSON.stringify(data?.error) || 
+            "Failed to register";
+        setError(message);
+        } else {
+        // Registration successful
+        router.push("/login");
         }
-
-        if (password !== confirmPassword) {
-            setError("Passwords do not match");
-            return;
-        }
-
-        setLoading(true);
-        setError("");
-
-        try{
-            const res = await fetch("/api/auth", {
-                method: "POST",
-                headers: { "Content-Type": "application/json"},
-                body: JSON.stringify({
-                    action: "register",
-                    username,
-                    email,
-                    password,
-                    fullname,
-                }),
-            });
-
-            const data = await res.json();
-
-            if(!res.ok) {
-                setError(data.error?.message || "Failed to register");
-            }
-            else {
-                // registration works redirect to login page
-                router.push("/login");
-            }
-        }
-        catch (err) {
-            console.error("Signup error:", err);
-            setError("Something went wrong. Please try again.");
-            setLoading(false);
-        }
+    } catch (err) {
+        console.error("Signup error:", err);
+        setError("Something went wrong. Please try again.");
+    } finally {
+        setLoading(false);
+    }
     };
+
 
 
     return (

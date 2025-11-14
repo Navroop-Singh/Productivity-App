@@ -6,11 +6,11 @@ export default async function handler(req, res) {
         return res.status(405).json({ error: "Method not allowed" });
     }
 
-    const { action, username, email, password, fullname } = req.body;
+    const { action, username, email, password, fullName } = req.body;
 
     // ----------------- REGISTER -----------------
     if (action === "register") {
-        if (!username || !email || !password || !fullname) {
+        if (!username || !email || !password) {
         return res.status(400).json({ error: "Missing required fields" });
         }
 
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
         const strapiRes = await fetch(`${STRAPI_URL}/api/auth/local/register`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, email, password, fullname }),
+            body: JSON.stringify({ username, email, password }),
         });
 
         const data = await strapiRes.json();
