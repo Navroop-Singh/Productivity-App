@@ -18,54 +18,61 @@ const SignUp = () => {
     const [error, setError] = useState("");
 
     const handleSubmit = async (e) => {
-    e.preventDefault();
+        e.preventDefault();
 
-    if (!agreeTerms) {
-        setError("You must agree to the terms and privacy policy");
-        return;
-    }
-
-    if (password !== confirmPassword) {
-        setError("Passwords do not match");
-        return;
-    }
-
-    setLoading(true);
-    setError("");
-
-    try {
-        const res = await fetch("/api/auth", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                action: "register",
-                username,
-                email,
-                password,
-            }),
-        });
-
-        const data = await res.json();
-        console.log("Strapi response:", data); 
-
-        if (!res.ok) {
-        // If Strapi provides a detailed error message, show it
-        const message =
-            data?.error?.message || 
-            data?.message || 
-            JSON.stringify(data?.error) || 
-            "Failed to register";
-        setError(message);
-        } else {
-        // Registration successful
-        router.push("/login");
+        if (!agreeTerms) {
+            setError("You must agree to the terms and privacy policy");
+            return;
         }
-    } catch (err) {
-        console.error("Signup error:", err);
-        setError("Something went wrong. Please try again.");
-    } finally {
+
+        if (password.length < 8) {
+            setError("Password must be at least 8 characters long");
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            setError("Passwords do not match");
+            return;
+        }
+
+        setLoading(true);
+        setError("");
+
+        try {
+            const res = await fetch("/api/auth", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    action: "register",
+                    username,
+                    email,
+                    password,
+                }),
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) {
+                // If Strapi provides a detailed error message, show it
+                const message =
+                    data?.error?.message || 
+                    data?.message || 
+                    JSON.stringify(data?.error) || 
+                    "Failed to register";
+
+                setError(message);
+            } 
+            else {
+                // Registration successful
+                router.push("/login");
+            }
+        } 
+        catch (err) {
+            console.error("Signup error:", err);
+            setError("Something went wrong. Please try again.");
+        } 
+
         setLoading(false);
-    }
     };
 
 
@@ -74,7 +81,7 @@ const SignUp = () => {
         <div className="signup-container">
             <div className="title">Join Pancake Productivity</div>
             <div className="subtitle">Create your account to start managing your tasks effectively!</div>
-            {error && <div className="error-message">{error}</div>}
+            
             
             <form className="signup-form" onSubmit={handleSubmit}>
                 {/* Fullname */}
@@ -160,6 +167,12 @@ const SignUp = () => {
                         I agree to the <a href="/terms-of-service" className="link">Terms of Service</a> and <a href="/privacy-policy" className="link">Privacy Policy</a>
                     </label>
                 </div>
+
+                {error && (
+                    <div style={{ color: "red", fontSize: 13, marginBottom: 10 }}>
+                        {error}
+                    </div>
+                )}
 
                 <button type="submit" className="signup-button" disabled={loading}>
                     {loading ? "Signing Up..." : "Sign Up"}

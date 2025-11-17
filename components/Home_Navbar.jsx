@@ -36,8 +36,8 @@ const Home_Navbar = () => {
 
         {/* ---------- Right: Buttons + Hamburger ---------- */}
         <div className="navbar-actions">
-          <button className="signin-btn hide-mobile" onClick={handleSignup}>Sign In</button>
-          <button className="getstarted-btn" onClick={handleLogin}>Get Started</button>
+          <button className="signin-btn hide-mobile" onClick={handleLogin}>Sign In</button>
+          <button className="getstarted-btn" onClick={handleSignup}>Get Started</button>
 
           <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
             <Image src={hamburger} alt="Menu" width={26} height={26} />
