@@ -18,13 +18,13 @@ export default async function handler(req, res) {
         const strapiRes = await fetch(`${STRAPI_URL}/api/auth/local/register`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, email, password }),
+            body: JSON.stringify({ username, email, password, fullName }),
         });
 
         const data = await strapiRes.json();
         if (!strapiRes.ok) return res.status(strapiRes.status).json({ error: data });
 
-        return res.status(200).json({ jwt: data.jwt, user: data.user });
+        return res.status(200).json({ jwt: data.jwt, user: data.user, fullName });
         } catch (error) {
         console.error("Register error:", error);
         return res.status(500).json({ error: "Internal Server Error" });

@@ -39,6 +39,7 @@ const SignUp = () => {
         setError("");
 
         try {
+            // first try to register a new user
             const res = await fetch("/api/auth", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -51,6 +52,7 @@ const SignUp = () => {
             });
 
             const data = await res.json();
+            console.log("Signup response data:", data);
 
             if (!res.ok) {
                 // If Strapi provides a detailed error message, show it
@@ -61,11 +63,41 @@ const SignUp = () => {
                     "Failed to register";
 
                 setError(message);
+                setLoading(false);
+                return;
             } 
-            else {
-                // Registration successful
-                router.push("/login");
+            
+            // grab the full name to store in user profile
+            const { jwt, user } = data;
+
+            if(!jwt || !user?.documentId) {
+                setError("Failed to get user credentials");
+                setLoading(false);
+                return;
             }
+
+            // make the user profile
+            const profileRes = await fetch("/api/userprofile", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    jwt,
+                    userDocumentId: user.documentId,                    
+                    fullname: fullName,
+                }),
+            });
+
+            const profileData = await profileRes.json();
+            console.log("Profile creation response:", profileData);
+
+            if (!profileRes.ok) {
+                console.log("Profile error:", profileData);
+                setError("Failed to create user profile");
+                setLoading(false);
+                return;
+            }
+
+            router.push("/login");
         } 
         catch (err) {
             console.error("Signup error:", err);
