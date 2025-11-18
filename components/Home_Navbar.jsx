@@ -3,8 +3,19 @@ import Image from "next/image";
 import logo from "../assets/logo.png";
 import hamburger from "../assets/hamburger.png";
 
+import { useRouter } from "next/router";
+
 const Home_Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
+
+  const handleSignup = () => {
+    router.push("/register");
+  };
+
+  const handleLogin = () => {
+    router.push("/login");
+  };
 
   return (
     <>
@@ -25,8 +36,8 @@ const Home_Navbar = () => {
 
         {/* ---------- Right: Buttons + Hamburger ---------- */}
         <div className="navbar-actions">
-          <button className="signin-btn hide-mobile">Sign In</button>
-          <button className="getstarted-btn">Get Started</button>
+          <button className="signin-btn hide-mobile" onClick={handleLogin}>Sign In</button>
+          <button className="getstarted-btn" onClick={handleSignup}>Get Started</button>
 
           <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
             <Image src={hamburger} alt="Menu" width={26} height={26} />
