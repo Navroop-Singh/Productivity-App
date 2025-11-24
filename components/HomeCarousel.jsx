@@ -7,6 +7,9 @@ import 'swiper/css/pagination';
 import React from 'react';
 import Image from 'next/image';
 import clock from "@/assets/clock.png";
+import StatGraph from "@/assets/StatGraph.png";
+import friendstat from "@/assets/friendstat.png";
+import task from "@/assets/create.png"
 
 
 
@@ -14,25 +17,21 @@ export default function HomeCarousel() {
   
   const slides = [
     {
-      image: clock,
-      title: "Save Time and Money",
-      text: `Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-      eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
-      ea commodo consequat.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-      eiusmod tempor.`
+      image: StatGraph,
+      title: "Performance Stats & Visualization",
+      text: `View detailed statistics of your tasks and sessions. Use interactive graphs to get a clear visual overview of your performance. Track trends over time, identify your most productive periods, and compare progress across different goals.`
     },
 
     {
-      image: clock,
-      title: "Save Time and Lots of Money",
-      text: `Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-      eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
-      ea commodo consequat.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-      eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
-      ea commodo consequat.`
+      image: friendstat,
+      title: "Social Collabration",
+      text: `Connect and share progress with friends or teammates, create challenges, and motivate each other to stay productive. Track each other's achievements, celebrate milestones together, and exchange tips and strategies to improve focus.`
+    },
+
+    {
+      image: task,
+      title: "Task Management",
+      text: `Effortlessly stay organized with a powerful yet intuitive task system. Create new tasks in seconds, edit existing ones, and update progress as you go. Each task includes a clearly visible status, priority level, and deadline so you always know what needs your attention next.`
     },
 
 

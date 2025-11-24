@@ -19,17 +19,17 @@ import {
   faSearch,
 } from "@fortawesome/free-solid-svg-icons";
 
-const ListEntry = dynamic(() => import('../../components/ListEntry'), {
+const ListEntry = dynamic(() => import("../../components/ListEntry"), {
   ssr: false,
 });
 
 // function used to fetch data from Strapi
 export async function getServerSideProps() {
-  const STRAPI_URL = process.env.STRAPI_URL
+  const STRAPI_URL = process.env.STRAPI_URL;
   try {
     // Fetch from your deployed Strapi API
     const res = await fetch(`${STRAPI_URL}/api/tasks?populate=*`);
-    const json = await res.json(); 
+    const json = await res.json();
 
     // Safely access the array inside Strapi's response
     const data = Array.isArray(json.data) ? json.data : [];
@@ -162,7 +162,8 @@ const TaskManager = ({ tasks }) => {
                       description={task.description}
                       notes={task.notes}
                       status={task.entryStatus}
-                    />))}
+                    />
+                  ))}
                 </div>
               </div>
             </div>
@@ -184,7 +185,6 @@ const TaskManager = ({ tasks }) => {
         .empty-page-layout {
           display: flex;
           flex-direction: row;
-          height: 100vh;
           background-color: #ededed;
         }
 
