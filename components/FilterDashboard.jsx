@@ -113,6 +113,12 @@ const FilterDashboard = () => {
         </div>
 
         <style jsx>{`
+
+          .button {
+            background-color: #2b7fff;
+            color: white;
+            
+          }
           .filter-section {
             padding: 10px 0;
             color: #000000;

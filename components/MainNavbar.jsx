@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-
+import { useRouter } from "next/router";
 
 import logo from '../assets/logo.png';
 import dashboard from '../assets/dashboard.png';
@@ -12,6 +12,8 @@ import settings from '../assets/settings.png';
 import arrow from '../assets/arrow.png';
 
 const MainNavbar = () => {
+    const router = useRouter();
+
     return (
         <div className="navbar">
             <div className="header">
@@ -24,18 +26,18 @@ const MainNavbar = () => {
             <div className="tabs">
                 <ul className="nav-links">
                     <li>
-                        <div className="nav-item">
+                        <div className="nav-item" onClick={() => router.push('/task-dashboard')}>
                             <div className="active-indicator" />
                             <Image src={dashboard} alt="Dashboard Icon" width={20} height={20} className="icon" />
-                            <a href="#home">Dashboard</a>
+                            <a href="task-dashboard">Dashboard</a>
                             <Image src={arrow} alt="Arrow Icon" width={10} height={10} className="arrow" />
                         </div>
                     </li>
                     <li>
-                        <div className="nav-item">
+                        <div className="nav-item" onClick={() => router.push('/tasks')}>
                             <div className="active-indicator" />
                             <Image src={tasks} alt="Tasks Icon" width={20} height={20} className="icon" />
-                            <a href="#tasks">Tasks and Habits</a>
+                            <a href="tasks">Tasks and Habits</a>
                             <Image src={arrow} alt="Arrow Icon" width={10} height={10} className="arrow" />
                         </div>
                     </li>
