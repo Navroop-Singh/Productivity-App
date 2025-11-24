@@ -95,6 +95,7 @@ const TasksChart = (dataNumbers) => {
           display: flex;
           justify-content: space-between;
           align-items: center;
+          height: 40px;
         }
 
         .heading {
@@ -109,7 +110,7 @@ const TasksChart = (dataNumbers) => {
           padding: 6px 10px;
           border-top-right-radius: 9px;
           cursor: pointer;
-          height: max-content;
+          height: 100%;
         }
 
         {/* Added Container to fix the height issue  */}

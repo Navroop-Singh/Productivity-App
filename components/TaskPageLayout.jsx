@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useRouter } from "next/router";
 import MainNavbar from "./MainNavbar";
 import FilterDashboard from "./FilterDashboard";
 import ManageWidget from "./ManageWidget";
@@ -6,12 +7,14 @@ import TaskListWidget from "@/pages/tasks/TaskListWidget";
 import TasksProgressBar from "@/pages/tasks/TasksProgressBar";
 import TasksChart from "@/pages/tasks/TasksChart";
 import NumericalStatusTasks from "@/pages/tasks/NumericalStatusTasks";
-import { faToggleOff } from "@fortawesome/free-solid-svg-icons";
+import { faBars, faSort, faFilter, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const TaskPageLayout = ({ children }) => {
     const [timeRange, setTimeRange] = useState("Last 30 days");
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+    const router = useRouter();
 
     const timeOptions = [
         "1 day ago",
@@ -26,6 +29,8 @@ const TaskPageLayout = ({ children }) => {
         setIsDropdownOpen(false);
     };
 
+    // <FilterDashboard />
+    // <ManageWidget />
     return (
         <div className="empty-page-layout">
             <div className="navbar-placeholder">
@@ -34,13 +39,17 @@ const TaskPageLayout = ({ children }) => {
 
             <div className="main-content">
                 <div className="header">
-                    <div className="habit-toggle">
-                        <FontAwesomeIcon icon={faToggleOff} className="toggle-icon" />
-                        <h2> Tasks </h2>
-                    </div>
-                    <div className="action-btns">
-                        <FilterDashboard />
-                        <ManageWidget />
+                    <div className="topButtons">
+                        <div className="toggleBtn" >
+                            <input type="checkbox" id="check" defaultChecked={false} />
+                            <label htmlFor="check" className="button" onClick={() => router.push('/habit-dashboard')}></label>
+                            <span id="tglHabits">Habits</span>
+                        </div>
+
+                        <div className="action-btns">
+                            <FilterDashboard />
+                            <ManageWidget />
+                        </div>
                     </div>
                 </div>
 
@@ -139,6 +148,79 @@ const TaskPageLayout = ({ children }) => {
                     font-weight: 600;
                 }
 
+                #check {
+                    display: none;
+                }
+
+                input:checked + .button {
+                    background-color: #2b7fff;
+                }
+
+                input:checked + .button::before {
+                    transform: translateX(1em);
+                }
+
+                .button {
+                    background-color: #d2d2d2;
+                    width: 2em;
+                    height: 1em;
+                    border-radius: 20px;
+                    cursor: pointer;
+                    position: relative;
+                    transition: 0.2s;
+                    margin-right: 0.5em;
+                }
+
+                .button::before {
+                    position: absolute;
+                    content: "";
+                    background-color: #fff;
+                    width: 0.9em;
+                    height: 0.9em;
+                    border-radius: 100px;
+                    margin: 0.05em;
+                    transition: 0.2s;
+                }
+
+                .filter-manage {
+                    display: flex;
+                    gap: 1rem;
+                }
+
+                .sortFilterCreate {
+                    border: none;
+                    border-radius: 10px;
+                    margin-left: 1em;
+                    padding: 0.3em 1em;
+                    background-color: #2b7fff;
+                }
+                
+                .topButtons {
+                    display: flex;
+                    flex-flow: wrap;
+                    margin-top: 1em;
+                    background-color: #ffffff;
+                    padding: 0.3em 0.3em;
+                    gap: 1em;
+                    align-items: center;
+                    width: 100%;
+                    border-radius: 8px;
+                    justify-content: center;
+                }
+
+                .topBtns {
+                    background-color: white;
+                }
+
+                .toggleBtn {
+                    margin-left: 0.2em;
+                    white-space: nowrap;
+                    margin-right: auto;
+                    border-radius: 10px;
+                    display: flex;
+                    background-color: #fff;
+                    align-items: center;
+                }
                 .action-btns {
                     display: flex;
                     gap: 1rem;
@@ -290,7 +372,7 @@ const TaskPageLayout = ({ children }) => {
                     color: white;
                     border: none;
                     border-radius: 6px;
-                    padding: 10px 20px;
+                    padding: 5px 10px;
                     font-size: 14px;
                     font-weight: 500;
                     cursor: pointer;
