@@ -1,0 +1,318 @@
+import React, { use } from "react";
+import { useState, useEffect } from "react";
+import { buildStyles, CircularProgressbar } from "react-circular-progressbar";
+import 'react-circular-progressbar/dist/styles.css';
+import TimerButton from "./TimerButton";
+import { faPlay, faPause, faRedo } from "@fortawesome/free-solid-svg-icons";
+import TimerPopup from "./TimerPopup";
+
+const Timer = ({ time }) => {
+
+    //Timer State
+    const [isRunning, setIsRunning] = useState(false);
+    const [secondsLeft, setSecondsLeft] = useState(25 * 60); // Default 25 minutes
+    const [mode, setMode] = useState('pomodoro'); // 'pomodoro' or 'custom'
+
+    //Pomodoro Mode State
+    const pomodoroDuration = 25 * 60; // 25 minutes
+    const shortBreakDuration = 5 * 60; // 5 minutes
+    const [isBreak, setIsBreak] = useState(false);
+    const [completedBreaks, setCompletedBreaks] = useState(0);
+
+    //Custom Timer State
+    const [customDuration, setCustomDuration] = useState("00:00:00");
+
+    //Timer Popup State
+    const [showCustomTimerPopup, setShowCustomTimerPopup] = useState(false);
+
+    //Timer Function
+
+    useEffect(() => {
+        if (!isRunning) return;
+
+        const interval = setInterval(() => {
+            setSecondsLeft((prev) => {
+                if (prev <= 1) {
+                    if (mode === 'pomodoro') {
+                        if (isBreak) {
+                            setIsBreak(false);
+                            return pomodoroDuration;
+                        } else {
+                            setIsBreak(true);
+                            setCompletedBreaks((count) => count + 1);
+                            return shortBreakDuration;
+                        }
+                    }
+
+                    // Custom Mode Stop
+                    if (mode === 'custom') {
+                        setIsRunning(false);
+                    }
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, [isRunning, mode, isBreak]);
+
+    //Time String Parser
+    const getTotalSeconds = (timeStr) => {
+        const [hh, mm, ss] = timeStr.split(':').map(Number);
+        return (hh * 3600) + (mm * 60) + ss;
+    }
+
+    //Duration chosen by mode
+    const totalDuration = mode === 'pomodoro'
+        ? (isBreak ? shortBreakDuration : pomodoroDuration)
+        : getTotalSeconds(customDuration);
+
+    //Start Timer
+    const startTimer = () => {
+        setIsRunning(true);
+    };
+
+    //Pause Timer
+    const pauseTimer = () => {
+        setIsRunning(false);
+    };
+
+    //Reset Timer
+    const resetTimer = () => {
+        setIsRunning(false);
+        if (mode === 'pomodoro') {
+            setSecondsLeft(pomodoroDuration);
+            setIsBreak(false);
+        } else if (mode === 'custom') {
+            setSecondsLeft(getTotalSeconds(customDuration));
+        }
+    };
+
+    const formatTime = () => {
+        const minutes = Math.floor(secondsLeft / 60);
+        const seconds = secondsLeft % 60;
+        return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+    };
+
+    useEffect(() => {
+        if (mode === 'pomodoro') {
+            setSecondsLeft(pomodoroDuration);
+            setIsBreak(false);
+        } else if (mode === 'custom') {
+            setSecondsLeft(getTotalSeconds(customDuration));
+        }
+    }, [mode]);
+  
+    return (
+    <div className="work-sessions-timer-page">
+
+    <div className="timer">
+        <div className="title">Select Timer Mode</div>
+
+        <div className="mode-buttons"> 
+            <button className="timer-button"
+                onClick={() => {
+                    setMode('pomodoro');
+                }}
+            >
+                Pomodoro Mode
+            </button>
+
+            <button className="timer-button"
+                onClick={() => {
+                    setMode('custom');
+                    setShowCustomTimerPopup(true);
+                }}
+            >
+                Set Timer
+            </button>
+
+            {showCustomTimerPopup && (
+                <TimerPopup
+                    isOpen={showCustomTimerPopup}
+                    onClose={() => setShowCustomTimerPopup(false)}
+                    duration={customDuration}
+                    setDuration={setCustomDuration}
+                    onApply={(timeStr) => {
+                        setCustomDuration(timeStr);
+                        setMode('custom');
+                        setSecondsLeft(getTotalSeconds(timeStr));
+                        }
+                    }
+                />
+            )}
+        </div>
+        
+        <CircularProgressbar 
+        value={(secondsLeft / totalDuration) * 100} 
+        text={formatTime()}
+        styles={buildStyles({
+            textColor: '#8569b5',
+            pathColor: '#8569b5',
+            trailColor: '#ededed',
+        })}
+        />
+
+        <div className="controls">
+            {/* Start Button */}
+            <TimerButton 
+                onClick={startTimer} 
+                icon={faPlay}
+            />
+            
+            {/* Pause Button */}
+            <TimerButton 
+                onClick={pauseTimer}
+                icon={faPause} 
+            />
+            
+            {/* Reset Button */}
+            <TimerButton 
+                onClick={resetTimer}
+                icon={faRedo} 
+            />
+        </div>
+
+    </div>
+    <div className="info-boxes">
+        <div className="overview-box">
+            <div className="overview-title">Overview</div>
+            <div className="overview-content">
+                <div className="overview-item">
+                    <h4>Breaks</h4>
+                    <p>5</p>
+                </div>
+                <div className="overview-item">
+                    <h4>Time Remaining</h4>
+                    <p>0:24</p>
+                </div>
+                <div className="overview-item">
+                    <h4>Focus</h4>
+                    <p>54%</p>
+                </div>
+            </div>
+        </div>
+        <div className="progress-box">
+            <div className="progress-title">Progress</div>
+            <div className="progress-content">
+                <div className="progress-content-title">
+                    Goal: Study for 2 hours today
+                </div>
+                <progress className="progress-bar" value="70" max="100">70%</progress>
+            </div>
+        </div>
+    </div>
+        <style jsx>{`
+            .work-sessions-timer-page {
+                display: flex;
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+            }
+            .timer {
+                width: 80%;
+                height: 80%;
+                margin: 20px;
+                border: 2px solid #8569b5;
+                border-radius: 10px;
+                display: flex;
+                flex-direction: column;
+            }
+            .title {
+                font-size: 24px;
+                font-weight: bold;
+                color: #8569b5;
+                margin: 20px;
+            }
+            .mode-buttons {
+                display: flex;
+                justify-content: center;
+                margin-bottom: 20px;
+            }
+            .timer-button {
+                background-color: #8569b5;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                padding: 10px 20px;
+                margin: 0 10px;
+                cursor: pointer;
+            }
+            .timer-button:hover {
+                background-color: #6b4fb3;
+            }
+            .controls {
+                display: flex;
+                justify-content: space-around;
+                margin-top: 20px;
+            }
+            .info-boxes {
+                display: flex;
+                justify-content: space-around;
+                margin: 20px;
+                flex-direction: column;
+                height: 80%;
+                width: 800px;
+            }
+            .overview-box, .progress-box {
+                width: 100%;
+                border: 2px solid #8569b5;
+                border-radius: 10px;
+                padding: 10px;
+            }
+            .overview-title, .progress-title {
+                font-size: 20px;
+                font-weight: bold;
+                color: #8569b5;
+                margin-bottom: 10px;
+            }
+            .overview-content {
+                display: flex;
+                justify-content: space-around;
+            }
+            .overview-item h4 {
+                margin: 0;
+                color: #8569b5;
+            }
+            .overview-item p {
+                font-size: 18px;
+                margin: 5px 0 0 0;
+            }
+            .progress-content-title {
+                font-size: 16px;
+                margin-bottom: 10px;
+                color: #8569b5;
+            }
+            .progress-bar {
+                width: 100%;
+                height: 20px;
+            }
+
+            @container (max-width: 768px) {
+                .work-sessions-timer-page {
+                    flex-direction: column;
+                    align-items: center;
+                }
+                .info-boxes {
+                    width: 100%;
+                    height: auto;
+                }
+                .overview-content {
+                    flex-direction: column;
+                    align-items: center;
+                }
+
+                .overview-item {
+                    margin-bottom: 10px;
+                }
+            }
+
+
+        `}</style>
+    </div>
+  );
+
+};
+
+export default Timer;

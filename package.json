@@ -17,6 +17,7 @@
     "prop-types": "^15.8.1",
     "react": "19.1.0",
     "react-chartjs-2": "^5.3.1",
+    "react-circular-progressbar": "^2.2.0",
     "react-dom": "19.1.0",
     "react-multi-carousel": "^2.8.6",
     "react-responsive": "^10.0.1",
