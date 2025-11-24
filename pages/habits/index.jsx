@@ -11,8 +11,11 @@ import {
   faPlus,
   faSearch,
 } from "@fortawesome/free-solid-svg-icons";
+import { useRouter } from "next/router";
+import { useState } from "react";
+import SortPopup from "../../components/SortPopup";
 
-const HabitEntry = dynamic(() => import("../../components/HabitEntry"), {
+const HabitEntry = dynamic(() => import('../../components/HabitEntry'), {
   ssr: false,
 });
 
@@ -47,6 +50,23 @@ export async function getServerSideProps() {
 }
 
 const Habits = ({ habits }) => {
+
+  //Toggle Button State
+  const router = useRouter();
+  const [isHabits, setIsHabits] = useState(true);
+
+  const handleToggle = () => {
+    const nextState = !isHabits;
+    setIsHabits(nextState);
+
+    if (nextState) {
+      router.push("/habits");
+    } else {
+      router.push("/tasks");
+    }
+  };
+
+
   return (
     <>
       <div className="empty-page-layout">
@@ -67,7 +87,12 @@ const Habits = ({ habits }) => {
         <div className="content">
           <div className="topButtons">
             <div className="toggleBtn">
-              <input type="checkbox" id="check" checked />
+              <input 
+                type="checkbox" 
+                id="check"
+                onChange={handleToggle} 
+                checked={isHabits} 
+              />
               <label htmlFor="check" className="button"></label>
               <span id="tglHabits">Habits</span>
             </div>
@@ -88,19 +113,18 @@ const Habits = ({ habits }) => {
                 </a>
               </button>
 
-              <button className="sortFilterCreate">
-                <a href="#">
-                  <FontAwesomeIcon icon={faSort} />
-                  <span className="mobileDisplayNone"> Sort</span>
-                </a>
-              </button>
+              <div className="sort-filter-create-container">
 
-              <button className="sortFilterCreate">
-                <a href="#">
-                  <FontAwesomeIcon icon={faPlus} />
-                  <span className="mobileDisplayNone"> Create</span>
-                </a>
-              </button>
+                <SortPopup />
+
+                <button className="sortFilterCreate">
+                  <a href="/create-habit">
+                    <FontAwesomeIcon icon={faPlus} />
+                    <span className="mobileDisplayNone">&nbsp;Create</span>
+                  </a>
+                </button>
+              
+              </div>
             </div>
           </div>
 
@@ -242,6 +266,11 @@ const Habits = ({ habits }) => {
           margin-left: 1em;
           padding: 0.3em 1em;
           background-color: #2b7fff;
+        }
+
+        .sort-filter-create-container {
+          display: flex;
+          gap: 0.5em;
         }
 
         #searchButton {

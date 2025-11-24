@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import BasicPopup from "./BasicPopup";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSquareCheck, faCircleXmark } from "@fortawesome/free-solid-svg-icons";
+import { faSquareCheck, faCircleXmark, faSort } from "@fortawesome/free-solid-svg-icons";
 
 const SortPopup = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -84,8 +84,12 @@ const SortPopup = () => {
   );
 
   return (
-    <div>
-      <button onClick={() => setIsOpen(true)}>Open Sort Popup</button>
+    <div className="sort-button">
+      
+      <button className="sort-button-inner" onClick={() => setIsOpen(true)}>
+        <FontAwesomeIcon icon={faSort} style={{ marginRight: "8px" }} />
+         Sort Popup
+      </button>
 
       <BasicPopup
         isOpen={isOpen}
@@ -110,8 +114,28 @@ const SortPopup = () => {
             ))}
           </ul>
         </div>
-
+        </BasicPopup>
         <style jsx>{`
+          .sort-button {
+            border: none;
+            border-radius: 10px;
+            margin-left: 1em;
+            padding: 0.3em 1em;
+            background-color: #2b7fff;
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            appearance: none;
+          }
+          .sort-button:hover {
+            background-color: #1a5edb;
+          }
+          .sort-button-inner{
+            background: none;
+            border: none;
+            color: white;
+          }
           .sort-section {
             padding: 10px 0;
             color: #000000;
@@ -152,7 +176,6 @@ const SortPopup = () => {
             font-weight: 400;
           }
         `}</style>
-      </BasicPopup>
     </div>
   );
 };

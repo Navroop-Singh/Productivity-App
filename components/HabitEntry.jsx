@@ -20,7 +20,27 @@ const HabitEntry = ({
 
     const isMobile = useMediaQuery({ query: '(max-width: 600px)' });
     const [status, setStatus] = useState(initialCycle || "Daily");
-    const currentProgress = target === 0 ? 0 : Math.min(100, Math.round((progress / target) * 100));
+
+    const [currentProgressValue, setCurrentProgressValue] = useState(progress);
+    const currentProgress = target === 0 
+    ? 0 
+    : Math.min(100, Math.round((progress / target) * 100));
+
+    const handleIncrement = () => {
+        if (currentProgressValue < target) {
+            setCurrentProgressValue(currentProgressValue + 1);
+        }
+    };
+
+    const handleDecrement = () => {
+        if (currentProgressValue > 0) {
+            setCurrentProgressValue(currentProgressValue - 1);
+        }
+    };
+
+    const handleReset = () => {
+        setCurrentProgressValue(0);
+    };
 
     const options = [
         { value: "Daily", label: "Daily", color:"#b7d7a8" },
@@ -73,6 +93,7 @@ const HabitEntry = ({
                                 value={status}
                                 onChange={(e) => setStatus(e.target.value)}
                                 className="status-dropdown"
+                                disabled
                                 >
                                 {options.map((option) => (
                                     <option key={option.value} value={option.value}>
@@ -105,6 +126,7 @@ const HabitEntry = ({
                                 value={status}
                                 onChange={(e) => setStatus(e.target.value)}
                                 className="status-dropdown"
+                                disabled
                             >
                                 {options.map((option) => (
                                     <option key={option.value} value={option.value}>
@@ -122,16 +144,30 @@ const HabitEntry = ({
                 {isMobile ? (
                     <li className="list-item">
                         <div className="progress-bar" style={{position: "relative", width: "100%", height: "10px", backgroundColor: "#d9d9d9", borderRadius: "5px"}}>
-                            <div className="progress-fill" style={{width: `${currentProgress}%`, height: "100%", backgroundColor: "#302640", borderRadius: "5px"}}></div>
-                            <span className="progress-text" style={{position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", fontSize: "10px", color: "#fff"}}>{currentProgress}%</span>
+                            <div className="progress-fill" style={{width: `${currentProgressValue}%`, height: "100%", backgroundColor: "#302640", borderRadius: "5px"}}></div>
+                            <span className="progress-text" style={{position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", fontSize: "10px", color: "#fff"}}>{currentProgressValue}%</span>
                         </div>
                     </li>
                 ) : (
                 <li className="list-item">
-                    {progress}
-                    <FontAwesomeIcon icon={faPlus} style={{cursor: "pointer", color: "#28a745", marginLeft: "5px"}} />
-                    <FontAwesomeIcon icon={faMinus} style={{cursor: "pointer", color: "#dc3545", marginLeft: "5px"}} />
-                    <FontAwesomeIcon icon={faRotateLeft} style={{cursor: "pointer", color: "#007bff", marginLeft: "5px"}} />
+                    {currentProgressValue}
+                    <FontAwesomeIcon 
+                        icon={faPlus}
+                        onClick={handleIncrement} 
+                        style={{cursor: "pointer", color: "#28a745", marginLeft: "5px"}} 
+                    />
+
+                    <FontAwesomeIcon 
+                        icon={faMinus} 
+                        onClick={handleDecrement}
+                        style={{cursor: "pointer", color: "#dc3545", marginLeft: "5px"}} 
+                    />
+
+                    <FontAwesomeIcon 
+                        icon={faRotateLeft} 
+                        onClick={handleReset}
+                        style={{cursor: "pointer", color: "#007bff", marginLeft: "5px"}} 
+                    />
                 </li>
 
                 )}
