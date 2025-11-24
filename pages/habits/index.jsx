@@ -11,7 +11,8 @@ import {
   faPlus,
   faSearch,
 } from "@fortawesome/free-solid-svg-icons";
-
+import { useRouter } from "next/router";
+import { useState } from "react";
 
 const HabitEntry = dynamic(() => import('../../components/HabitEntry'), {
   ssr: false,
@@ -49,6 +50,23 @@ export async function getServerSideProps() {
 
 
 const Habits = ({ habits }) => {
+
+  //Toggle Button State
+  const router = useRouter();
+  const [isHabits, setIsHabits] = useState(true);
+
+  const handleToggle = () => {
+    const nextState = !isHabits;
+    setIsHabits(nextState);
+
+    if (nextState) {
+      router.push("/habits");
+    } else {
+      router.push("/tasks");
+    }
+  };
+
+
   return (
     <>
       <div className="empty-page-layout">
@@ -69,7 +87,12 @@ const Habits = ({ habits }) => {
         <div className="content">
           <div className="topButtons">
             <div className="toggleBtn">
-              <input type="checkbox" id="check" checked />
+              <input 
+                type="checkbox" 
+                id="check"
+                onChange={handleToggle} 
+                checked={isHabits} 
+              />
               <label htmlFor="check" className="button"></label>
               <span id="tglHabits">Habits</span>
             </div>
@@ -98,7 +121,7 @@ const Habits = ({ habits }) => {
               </button>
 
               <button className="sortFilterCreate">
-                <a href="#">
+                <a href="/create-habit">
                   <FontAwesomeIcon icon={faPlus} />
                   <span className="mobileDisplayNone"> Create</span>
                 </a>
