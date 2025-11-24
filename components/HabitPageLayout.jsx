@@ -2,13 +2,13 @@ import React, { useState } from "react";
 import { useRouter } from "next/router";
 import MainNavbar from "./MainNavbar";
 import FilterDashboard from "./FilterDashboard";
-import ManageWidget from "./ManageWidget";
 import HabitListWidget from "@/pages/habits/HabitListWidget";
 import HabitsProgressBar from "@/pages/habits/HabitsProgressBar";
 import HabitsChart from "@/pages/habits/HabitsChart";
 import NumericalStatusHabits from "@/pages/habits/NumericalStatusHabits";
 import { faToggleOn, faSort, faFilter, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import ManageWidget from "./ManageWidget";
 
 const HabitPageLayout = ({ children }) => {
     const [timeRange, setTimeRange] = useState("Last 30 days");
@@ -44,28 +44,10 @@ const HabitPageLayout = ({ children }) => {
                             <span id="tglHabits">Habits</span>
                         </div>
 
-                        <div className="topBtns">
+                        <div className="action-btns">
+                            <FilterDashboard />
+                            <ManageWidget />
 
-                            <button className="sortFilterCreate">
-                                <a href="#">
-                                <FontAwesomeIcon icon={faSort} />
-                                <span className="mobileDisplayNone">&nbsp;Sort</span>
-                                </a>
-                            </button>
-
-                            <button className="sortFilterCreate">
-                                <a href="#">
-                                <FontAwesomeIcon icon={faFilter} />
-                                <span className="mobileDisplayNone">&nbsp;Filter</span>
-                                </a>
-                            </button>
-
-                            <button className="sortFilterCreate">
-                                <a href="#">
-                                <FontAwesomeIcon icon={faPlus} />
-                                <span className="mobileDisplayNone">&nbsp;Create</span>
-                                </a>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -385,7 +367,7 @@ const HabitPageLayout = ({ children }) => {
                     color: white;
                     border: none;
                     border-radius: 6px;
-                    padding: 10px 20px;
+                    padding: 5px 10px;
                     font-size: 14px;
                     font-weight: 500;
                     cursor: pointer;

@@ -86,7 +86,7 @@ const FilterDashboard = () => {
 
   return (
     <div>
-      <button onClick={() => setIsOpen(true)}>Filter </button>
+      <button className="filter-btn" onClick={() => setIsOpen(true)}>Filter </button>
 
       <BasicPopup
         isOpen={isOpen}
@@ -114,10 +114,16 @@ const FilterDashboard = () => {
 
         <style jsx>{`
 
-          .button {
+          .filter-btn {
             background-color: #2b7fff;
-            color: white;
-            
+            color: #ffffff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
           }
           .filter-section {
             padding: 10px 0;

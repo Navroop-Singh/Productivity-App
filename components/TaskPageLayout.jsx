@@ -46,7 +46,7 @@ const TaskPageLayout = ({ children }) => {
                             <span id="tglHabits">Habits</span>
                         </div>
 
-                        <div className="filter-manage">
+                        <div className="action-btns">
                             <FilterDashboard />
                             <ManageWidget />
                         </div>
@@ -372,7 +372,7 @@ const TaskPageLayout = ({ children }) => {
                     color: white;
                     border: none;
                     border-radius: 6px;
-                    padding: 10px 20px;
+                    padding: 5px 10px;
                     font-size: 14px;
                     font-weight: 500;
                     cursor: pointer;
