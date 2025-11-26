@@ -11,25 +11,45 @@ export default async function handler(req, res) {
 
     if (req.method === "GET") {
         try {
-        const { documentId } = req.query;
-        if (!documentId) {
-            return res.status(400).json({ error: "Task ID is required" });
-        }
+            const { documentId, userDocumentId } = req.query;
+            if (!documentId || !userDocumentId) {
+                return res.status(400).json({ error: "Task ID and userID is required" });
+            }
 
-        const strapiRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}?populate=*`, {
-            method: "GET",
-            headers: { 
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
-            },
-        });
+            const strapiRes = await fetch(
+                `${STRAPI_URL}/api/tasks/${documentId}?populate=users_permissions_user`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
 
-        const data = await strapiRes.json();
-        if (!strapiRes.ok) return res.status(strapiRes.status).json({ error: data });
-        return res.status(200).json(data.data);
+            const strapiData = await strapiRes.json();
+
+            
+            if (!strapiRes.ok) {
+                return res.status(strapiRes.status).json({ error: strapiData });
+            }
+
+            
+            const taskUserId = strapiData?.data?.attributes?.users_permissions_user?.data?.id;
+            if (!taskUserId) {
+                console.warn("Task has no assigned user or response structure changed.");
+            }
+
+            // Authorization check
+            if (taskUserId && taskUserId !== userDocumentId) {
+                return res.status(403).json({ error: "You are not authorized to view this task" });
+            }
+
+            return res.status(200).json(strapiData.data);
+
         } catch (error) {
-        console.error("Error fetching task:", error);
-        return res.status(500).json({ error: "Internal Server Error" });
+            console.error("Error fetching task:", error);
+            return res.status(500).json({ error: "Internal Server Error" });
         }
     }
 
@@ -74,7 +94,7 @@ export default async function handler(req, res) {
         }
     }
 
-    
+    // NEXT CHECK IF PUT REQUEST WORKS
     else if (req.method === "PUT") {
         try {
         const { documentId, task_name, description, notes, status, date } = req.body;

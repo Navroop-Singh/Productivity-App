@@ -15,7 +15,22 @@ export default function EditTaskPage() {
 
         const loadTask = async () => {
             try {
-                const res = await fetch(`/api/tasks?documentId=${documentId}`);
+                const token = localStorage.getItem("jwt");
+                const userDocumentId = localStorage.getItem("userDocumentId");
+
+                if (!token || !userDocumentId) {
+                    console.error("No authentication token or userDocumentId found");
+                    return;
+                }
+
+                const res = await fetch(`/api/tasks?documentId=${documentId}&userDocumentId=${userDocumentId}`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        }
+                    }
+                );
+                
                 if (!res.ok) throw new Error("Failed to fetch task");
                 const data = await res.json();
 
@@ -35,8 +50,8 @@ export default function EditTaskPage() {
                 setLoading(false);
             }
     };
-    loadTask();
-}, [documentId]);
+        loadTask();
+    }, [documentId]);
 
 
     if (loading) return <p>Loading task...</p>;
