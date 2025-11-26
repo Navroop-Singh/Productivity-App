@@ -1,4 +1,4 @@
-// LoggedSessions.jsx (parent component)
+// LoggedSessions.jsx
 import React from 'react';
 import LoggedSessionCard from './LoggedSessionCard';
 import EditSession from './EditSession';
@@ -15,39 +15,42 @@ const LoggedSessions = () => {
     <div className="container">
       <div className='heading-container'>
         <div className='heading'>
-            <h1> Logged Sessions </h1>
+          <h1>Logged Sessions</h1>
         </div>
-        <StartSession/> 
+        <div className='start-session-wrapper'>
+          <StartSession/> 
+        </div>
       </div>
 
       {mockData.map((session, index) => (
-        <LoggedSessionCard
-          key={index}
-          sessionName={session.sessionName}
-          duration={session.duration}
-          focusScore={session.focusScore}
-        />
+        <div key={index} className="session-row">
+          <LoggedSessionCard
+            sessionName={session.sessionName}
+            duration={session.duration}
+            focusScore={session.focusScore}
+          />
+          <EditSession />
+        </div>
       ))}
 
       <style jsx>{`
         .container {
-          background: #ededed; /* Overall background color */
+          background: #ededed; 
           min-height: 100vh;
-          padding: 20px 0;
+          padding: 0 20px;
         }
 
         .heading-container {
-            display: flex;
-            align-items: flex-start; 
-            justify-content: space-between;
-            margin-bottom: 0px;
-            margin-right: 50px;
+          display: flex;
+          align-items: flex-start; 
+          justify-content: space-between;
+          margin-bottom: 10px;
+          position: relative;
         }
 
         .heading {
-          margin-left: 90px;
-          margin-top: 50px;
-          margin-bottom: 0px; 
+          margin-top: 30px;
+          margin-left: 30px;
         }
 
         .heading h1 {
@@ -55,7 +58,25 @@ const LoggedSessions = () => {
           font-family: "Roboto", sans-serif;
           font-size: 24px;
           font-weight: bold; 
-          margin: 0px;
+          margin: 0;
+          line-height: 1;
+          padding-bottom: 20px;
+        }
+
+        .start-session-wrapper {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          /* Align the button's right edge with session row buttons */
+          margin-top: 30px; /* match heading vertical position */
+        }
+
+        .session-row {
+          display: flex;
+          align-items: center;
+          gap: 1rem;
+          margin-left: 18px;
+          margin-bottom: 10px;
         }
       `}</style>
     </div>

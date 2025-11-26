@@ -2,8 +2,6 @@ import React from 'react';
 import MainNavbar from './MainNavbar';
 import WorkGraph from './WorkGraph';
 import LoggedSessions from './LoggedSessions';
-import StartSession from './StartSession';
-import EditSession from './EditSession';
 
 const WorkTimeline = () => {
   return (
@@ -20,12 +18,6 @@ const WorkTimeline = () => {
         <div className='sessions-container'>
           <div className='logged-sessions-wrapper'>
             <LoggedSessions/>
-          </div>
-          <div className='controls-wrapper'>
-            <div className='control-buttons'>
-              <StartSession />
-              <EditSession />
-            </div>
           </div>
         </div>
       </div>
@@ -51,7 +43,7 @@ const WorkTimeline = () => {
 
         .graph-section {
           width: 100%;
-          margin-bottom: 30px;
+          margin-bottom: 10px;
         }
 
         .sessions-container {
@@ -64,36 +56,72 @@ const WorkTimeline = () => {
         .logged-sessions-wrapper {
           flex: 2;
           background: #ededed;
-          padding: 20px;
+          padding: 0px;
         }
 
-        .controls-wrapper {
-          flex: 1;
-          display: flex;
-          align-items: flex-start;
+        @media (max-width: 1024px) {
+          .worktimeline {
+            flex-direction: column;
+          }
+
+          .navbar {
+            width: 100%;
+            flex: 0 0 auto;
+          }
+
+          .main-content {
+            padding: 20px;
+          }
+
+          .sessions-container {
+            flex-direction: column;
+            gap: 20px;
+          }
+
+          .logged-sessions-wrapper {
+            width: 100%;
+          }
         }
 
-        .control-buttons {
-          background: #ededed;
-          padding: 20px;
-          width: 100%;
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        }
-
-        /* Responsive design */
         @media (max-width: 768px) {
           .worktimeline {
             flex-direction: column;
           }
-          
+
           .navbar {
             width: 100%;
+            flex: 0 0 auto;
           }
-          
+
+          .main-content {
+            padding: 15px;
+          }
+
+          .graph-section {
+            margin-bottom: 15px;
+          }
+
           .sessions-container {
             flex-direction: column;
+            gap: 15px;
+          }
+
+          .logged-sessions-wrapper {
+            width: 100%;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .main-content {
+            padding: 10px;
+          }
+
+          .graph-section {
+            margin-bottom: 10px;
+          }
+
+          .sessions-container {
+            gap: 10px;
           }
         }
       `}</style>

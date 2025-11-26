@@ -33,7 +33,7 @@ const WorkGraph = () => {
         
         .main-container {
           background: #fff; 
-          margin-top: 30px;
+          margin-top: 10px;
           border-radius: 12px;
           box-shadow: 0px 4px 15px rgba(0,0,0,0.06);
           padding: 30px;

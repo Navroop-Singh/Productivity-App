@@ -62,7 +62,7 @@ const StartSession = () => {
           color: white;
           border: none;
           cursor: pointer;
-          margin: 50px;
+        
         }
 
         .open-button:hover {
