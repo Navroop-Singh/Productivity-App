@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import about from "@/assets/about.png";
 import hero from "@/assets/pancake-hero.png";
 import Image from "next/image";
+import Link from "next/link"; 
 
 export default function Home() {
   // you can import your components here
@@ -20,7 +21,9 @@ export default function Home() {
                 
                 <div className="hero-left">
                   <div className="hero-title">Time Stacked Back in YOUR Favour!</div>
-                  <button className="hero-btn">Join Free</button>
+                  <Link href="/register">
+                    <button className="hero-btn">Join Free</button>
+                  </Link> 
                 </div>
                 <div className="hero-right">
                   <Image  
@@ -33,32 +36,34 @@ export default function Home() {
                   />
                 </div>
               </div>
-              <div className="about-section">
-                <div className="about-img-wrapper">
-                  <Image  
-                    src={about}
-                    alt="about image"
-                    className="about-image"
-                    style={{
-                      width: "100%",
-                      height: "auto",
-                      borderRadius: "10px",
-                    }}
-                  />
+
+              <section id="about">
+                <div className="about-section">
+                  <div className="about-img-wrapper">
+                    <Image  
+                      src={about}
+                      alt="about image"
+                      className="about-image"
+                      style={{
+                        width: "100%",
+                        height: "auto",
+                        borderRadius: "10px",
+                      }}
+                    />
+                  </div>
+                  
+                  <div className="about-text-container">
+                    <h2 className="about-header">About Us</h2>
+                    <p>
+                      We are a team of co-op students united by our passion for coding and our drive to make a meaningful impact to solve real world problems. Among the various real world challenges, we noticed that time management seems to be an issue we all struggle with. That insight inspired us to create Productivity Pancake: a productivity app that helps users organize their tasks, maintain proper time management, and become more productive.  As students, we understand how challenging it can be to balance school, work, and life. Our objective is simple: to transform everyday chaos into manageable and achievable plans. As developers, we see the opportunity to make a real difference and as a team, we are committed to continuously improving Productivity Pancake with user driven enhancements, thoughtful features, and seamless user experience. This is more than a project for us it is a step toward empowering people to take ownership of their time, improve their productivity, and ultimately build better versions of themselves.
+                    </p>
+                  </div>
                 </div>
-                <div className="about-text-container">
-                  <h2 className="about-header">About Us</h2>
-                  <p>eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-                      minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex
-                      ea commodo consequat.  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-                      eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad
-                      minim veniam
-                  </p>
-                </div>
-              </div>
+              </section>
+
         </div>
         
-        <div className="carousel-container">
+        <div className="carousel-container" id="features">
           <h2 className="carousel-header">Learn About Features</h2>
           <div className="carousel-wrapper">
             <HomeCarousel />
@@ -66,7 +71,6 @@ export default function Home() {
         </div>
       </div>
       <Footer />
-
 
       <style jsx>{`
         .page-container {
@@ -144,8 +148,6 @@ export default function Home() {
           font-weight: bold;
         
         }
-
-        
 
         .hero-btn {
           background-color: #9b84c7;
@@ -230,25 +232,7 @@ export default function Home() {
             z-index: -1;
           }
         }
-
-    
-
-        
-
-        
-
-
-        
-
-
-
       `}</style>
-
-      
     </div>
-    
   );
-
-
-
 }

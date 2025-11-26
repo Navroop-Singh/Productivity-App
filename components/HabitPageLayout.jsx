@@ -1,17 +1,20 @@
 import React, { useState } from "react";
+import { useRouter } from "next/router";
 import MainNavbar from "./MainNavbar";
 import FilterDashboard from "./FilterDashboard";
-import ManageWidget from "./ManageWidget";
 import HabitListWidget from "@/pages/habits/HabitListWidget";
 import HabitsProgressBar from "@/pages/habits/HabitsProgressBar";
 import HabitsChart from "@/pages/habits/HabitsChart";
 import NumericalStatusHabits from "@/pages/habits/NumericalStatusHabits";
-import { faToggleOn } from "@fortawesome/free-solid-svg-icons";
+import { faToggleOn, faSort, faFilter, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import ManageWidget from "./ManageWidget";
 
 const HabitPageLayout = ({ children }) => {
     const [timeRange, setTimeRange] = useState("Last 30 days");
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+    const router = useRouter();
 
     const timeOptions = [
         "1 day ago",
@@ -34,13 +37,18 @@ const HabitPageLayout = ({ children }) => {
 
             <div className="main-content">
                 <div className="header">
-                    <div className="habit-toggle">
-                        <FontAwesomeIcon icon={faToggleOn} className="toggle-icon" />
-                        <h2> Habits </h2>
-                    </div>
-                    <div className="action-btns">
-                        <FilterDashboard />
-                        <ManageWidget />
+                    <div className="topButtons">
+                        <div className="toggleBtn" >
+                            <input type="checkbox" id="check" defaultChecked={true}/>
+                            <label htmlFor="check" className="button" onClick={() => router.push('/task-dashboard')}></label>
+                            <span id="tglHabits">Habits</span>
+                        </div>
+
+                        <div className="action-btns">
+                            <FilterDashboard />
+                            <ManageWidget />
+
+                        </div>
                     </div>
                 </div>
 
@@ -126,7 +134,76 @@ const HabitPageLayout = ({ children }) => {
                     align-items: center;
                     gap: 0.5rem;
                 }
+                #check {
+                    display: none;
+                }
 
+                input:checked + .button {
+                    
+                    background-color: #2b7fff;
+                }
+
+                input:checked + .button::before {
+                    transform: translateX(1em);
+                    
+                }
+
+                .button {
+                    background-color: #d2d2d2;
+                    width: 2em;
+                    height: 1em;
+                    border-radius: 20px;
+                    cursor: pointer;
+                    position: relative;
+                    transition: 0.2s;
+                    margin-right: 0.5em;
+                }
+
+                .button::before {
+                    position: absolute;
+                    content: "";
+                    background-color: #fff;
+                    width: 0.9em;
+                    height: 0.9em;
+                    border-radius: 100px;
+                    margin: 0.05em;
+                    transition: 0.2s;
+                }
+
+                .sortFilterCreate {
+                    border: none;
+                    border-radius: 10px;
+                    margin-left: 1em;
+                    padding: 0.3em 1em;
+                    background-color: #2b7fff;
+                }
+                
+                .topButtons {
+                    display: flex;
+                    flex-flow: wrap;
+                    margin-top: 1em;
+                    background-color: #ffffff;
+                    padding: 0.3em 0.3em;
+                    gap: 1em;
+                    align-items: center;
+                    width: 100%;
+                    border-radius: 8px;
+                    justify-content: center;
+                }
+
+                .topBtns {
+                    background-color: white;
+                }
+
+                .toggleBtn {
+                    margin-left: 0.2em;
+                    white-space: nowrap;
+                    margin-right: auto;
+                    border-radius: 10px;
+                    display: flex;
+                    background-color: #fff;
+                    align-items: center;
+                }
                 .toggle-icon {
                     color: #2b7fff;
                     font-size: 1.8rem;
@@ -290,7 +367,7 @@ const HabitPageLayout = ({ children }) => {
                     color: white;
                     border: none;
                     border-radius: 6px;
-                    padding: 10px 20px;
+                    padding: 5px 10px;
                     font-size: 14px;
                     font-weight: 500;
                     cursor: pointer;
