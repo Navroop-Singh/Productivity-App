@@ -31,11 +31,24 @@ const CreateEditTask = ({
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        // grab token and userdocumentid
+        const token = localStorage.getItem("token");
+        const userDocumentId = localStorage.getItem("userDocumentId");
+
+        if (!token || !userDocumentId) {
+            console.error("No token or userDocumentId found in localStorage.");
+            return;
+        }
+
         const method = documentId ? "PUT" : "POST";
 
         const res = await fetch("/api/tasks", {
             method,
-            headers: { "Content-Type": "application/json" },
+            headers: 
+            { 
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+            },
             body: JSON.stringify({
                 documentId,
                 task_name: taskName,
@@ -43,6 +56,7 @@ const CreateEditTask = ({
                 notes: taskNotes,
                 status,
                 date: deadline,
+                userDocumentId,
             }),
         });
 

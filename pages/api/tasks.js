@@ -1,5 +1,13 @@
+// pages/api/tasks.js
 export default async function handler(req, res) {
     const STRAPI_URL = process.env.STRAPI_URL;
+    
+    // retrieve token from request
+    const auth = req.headers.authorization;
+    if(!auth) {
+        return res.status(401).json({ error: "no token found" });
+    }
+    const token = auth.split(" ")[1];
 
     if (req.method === "GET") {
         try {
@@ -10,7 +18,10 @@ export default async function handler(req, res) {
 
         const strapiRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}?populate=*`, {
             method: "GET",
-            headers: { "Content-Type": "application/json" },
+            headers: { 
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
         });
 
         const data = await strapiRes.json();
@@ -24,24 +35,33 @@ export default async function handler(req, res) {
 
     else if (req.method === "POST") {
         try {
-        const { task_name, description, notes, status, date } = req.body;
-        if (!task_name || !status) {
+        const { task_name, description, notes, status, date, userDocumentId } = req.body;
+        if (!task_name || !status || !userDocumentId) {
             return res.status(400).json({ error: "Missing required fields" });
         }
 
         const newTask = {
             data: {
-            taskName: task_name,
-            description,
-            notes,
-            entryStatus: status,
-            deadline: date,
+                taskName: task_name,
+                description,
+                notes,
+                entryStatus: status,
+                deadline: date,
+                users_permissions_user: {
+                    connect: [userDocumentId],
+                }
+                
             },
         };
 
+
         const strapiRes = await fetch(`${STRAPI_URL}/api/tasks`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { 
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+
+            },
             body: JSON.stringify(newTask),
         });
 
