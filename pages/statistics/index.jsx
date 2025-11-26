@@ -226,7 +226,7 @@ const UserStatistics = ({
               {activeChart === "streak" && <DailyStreak data={monthlyData} />}
             </div>
             <div className="chartContent">
-              <h1>Meeting Category</h1>
+              <h1>Categories</h1>
               <div className="contentList">
                 <div className="list">
                   <h3>Tasks</h3>
