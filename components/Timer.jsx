@@ -6,7 +6,7 @@ import TimerButton from "./TimerButton";
 import { faPlay, faPause, faRedo } from "@fortawesome/free-solid-svg-icons";
 import TimerPopup from "./TimerPopup";
 
-const Timer = ({ time }) => {
+const Timer = () => {
 
     //Timer State
     const [isRunning, setIsRunning] = useState(false);
@@ -19,8 +19,15 @@ const Timer = ({ time }) => {
     const [isBreak, setIsBreak] = useState(false);
     const [completedBreaks, setCompletedBreaks] = useState(0);
 
+    
     //Custom Timer State
     const [customDuration, setCustomDuration] = useState("00:00:00");
+
+    //Overview State
+    const [breakCount, setBreakCount] = useState(0);
+    const focusScore = Math.max(100 - (breakCount * 5), 0);
+
+   
 
     //Timer Popup State
     const [showCustomTimerPopup, setShowCustomTimerPopup] = useState(false);
@@ -68,6 +75,10 @@ const Timer = ({ time }) => {
         ? (isBreak ? shortBreakDuration : pomodoroDuration)
         : getTotalSeconds(customDuration);
 
+
+     //Progress State
+    const progressPercent = ((totalDuration - secondsLeft) / totalDuration) * 100;
+
     //Start Timer
     const startTimer = () => {
         setIsRunning(true);
@@ -76,6 +87,7 @@ const Timer = ({ time }) => {
     //Pause Timer
     const pauseTimer = () => {
         setIsRunning(false);
+        setBreakCount(previous => previous + 1);
     };
 
     //Reset Timer
@@ -87,6 +99,7 @@ const Timer = ({ time }) => {
         } else if (mode === 'custom') {
             setSecondsLeft(getTotalSeconds(customDuration));
         }
+        setBreakCount(0);
     };
 
     const formatTime = () => {
@@ -181,15 +194,15 @@ const Timer = ({ time }) => {
             <div className="overview-content">
                 <div className="overview-item">
                     <h4>Breaks</h4>
-                    <p>5</p>
+                    <p>{breakCount}</p>
                 </div>
                 <div className="overview-item">
                     <h4>Time Remaining</h4>
-                    <p>0:24</p>
+                    <p>{formatTime()}</p>
                 </div>
                 <div className="overview-item">
                     <h4>Focus</h4>
-                    <p>54%</p>
+                    <p>{focusScore}%</p>
                 </div>
             </div>
         </div>
@@ -199,7 +212,10 @@ const Timer = ({ time }) => {
                 <div className="progress-content-title">
                     Goal: Study for 2 hours today
                 </div>
-                <progress className="progress-bar" value="70" max="100">70%</progress>
+                <div className="progress-wrapper">
+                    <progress className="progress-bar" value={progressPercent} max="100"></progress>
+                    <div className="progress-percentage">{Math.floor(progressPercent)}%</div>
+                </div>
             </div>
         </div>
     </div>
@@ -214,8 +230,6 @@ const Timer = ({ time }) => {
                 width: 80%;
                 height: 80%;
                 margin: 20px;
-                border: 2px solid #8569b5;
-                border-radius: 10px;
                 display: flex;
                 flex-direction: column;
             }
@@ -254,11 +268,11 @@ const Timer = ({ time }) => {
                 flex-direction: column;
                 height: 80%;
                 width: 800px;
+                gap: 150px;
+                
             }
             .overview-box, .progress-box {
                 width: 100%;
-                border: 2px solid #8569b5;
-                border-radius: 10px;
                 padding: 10px;
             }
             .overview-title, .progress-title {
@@ -284,9 +298,34 @@ const Timer = ({ time }) => {
                 margin-bottom: 10px;
                 color: #8569b5;
             }
+            .progress-wrapper {
+                position: relative;
+                width: 100%;
+            }
+            .progress-percentage {
+                position: absolute;
+                top: -25px;
+                right: 0;
+                font-size: 14px;
+                color: #8569b5;
+            }
             .progress-bar {
                 width: 100%;
                 height: 20px;
+            }
+
+            progress::-webkit-progress-bar {
+                background-color: #8569b5;
+                border-radius: 10px;
+            }
+            progress::-webkit-progress-value {
+                background-color: #e9e2f7;
+                border-radius: 10px;
+            }
+
+            progress::-moz-progress-bar {
+                background-color: #8569b5;
+                border-radius: 10px;
             }
 
             @container (max-width: 768px) {
@@ -294,9 +333,14 @@ const Timer = ({ time }) => {
                     flex-direction: column;
                     align-items: center;
                 }
+                .timer {
+                    width: 100%;
+                    height: auto;
+                }
                 .info-boxes {
                     width: 100%;
                     height: auto;
+                    gap: 0px;
                 }
                 .overview-content {
                     flex-direction: column;
