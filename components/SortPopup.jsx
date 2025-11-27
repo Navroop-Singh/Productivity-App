@@ -88,7 +88,7 @@ const SortPopup = () => {
       
       <button className="sort-button-inner" onClick={() => setIsOpen(true)}>
         <FontAwesomeIcon icon={faSort} style={{ marginRight: "8px" }} />
-         Sort Popup
+          Sort
       </button>
 
       <BasicPopup

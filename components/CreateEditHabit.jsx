@@ -20,10 +20,11 @@ const CreateEditTHabit = ({
   const router = useRouter();
 
   const options = [
-    { value: "Daily", label: "Daily", color: "#91eb2bff" },
-    { value: "Weekly", label: "Weekly", color: "#e7cb2eff" },
-    { value: "Monthly", label: "Monthly", color: "#b3b4ffff" },
-  ];
+        { value: "Daily", label: "Daily", color:"#b7d7a8" },
+        { value: "Weekly", label: "Weekly", color:"#ffbc78" },
+        { value: "Monthly", label: "Monthly", color:"#e5c7ff" },
+    ];
+  
 
   const handleSubmit = async (e) => {
     e.preventDefault();
