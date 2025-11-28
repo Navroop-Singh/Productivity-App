@@ -15,12 +15,13 @@ import LineWorkChart from '@/components/LineWorkChart';
 import WorkGraph from '@/components/WorkGraph';
 // The Entire Work Session Page
 import WorkTimeline from '@/components/WorkTimeline';
+import Home_Navbar from '@/components/Home_Navbar';
 
 
 const Session = () => {
   return (
     <div>
-      <WorkTimeline /> 
+      <WorkTimeline />  
 
        
     </div>

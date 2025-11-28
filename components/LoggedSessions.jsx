@@ -1,4 +1,3 @@
-// LoggedSessions.jsx
 import React from 'react';
 import LoggedSessionCard from './LoggedSessionCard';
 import EditSession from './EditSession';
@@ -6,9 +5,9 @@ import StartSession from './StartSession';
 
 const LoggedSessions = () => {
   const mockData = [
-    { sessionName: "Project Workflow Meeting", duration: "2hrs 45 mins", focusScore: 87 },
-    { sessionName: "Personal Study", duration: "38 mins", focusScore: 92 },
-    { sessionName: "Maybe Working Time", duration: "6hrs 54 mins", focusScore: 24 },
+    { sessionName: "Project Workflow Meeting", duration: "2hrs 45 mins", focusScore: 8 },
+    { sessionName: "Personal Study", duration: "38 mins", focusScore: 9 },
+    { sessionName: "Maybe Working Time", duration: "6hrs 54 mins", focusScore: 1 },
   ];
 
   return (
@@ -35,9 +34,8 @@ const LoggedSessions = () => {
 
       <style jsx>{`
         .container {
-          background: #ededed; 
-          min-height: 100vh;
-          padding: 0 20px;
+          width: 100%;
+          /* REMOVED: min-height: 100vh and background (inherited from parent) */
         }
 
         .heading-container {
@@ -67,8 +65,7 @@ const LoggedSessions = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          /* Align the button's right edge with session row buttons */
-          margin-top: 30px; /* match heading vertical position */
+          margin-top: 30px; 
         }
 
         .session-row {

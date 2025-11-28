@@ -3,6 +3,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFileLines, faClock, faBullseye } from '@fortawesome/free-solid-svg-icons';
 
 const LoggedSessionCard = ({ sessionName, duration, focusScore }) => {
+  // Convert focusScore to 0-10 scale
+  const scaledScore = Math.min(Math.round((focusScore / 10) * 10) / 1, 10);
+
   return (
     <div className="card">
       <div className="grid-layout">
@@ -23,7 +26,7 @@ const LoggedSessionCard = ({ sessionName, duration, focusScore }) => {
         {/* Focus Score - Right */}
         <div className="score-section">
           <FontAwesomeIcon icon={faBullseye} className="icon" />
-          <span>Focus Score: {focusScore}%</span>
+          <span>{scaledScore}</span>
         </div>
       </div>
 
@@ -111,7 +114,6 @@ const LoggedSessionCard = ({ sessionName, duration, focusScore }) => {
         }
       `}</style>
 
-     
       <style jsx global>{`
         .card .icon {
           color: #292875;
