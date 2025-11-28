@@ -156,7 +156,7 @@ const UserSettings = ({ userData }) => {
 
         .settings-container {
           display: flex;
-          gap: 40px;
+          gap: 60px;
           padding: 40px;
           width: 100%;
         }
@@ -168,13 +168,9 @@ const UserSettings = ({ userData }) => {
           align-items: center;
         }
 
-        form {
-          padding-left: 20px;
-        }
-
         .profile-circle {
-          width: 180px;
-          height: 180px;
+          width: 150px;
+          height: 150px;
           border-radius: 50%;
           background-color: #b960b6ff;
           display: flex;
@@ -184,7 +180,7 @@ const UserSettings = ({ userData }) => {
 
         .profile-icon {
           background-color: #ededed;
-          padding: 40px;
+          padding: 30px;
           border-radius: 5%;
         }
 
@@ -201,17 +197,14 @@ const UserSettings = ({ userData }) => {
         .settings-right {
           flex: 1;
           border-left: 2px solid #e3e3e3;
+          padding-left: 20px;
         }
 
         .settings-title {
           margin-bottom: 20px;
           border-bottom: 3px solid #4a53e2;
-          width: 120px;
+          width: 90px;
           padding-bottom: 5px;
-        }
-
-        .user-info {
-          padding: 0 20px;
         }
 
         .field-group {
@@ -238,10 +231,10 @@ const UserSettings = ({ userData }) => {
           padding-left: 0;
           display: flex;
           flex-direction: column;
-          justify-content: center;
           align-items: center;
           overflow: auto;
           min-width: 800px;
+          margin-top: 1.5em;
         }
 
         .buttons {
@@ -266,7 +259,7 @@ const UserSettings = ({ userData }) => {
           background-color: green;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 758px) {
           .empty-page-layout {
             flex-direction: column;
           }
@@ -313,6 +306,7 @@ const UserSettings = ({ userData }) => {
 
           .settings-right {
             width: 100%;
+            border-left: none;
           }
         }
       `}</style>
