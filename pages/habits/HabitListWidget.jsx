@@ -14,25 +14,25 @@ const HabitListWidget = ({ habits }) => {
     {
       id: 1,
       name: "Prepare Presentation",
-      status: "ongoing",
+      status: "Ongoing",
       target: "20",
-      cycle: "daily",
+      cycle: "Daily",
       progress: "11",
     },
     {
       id: 2,
       name: "Submit Report",
-      status: "completed",
+      status: "Completed",
       target: "30",
-      cycle: "weekly",
+      cycle: "Weekly",
       progress: "14",
     },
   ]; // Sample tasks data
 
   const options = [
-    { value: "daily", label: "Daily" },
-    { value: "weekly", label: "Weekly" },
-    { value: "monthly", label: "Monthly" },
+    { value: "Daily", label: "Daily" },
+    { value: "Weekly", label: "Weekly" },
+    { value: "Monthly", label: "Monthly" },
   ];
 
   const [habitsData, setHabits] = useState(habits);

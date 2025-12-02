@@ -1,79 +1,155 @@
 import React from "react";
 import Image from "next/image";
+import { useRouter } from "next/router";
 
-
-import logo from '../assets/logo.png';
-import dashboard from '../assets/dashboard.png';
-import tasks from '../assets/tasks.png';
-import work_sessions from '../assets/work_sessions.png';
-import friends from '../assets/friends.png';
-import user_statistics from '../assets/user_statistics.png';
-import settings from '../assets/settings.png';
-import arrow from '../assets/arrow.png';
+import logo from "../assets/logo.png";
+import dashboard from "../assets/dashboard.png";
+import tasks from "../assets/tasks.png";
+import work_sessions from "../assets/work_sessions.png";
+import friends from "../assets/friends.png";
+import user_statistics from "../assets/user_statistics.png";
+import settings from "../assets/settings.png";
+import arrow from "../assets/arrow.png";
 
 const MainNavbar = () => {
+    const router = useRouter();
+
     return (
         <div className="navbar">
-            <div className="header">
-                <Image src={logo} alt="Logo" width={50} height={50} className="logo" />
-                <div className="text_container">
-                    <h1 className="title">Pancake</h1>
-                    <p className="title_subheading">Task Management</p>
+        <div className="header">
+            <Image src={logo} alt="Logo" width={50} height={50} className="logo" />
+            <div className="text_container">
+            <h1 className="title">Pancake</h1>
+            <p className="title_subheading">Task Management</p>
+            </div>
+        </div>
+        <div className="tabs">
+            <ul className="nav-links">
+            <li>
+                <div
+                className="nav-item"
+                onClick={() => router.push("/task-dashboard")}
+                >
+                <div className="active-indicator" />
+                <Image
+                    src={dashboard}
+                    alt="Dashboard Icon"
+                    width={20}
+                    height={20}
+                    className="icon"
+                />
+                <a href="task-dashboard">Dashboard</a>
+                <Image
+                    src={arrow}
+                    alt="Arrow Icon"
+                    width={10}
+                    height={10}
+                    className="arrow"
+                />
                 </div>
-            </div>
-            <div className="tabs">
-                <ul className="nav-links">
-                    <li>
-                        <div className="nav-item">
-                            <div className="active-indicator" />
-                            <Image src={dashboard} alt="Dashboard Icon" width={20} height={20} className="icon" />
-                            <a href="#home">Dashboard</a>
-                            <Image src={arrow} alt="Arrow Icon" width={10} height={10} className="arrow" />
-                        </div>
-                    </li>
-                    <li>
-                        <div className="nav-item">
-                            <div className="active-indicator" />
-                            <Image src={tasks} alt="Tasks Icon" width={20} height={20} className="icon" />
-                            <a href="#tasks">Tasks and Habits</a>
-                            <Image src={arrow} alt="Arrow Icon" width={10} height={10} className="arrow" />
-                        </div>
-                    </li>
-                    <li>
-                        <div className="nav-item">
-                            <div className="active-indicator" />
-                            <Image src={work_sessions} alt="Work Sessions Icon" width={20} height={20} className="icon" />
-                            <a href="#work_sessions">Work Sessions</a>
-                            <Image src={arrow} alt="Arrow Icon" width={10} height={10} className="arrow" />
-                        </div>
-                    </li>
-                    <li>
-                        <div className="nav-item">
-                            <div className="active-indicator" />
-                            <Image src={friends} alt="Friends Icon" width={20} height={20} className="icon" />
-                            <a href="#friends">Friends</a>
-                            <Image src={arrow} alt="Arrow Icon" width={10} height={10} className="arrow" />
-                        </div>
-                    </li>
-                    <li>
-                        <div className="nav-item">
-                            <div className="active-indicator" />
-                            <Image src={user_statistics} alt="User Statistics Icon" width={20} height={20} className="icon" />
-                            <a href="#user_statistics">User Statistics</a>
-                            <Image src={arrow} alt="Arrow Icon" width={10} height={10} className="arrow" />
-                        </div>
-                    </li>
-                    <li>
-                        <div className="nav-item">
-                            <div className="active-indicator" />
-                            <Image src={settings} alt="Settings Icon" width={20} height={20} className="icon" />
-                            <a href="#settings">Settings</a>
-                            <Image src={arrow} alt="Arrow Icon" width={10} height={10} className="arrow" />
-                        </div>
-                    </li>
-
-                </ul>
-            </div>
+            </li>
+            <li>
+                <div className="nav-item" onClick={() => router.push("/tasks")}>
+                <div className="active-indicator" />
+                <Image
+                    src={tasks}
+                    alt="Tasks Icon"
+                    width={20}
+                    height={20}
+                    className="icon"
+                />
+                <a href="tasks">Tasks and Habits</a>
+                <Image
+                    src={arrow}
+                    alt="Arrow Icon"
+                    width={10}
+                    height={10}
+                    className="arrow"
+                />
+                </div>
+            </li>
+            <li>
+                <div className="nav-item" onClick={() => router.push("session")}>
+                <div className="active-indicator" />
+                <Image
+                    src={work_sessions}
+                    alt="Work Sessions Icon"
+                    width={20}
+                    height={20}
+                    className="icon"
+                />
+                <a href="session">Work Sessions</a>
+                <Image
+                    src={arrow}
+                    alt="Arrow Icon"
+                    width={10}
+                    height={10}
+                    className="arrow"
+                />
+                </div>
+            </li>
+            <li>
+                <div className="nav-item">
+                <div className="active-indicator" />
+                <Image
+                    src={friends}
+                    alt="Friends Icon"
+                    width={20}
+                    height={20}
+                    className="icon"
+                />
+                <a href="#friends">Friends</a>
+                <Image
+                    src={arrow}
+                    alt="Arrow Icon"
+                    width={10}
+                    height={10}
+                    className="arrow"
+                />
+                </div>
+            </li>
+            <li>
+                <div className="nav-item" onClick={() => router.push("/statistics")}>
+                <div className="active-indicator" />
+                <Image
+                    src={user_statistics}
+                    alt="User Statistics Icon"
+                    width={20}
+                    height={20}
+                    className="icon"
+                />
+                <a href="/statistics">User Statistics</a>
+                <Image
+                    src={arrow}
+                    alt="Arrow Icon"
+                    width={10}
+                    height={10}
+                    className="arrow"
+                />
+                </div>
+            </li>
+            <li>
+                <div className="nav-item" onClick={() => router.push("/settings")}>
+                <div className="active-indicator" />
+                <Image
+                    src={settings}
+                    alt="Settings Icon"
+                    width={20}
+                    height={20}
+                    className="icon"
+                />
+                <a href="/settings">Settings</a>
+                <Image
+                    src={arrow}
+                    alt="Arrow Icon"
+                    width={10}
+                    height={10}
+                    className="arrow"
+                />
+                </div>
+            </li>
+            </ul>
+        </div>
 
             <style jsx>{`
                 .navbar {
@@ -180,8 +256,6 @@ const MainNavbar = () => {
         `}</style>
         </div>
     );
-}
+};
 
 export default MainNavbar;
-
-

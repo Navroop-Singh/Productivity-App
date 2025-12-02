@@ -1,8 +1,9 @@
+// habits/index.jsx
 import React from "react";
 import MainNavbar from "../../components/MainNavbar";
 import Image from "next/image";
 import logo from "../../assets/logo.png";
-
+import dynamic from "next/dynamic";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBars,
@@ -10,14 +11,21 @@ import {
   faPlus,
   faSearch,
 } from "@fortawesome/free-solid-svg-icons";
-import HabitEntry from "@/components/HabitEntry";
+import { useRouter } from "next/router";
+import { useState } from "react";
+import SortPopup from "../../components/SortPopup";
+
+const HabitEntry = dynamic(() => import('../../components/HabitEntry'), {
+  ssr: false,
+});
 
 // function used to fetch data from Strapi
 export async function getServerSideProps() {
+  const STRAPI_URL = process.env.STRAPI_URL;
   try {
     // Fetch from your deployed Strapi API
-    const res = await fetch('https://strapi.pancake-ch14-t4.civiconnect.net/api/habits?populate=*');
-    const json = await res.json(); 
+    const res = await fetch(`${STRAPI_URL}/api/habits?populate=*`);
+    const json = await res.json();
 
     // access the array inside Strapi's response
     const data = Array.isArray(json.data) ? json.data : [];
@@ -29,7 +37,7 @@ export async function getServerSideProps() {
       habitTarget: habit.habitTarget,
       habitCycle: habit.habitCycle || "Daily",
       habitProgress: habit.habitProgress || 0,
-      description: habit.habitDescription || "",
+      habitDescription: habit.habitDescription || "",
     }));
 
     return {
@@ -41,8 +49,24 @@ export async function getServerSideProps() {
   }
 }
 
-
 const Habits = ({ habits }) => {
+
+  //Toggle Button State
+  const router = useRouter();
+  const [isHabits, setIsHabits] = useState(true);
+
+  const handleToggle = () => {
+    const nextState = !isHabits;
+    setIsHabits(nextState);
+
+    if (nextState) {
+      router.push("/habits");
+    } else {
+      router.push("/tasks");
+    }
+  };
+
+
   return (
     <>
       <div className="empty-page-layout">
@@ -63,7 +87,12 @@ const Habits = ({ habits }) => {
         <div className="content">
           <div className="topButtons">
             <div className="toggleBtn">
-              <input type="checkbox" id="check" checked />
+              <input 
+                type="checkbox" 
+                id="check"
+                onChange={handleToggle} 
+                checked={isHabits} 
+              />
               <label htmlFor="check" className="button"></label>
               <span id="tglHabits">Habits</span>
             </div>
@@ -84,19 +113,18 @@ const Habits = ({ habits }) => {
                 </a>
               </button>
 
-              <button className="sortFilterCreate">
-                <a href="#">
-                  <FontAwesomeIcon icon={faSort} />
-                  <span className="mobileDisplayNone"> Sort</span>
-                </a>
-              </button>
+              <div className="sort-filter-create-container">
 
-              <button className="sortFilterCreate">
-                <a href="#">
-                  <FontAwesomeIcon icon={faPlus} />
-                  <span className="mobileDisplayNone"> Create</span>
-                </a>
-              </button>
+                <SortPopup />
+
+                <button className="sortFilterCreate">
+                  <a href="/create-habit">
+                    <FontAwesomeIcon icon={faPlus} />
+                    <span className="mobileDisplayNone">&nbsp;Create</span>
+                  </a>
+                </button>
+              
+              </div>
             </div>
           </div>
 
@@ -117,13 +145,14 @@ const Habits = ({ habits }) => {
                   {habits.map((habit) => (
                     <HabitEntry
                       key={habit.documentId}
+                      documentId={habit.documentId}
                       habit_name={habit.habitName}
                       target={habit.habitTarget}
                       progress={habit.habitProgress}
                       description={habit.habitDescription}
                       status={habit.habitCycle}
-                    />))}
-
+                    />
+                  ))}
                 </div>
               </div>
             </div>
@@ -145,7 +174,6 @@ const Habits = ({ habits }) => {
         .empty-page-layout {
           display: flex;
           flex-direction: row;
-          height: 100vh;
           background-color: #ededed;
         }
 
@@ -238,6 +266,11 @@ const Habits = ({ habits }) => {
           margin-left: 1em;
           padding: 0.3em 1em;
           background-color: #2b7fff;
+        }
+
+        .sort-filter-create-container {
+          display: flex;
+          gap: 0.5em;
         }
 
         #searchButton {

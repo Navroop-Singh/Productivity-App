@@ -1,7 +1,14 @@
+// task manager index.js
 import React from "react";
 import MainNavbar from "../../components/MainNavbar";
 import Image from "next/image";
 import logo from "../../assets/logo.png";
+import dynamic from 'next/dynamic';
+import { useRouter } from "next/router";
+import { useState } from "react";
+import SortPopup from "@/components/SortPopup";
+import Filter_Popup from "@/components/Filter_popup";
+
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -11,14 +18,18 @@ import {
   faPlus,
   faSearch,
 } from "@fortawesome/free-solid-svg-icons";
-import ListEntry from "@/components/ListEntry";
+
+const ListEntry = dynamic(() => import("../../components/ListEntry"), {
+  ssr: false,
+});
 
 // function used to fetch data from Strapi
 export async function getServerSideProps() {
+  const STRAPI_URL = process.env.STRAPI_URL;
   try {
     // Fetch from your deployed Strapi API
-    const res = await fetch('https://strapi.pancake-ch14-t4.civiconnect.net/api/tasks?populate=*');
-    const json = await res.json(); 
+    const res = await fetch(`${STRAPI_URL}/api/tasks?populate=*`);
+    const json = await res.json();
 
     // Safely access the array inside Strapi's response
     const data = Array.isArray(json.data) ? json.data : [];
@@ -43,6 +54,24 @@ export async function getServerSideProps() {
 }
 
 const TaskManager = ({ tasks }) => {
+
+  //Toggle Button State
+  const router = useRouter();
+  const [isHabits, setIsHabits] = useState(false);
+
+  const handleToggle = () => {
+    const nextState = !isHabits;
+    setIsHabits(nextState);
+
+    if (nextState) {
+      router.push('/habits');
+    } else {
+      router.push('/tasks');
+    }
+  };
+
+
+
   return (
     <>
       <div className="empty-page-layout">
@@ -63,7 +92,12 @@ const TaskManager = ({ tasks }) => {
         <div className="content">
           <div className="topButtons">
             <div className="toggleBtn">
-              <input type="checkbox" id="check" />
+              <input 
+                type="checkbox" 
+                id="check"
+                onChange={handleToggle}
+                checked={isHabits} 
+              />
               <label htmlFor="check" className="button"></label>
               <span id="tglHabits">Habits</span>
             </div>
@@ -87,27 +121,21 @@ const TaskManager = ({ tasks }) => {
                   <span className="mobileDisplayNone"></span>
                 </a>
               </button>
+              
+              <div className="sort-filter-create-container">
 
-              <button className="sortFilterCreate">
-                <a href="#">
-                  <FontAwesomeIcon icon={faSort} />
-                  <span className="mobileDisplayNone">&nbsp;Sort</span>
-                </a>
-              </button>
+                <SortPopup />
 
-              <button className="sortFilterCreate">
-                <a href="#">
-                  <FontAwesomeIcon icon={faFilter} />
-                  <span className="mobileDisplayNone">&nbsp;Filter</span>
-                </a>
-              </button>
+                <Filter_Popup />
 
-              <button className="sortFilterCreate">
-                <a href="#">
-                  <FontAwesomeIcon icon={faPlus} />
-                  <span className="mobileDisplayNone">&nbsp;Create</span>
-                </a>
-              </button>
+                <button className="sortFilterCreate">
+                  <a href="/create-task">
+                    <FontAwesomeIcon icon={faPlus} />
+                    <span className="mobileDisplayNone">&nbsp;Create</span>
+                  </a>
+                </button>
+              
+              </div>
             </div>
           </div>
 
@@ -127,13 +155,15 @@ const TaskManager = ({ tasks }) => {
                   {/* map list entries */}
                   {tasks.map((task) => (
                     <ListEntry
+                      documentId={task.documentId}
                       key={task.documentId}
                       task_name={task.taskName}
                       due_date={task.deadline}
                       description={task.description}
                       notes={task.notes}
                       status={task.entryStatus}
-                    />))}
+                    />
+                  ))}
                 </div>
               </div>
             </div>
@@ -155,7 +185,6 @@ const TaskManager = ({ tasks }) => {
         .empty-page-layout {
           display: flex;
           flex-direction: row;
-          height: 100vh;
           background-color: #ededed;
         }
 
@@ -248,6 +277,11 @@ const TaskManager = ({ tasks }) => {
           margin-left: 1em;
           padding: 0.3em 1em;
           background-color: #2b7fff;
+        }
+
+        .sort-filter-create-container {
+          display: flex;
+          gap: 0.5em;
         }
 
         #searchButton {

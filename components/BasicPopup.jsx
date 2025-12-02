@@ -75,6 +75,7 @@ function BasicPopup({
                 .popup-title {
                     font-size: 1.2rem;
                     font-weight: bold;
+                    color: black;
                     
                 }
 

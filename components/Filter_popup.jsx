@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import BasicPopup from "./BasicPopup";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSquareCheck, faCircleXmark } from "@fortawesome/free-solid-svg-icons";
+import { faSquareCheck, faCircleXmark, faFilter } from "@fortawesome/free-solid-svg-icons";
 
 const Filter_Popup = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -61,8 +61,11 @@ const Filter_Popup = () => {
   );
 
   return (
-    <div>
-      <button onClick={() => setIsOpen(true)}>Open Filter Popup</button>
+    <div className="filter-button">
+      <button className="filter-button-inner" onClick={() => setIsOpen(true)}>
+        <FontAwesomeIcon icon={faFilter} style={{ marginRight: "8px" }} />
+        Filter
+      </button>
 
       <BasicPopup
         isOpen={isOpen}
@@ -89,8 +92,29 @@ const Filter_Popup = () => {
             <li><input type="checkbox" /> Overdue</li>
           </ul>
         </div>
+      </BasicPopup>
 
         <style jsx>{`
+          .filter-button{
+            border: none;
+            border-radius: 10px;
+            margin-left: 1em;
+            padding: 0.3em 1em;
+            background-color: #2b7fff;
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            appearance: none;
+          }
+          .filter-button:hover {
+            background-color: #1a5edb;
+          }
+          .filter-button-inner{
+            background: none;
+            border: none;
+            color: white;
+          }
           .filter-section {
             margin-bottom: 1.8rem;
             color: #000000;
@@ -152,7 +176,6 @@ const Filter_Popup = () => {
             font-size: 14px;
           }
         `}</style>
-      </BasicPopup>
     </div>
   );
 };
