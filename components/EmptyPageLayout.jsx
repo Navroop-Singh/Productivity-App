@@ -42,6 +42,7 @@ const EmptyPageLayout = ({ children }) => {
                     width: 80%;
                     max-width: 1600px;
                     min-height: 70%;
+                    min-width: 300px;
                     height: auto;
                     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
                     display: flex;
