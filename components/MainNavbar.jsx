@@ -138,7 +138,7 @@ const MainNavbar = () => {
                 height={20}
                 className="icon"
               />
-              <a href="#settings">Settings</a>
+              <a href="/settings">Settings</a>
               <Image
                 src={arrow}
                 alt="Arrow Icon"
