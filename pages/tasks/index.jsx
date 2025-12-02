@@ -186,6 +186,7 @@ const TaskManager = ({ tasks }) => {
           display: flex;
           flex-direction: row;
           background-color: #ededed;
+          
         }
 
         .navbar-placeholder {
@@ -296,7 +297,6 @@ const TaskManager = ({ tasks }) => {
           justify-content: center;
           align-items: center;
           overflow: auto;
-          min-width: 800px;
         }
 
         .content-wrapper {
