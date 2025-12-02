@@ -18,7 +18,8 @@ const EmptyPageLayout = ({ children }) => {
                 .empty-page-layout {
                     display: flex;
                     flex-direction: row;
-                    height: 100vh;
+                    min-height: 100vh;
+                    height: auto;
                     background-color: #ededed;
                 }
                 .navbar-placeholder {
@@ -28,8 +29,11 @@ const EmptyPageLayout = ({ children }) => {
                     flex: 1;
                     display: flex;
                     justify-content: center;
-                    align-items: center;
+                    align-items: flex-start;
+                    padding: 2rem 0;
                     overflow: auto;
+                    margin: auto;
+                    container-type: inline-size;
                 }
                 .content-placeholder {
                     background-color: white;
@@ -37,12 +41,15 @@ const EmptyPageLayout = ({ children }) => {
                     padding: 2rem;
                     width: 80%;
                     max-width: 1600px;
-                    height: 70%;
+                    min-height: 70%;
+                    min-width: 300px;
+                    height: auto;
                     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
                     display: flex;
                     justify-content: center;
                     align-items: center;
-                    text-align: center;}
+                    text-align: center;
+                    }
             `}</style>
         </div>
     );

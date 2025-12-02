@@ -151,108 +151,108 @@ const MainNavbar = () => {
             </ul>
         </div>
 
-        <style jsx>{`
-            .navbar {
-            display: flex;
-            align-items: flex-start;
-            position: static;
-            left: 0;
-            top: 0;
-            height: 100vh;
-            width: 260px;
-            background-color: #fff;
-            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
-            flex-direction: column;
-            padding: 20px 10px;
-            color: white;
-            border-radius: 0 10px 10px 0;
-            }
-            .header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 30px;
-            }
-            .logo {
-            margin-right: 10px;
-            border-radius: 5px;
-            }
-            .title {
-            color: black;
-            font-size: 24px;
-            margin-right: 20px;
-            }
-            .title_subheading {
-            color: gray;
-            font-size: 12px;
-            margin-top: -5px;
-            }
-            .text_container {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            }
-            .tabs {
-            flex-grow: 1;
-            }
-            .nav-links {
-            list-style: none;
-            align-items: flex-start;
-            display: flex;
-            flex-direction: column;
-            padding: 0;
-            margin: 0;
-            gap: 30px;
-            }
-            .active-indicator {
-            width: 5px;
-            height: 40px;
-            background-color: #0a07ff;
-            border-radius: 0 3px 3px 0;
-            margin-right: 10px;
-            visibility: hidden;
-            }
-            .nav-item {
-            display: flex;
-            align-items: center;
-            width: 240px;
-            gap: 5px;
-            padding: 5px;
-            cursor: pointer;
-            position: relative;
-            }
-            .nav-item :global(.arrow) {
-            position: absolute;
-            right: 10px;
-            opacity: 0;
-            transition: opacity 0.3s;
-            pointer-events: none;
-            visibility: hidden;
-            }
-            .nav-item a {
-            flex-grow: 1;
-            color: black;
-            text-decoration: none;
-            font-size: 16px;
-            transition: color 0.3s;
-            }
-            .nav-item:hover {
-            background-color: #cbcaff;
-            border-radius: 3px;
-            padding: 5px;
-            }
-            .nav-item:hover a {
-            color: #0a07ff;
-            }
-            .nav-item:hover .active-indicator {
-            visibility: visible;
-            }
-            .nav-item:hover :global(.arrow) {
-            opacity: 1;
-            visibility: visible;
-            }
-            .icon {
-            border-radius: 3px;
-            }
+            <style jsx>{`
+                .navbar {
+                    display: flex;
+                    align-items: flex-start;
+                    position: static;
+                    left: 0;
+                    top: 0;
+                    height: 100%;
+                    width: 260px;
+                    background-color: #fff;
+                    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+                    flex-direction: column;
+                    padding: 20px 10px;
+                    color: white;
+                    border-radius : 0 10px 10px 0;
+                }
+                .header {
+                    display: flex;
+                    align-items: center;
+                    margin-bottom: 30px;
+                }
+                .logo {
+                    margin-right: 10px;
+                    border-radius: 5px;
+                }
+                .title {
+                    color: black;
+                    font-size: 24px;
+                    margin-right: 20px;
+                }
+                .title_subheading {
+                    color: gray;
+                    font-size: 12px;
+                    margin-top: -5px;
+                }
+                .text_container {
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                }
+                .tabs {
+                    flex-grow: 1;
+                }
+                .nav-links {
+                    list-style: none;
+                    align-items: flex-start;
+                    display: flex;
+                    flex-direction: column;
+                    padding: 0;
+                    margin: 0;
+                    gap: 30px;
+                }
+                .active-indicator{
+                    width: 5px;
+                    height: 40px;
+                    background-color: #0a07ff;
+                    border-radius: 0 3px 3px 0;
+                    margin-right: 10px;
+                    visibility: hidden;
+                }
+                .nav-item {
+                    display: flex;
+                    align-items: center;
+                    width: 240px;
+                    gap: 5px;
+                    padding: 5px;
+                    cursor: pointer;
+                    position: relative;
+                }
+                .nav-item :global(.arrow){
+                    position: absolute;
+                    right: 10px;
+                    opacity: 0;
+                    transition: opacity 0.3s;
+                    pointer-events: none;
+                    visibility: hidden;
+                }
+                .nav-item a {
+                    flex-grow: 1;
+                    color: black;
+                    text-decoration: none;
+                    font-size: 16px;
+                    transition: color 0.3s;
+                }
+                .nav-item:hover {
+                    background-color: #cbcaff;
+                    border-radius: 3px;
+                    padding: 5px;
+                }
+                .nav-item:hover a {
+                    color: #0a07ff;
+                }
+                .nav-item:hover .active-indicator {
+                    visibility: visible;
+                }
+                .nav-item:hover :global(.arrow) {
+                    opacity: 1;
+                    visibility: visible;
+                }
+                .icon {
+                    border-radius: 3px;
+                }
         `}</style>
         </div>
     );
