@@ -35,12 +35,12 @@ export default function EditTaskPage() {
                 const data = await res.json();
 
                 const formattedTask = {
-                    documentId: data.documentId,
-                    task_name: data.taskName,
-                    description: data.description,
-                    notes: data.notes,
-                    status: data.entryStatus,
-                    deadline: data.deadline,
+                    documentId: data.data.documentId,
+                    task_name: data.data.taskName,
+                    description: data.data.description,
+                    notes: data.data.notes,
+                    status: data.data.entryStatus,
+                    deadline: data.data.deadline,
                 };
 
                 setTask(formattedTask);
@@ -49,7 +49,7 @@ export default function EditTaskPage() {
             } finally {
                 setLoading(false);
             }
-    };
+        };
         loadTask();
     }, [documentId]);
 

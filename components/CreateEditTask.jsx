@@ -35,7 +35,7 @@ const CreateEditTask = ({
         e.preventDefault();
 
             // grab token and userdocumentid
-            const token = localStorage.getItem("token");
+            const token = localStorage.getItem("jwt");
             const userDocumentId = localStorage.getItem("userDocumentId");
 
             if (!token || !userDocumentId) {
