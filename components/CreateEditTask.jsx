@@ -3,13 +3,13 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 
 const CreateEditTask = ({
-    documentId = null,
-    title = "Create Task",
-    task_name = "",
-    description = "",
-    notes = "",
-    current_status = "Not Started",
-    date = "2025-10-09",
+        documentId = null,
+        title = "Create Task",
+        task_name = "",
+        description = "",
+        notes = "",
+        current_status = "Not Started",
+        date = "2025-10-09",
     }) => {
     const [status, setStatus] = useState(current_status);
     const [taskName, setTaskName] = useState(task_name);
@@ -68,15 +68,15 @@ const CreateEditTask = ({
         if (res.ok) {
         console.log(`Task ${documentId ? "updated" : "created"}:`, data);
 
-        if (documentId) {
-            router.push("/tasks");
-        } else {
-            setTaskName("");
-            setTaskDescription("");
-            setTaskNotes("");
-            setStatus("Not Started");
-            setDeadline("2025-10-09");
-        }
+            if (documentId) {
+                router.push("/tasks");
+            } else {
+                setTaskName("");
+                setTaskDescription("");
+                setTaskNotes("");
+                setStatus("Not Started");
+                setDeadline("2025-10-09");
+            }
         } else {
         console.error(
             `Error ${documentId ? "updating" : "creating"} task:`,

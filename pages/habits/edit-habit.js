@@ -19,12 +19,12 @@ export default function Create() {
                 const data = await res.json();
 
                 const formattedHabit = {
-                    documentId: data.documentId,
-                    habit_name: data.habitName || "",
-                    target: data.habitTarget || 0,
-                    description: data.habitDescription || "",
-                    status: data.habitCycle || "Daily",
-                    progress: data.habitProgress || 0,
+                    documentId: data.data.documentId,
+                    habit_name: data.data.habitName || "",
+                    target: data.data.habitTarget || 0,
+                    description: data.data.habitDescription || "",
+                    status: data.data.habitCycle || "Daily",
+                    progress: data.data.habitProgress || 0,
                 };
 
                 setHabit(formattedHabit);
