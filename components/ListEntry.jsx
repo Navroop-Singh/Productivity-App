@@ -34,6 +34,38 @@ const ListEntry = ({
         router.push(`/tasks/edit-task?documentId=${documentId}`);
     };
 
+    const handleDelete = async () => {
+        if (!documentId) return;
+
+        try {
+            const token = localStorage.getItem("jwt"); 
+            const userDocumentId = localStorage.getItem("userDocumentId"); 
+
+            const res = await fetch("/api/tasks", {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ documentId, userDocumentId }),
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                console.error("Failed to delete task:", data);
+                alert("Error deleting task: " + data.error);
+                return;
+            }
+
+            alert("Task deleted successfully!");
+            router.reload(); 
+        } catch (err) {
+            console.error("Error deleting task:", err);
+            alert("Error deleting task");
+        }
+    };
+
+
     return (
         <div className="list-entry">
             <ul className="list-entry-ul">
@@ -97,7 +129,7 @@ const ListEntry = ({
 
                     <li className="list-item">
                         <FontAwesomeIcon icon={faPen} onClick={handleEdit} style={{cursor: "pointer", color: "#007bff"}} />
-                        <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
+                        <FontAwesomeIcon icon={faTrash} onClick={handleDelete} style={{cursor: "pointer", color: "#dc3545"}} />
                     </li>
                 ) }
             </ul>
