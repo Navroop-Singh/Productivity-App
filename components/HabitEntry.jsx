@@ -57,6 +57,37 @@ const HabitEntry = ({
         router.push(`/habits/edit-habit?documentId=${documentId}`);
     }
 
+    const handleDelete = async () => {
+        if (!documentId) return;
+
+        try {
+            const token = localStorage.getItem("jwt"); 
+            const userDocumentId = localStorage.getItem("userDocumentId"); 
+
+            const res = await fetch("/api/habits", {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ documentId, userDocumentId }),
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                console.error("Failed to delete habit:", data);
+                alert("Error deleting task: " + data.error);
+                return;
+            }
+
+            alert("Habit deleted successfully!");
+            router.reload(); 
+        } catch (err) {
+            console.error("Error deleting habitxx:", err);
+            alert("Error deleting task");
+        }
+    };
+
     return (
         <div className="list-entry">
             <ul className="list_entry_ul">
@@ -67,7 +98,7 @@ const HabitEntry = ({
                         {isMobile && (
                             <div className="button-container">
                                 <FontAwesomeIcon icon={faPen} onClick={handleEdit} style={{cursor: "pointer", color: "#007bff"}} />
-                                <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
+                                <FontAwesomeIcon icon={faTrash} onClick={handleDelete} style={{cursor: "pointer", color: "#dc3545"}} />
                             </div>
                         ) }     
                     </div>
@@ -179,7 +210,7 @@ const HabitEntry = ({
                 {!isMobile && (
                 <li className="list-item">
                     <FontAwesomeIcon icon={faPen} onClick={handleEdit} style={{cursor: "pointer", color: "#007bff"}} />
-                    <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
+                    <FontAwesomeIcon icon={faTrash} onClick={handleDelete} style={{cursor: "pointer", color: "#dc3545"}} />
                 </li>
                 ) }
             </ul>

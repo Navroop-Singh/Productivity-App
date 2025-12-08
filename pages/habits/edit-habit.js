@@ -14,17 +14,32 @@ export default function Create() {
 
         const loadHabit = async () => {
             try {
-                const res = await fetch(`/api/habits?documentId=${documentId}`);
+                const token = localStorage.getItem("jwt");
+                const userDocumentId = localStorage.getItem("userDocumentId");
+
+                if (!token || !userDocumentId) {
+                    console.error("No authentication token or userDocumentId found");
+                    return;
+                }
+
+                const res = await fetch(`/api/habits?documentId=${documentId}&userDocumentId=${userDocumentId}`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                        }
+                    }
+                );
+
                 if (!res.ok) throw new Error("Failed to fetch habit");
                 const data = await res.json();
 
                 const formattedHabit = {
-                    documentId: data.documentId,
-                    habit_name: data.habitName || "",
-                    target: data.habitTarget || 0,
-                    description: data.habitDescription || "",
-                    status: data.habitCycle || "Daily",
-                    progress: data.habitProgress || 0,
+                    documentId: data.data.documentId,
+                    habit_name: data.data.habitName || "",
+                    target: data.data.habitTarget || 0,
+                    description: data.data.habitDescription || "",
+                    status: data.data.habitCycle || "Daily",
+                    progress: data.data.habitProgress || 0,
                 };
 
                 setHabit(formattedHabit);
