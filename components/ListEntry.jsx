@@ -77,7 +77,7 @@ const ListEntry = ({
                         {isMobile && (
                             <div className="button-container">
                             <FontAwesomeIcon icon={faPen} onClick={handleEdit} style={{cursor: "pointer", color: "#007bff"}} />
-                            <FontAwesomeIcon icon={faTrash} style={{cursor: "pointer", color: "#dc3545"}} />
+                            <FontAwesomeIcon icon={faTrash} onClick={handleDelete} style={{cursor: "pointer", color: "#dc3545"}} />
                         </div>
                     ) }
                     </div>
