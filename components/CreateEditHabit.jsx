@@ -60,15 +60,15 @@ const CreateEditTHabit = ({
       if (res.ok) {
         console.log(`Habit ${documentId ? "updated" : "created"}:`, data);
 
-        if (documentId) {
-          router.push("/habits");
-        } else {
+        if (!documentId) {
           setHabitName("");
           setHabitTarget("");
           setHabitDescription("");
           setCycle("Daily");
           setProgress("0");
-        }
+          
+        } 
+        router.push(`/habits`);
       } else {
         console.error(
           `Error ${documentId ? "updating" : "creating"} habit:`,

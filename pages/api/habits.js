@@ -158,13 +158,61 @@ export default async function handler(req, res) {
         }
     }
 
-    
+    // ---------- DELETE HANDLER ----------
+    else if (req.method === "DELETE") {
+        try {
+            const { documentId, userDocumentId } = req.body;
 
-    // --------------------
-    // Method not allowed
-    // --------------------
+            if (!documentId || !userDocumentId) {
+                return res.status(400).json({ error: "Habit ID and userDocumentId are required" });
+            }
+
+            // Step 1: Fetch the habit to verify ownership
+            const habitRes = await fetch(`${STRAPI_URL}/api/habits/${documentId}?populate=users_permissions_user`, {
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                },
+            });
+
+            if (!habitRes.ok) {
+                const errorData = await habitRes.json().catch(() => null);
+                return res.status(habitRes.status).json({ error: errorData || "Failed to fetch habit" });
+            }
+
+            const habitData = await habitRes.json();
+
+            // Step 2: Check ownership using userDocumentId
+            const habitUserDocumentId = habitData?.data?.users_permissions_user?.documentId;
+            if (habitUserDocumentId !== userDocumentId) {
+                return res.status(403).json({ error: "Not authorized to delete this habit" });
+            }
+
+            // Step 3: Delete the habit
+            const deleteRes = await fetch(`${STRAPI_URL}/api/habits/${documentId}`, {
+                method: "DELETE",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                },
+            });
+
+            if (!deleteRes.ok) {
+                const errData = await deleteRes.json().catch(() => null);
+                return res.status(deleteRes.status).json({ error: errData || "Failed to delete habit" });
+            }
+
+            return res.status(200).json({ message: "habit successfully deleted" });
+
+        } catch (error) {
+            console.error("Error deleting habit:", error);
+            return res.status(500).json({ error: "Internal Server Error" });
+        }
+    }
+
+
+
+    // ---------- METHOD NOT ALLOWED ----------
     else {
-        res.setHeader("Allow", ["GET", "POST", "PUT"]);
+        res.setHeader("Allow", ["GET", "POST", "PUT", "DELETE"]);
         return res.status(405).end(`Method ${req.method} Not Allowed`);
     }
 }

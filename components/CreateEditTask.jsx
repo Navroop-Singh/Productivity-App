@@ -66,17 +66,17 @@ const CreateEditTask = ({
         const data = await res.json();
 
         if (res.ok) {
-        console.log(`Task ${documentId ? "updated" : "created"}:`, data);
+            console.log(`Task ${documentId ? "updated" : "created"}:`, data);
 
             if (documentId) {
-                router.push("/tasks");
-            } else {
+                
                 setTaskName("");
                 setTaskDescription("");
                 setTaskNotes("");
                 setStatus("Not Started");
                 setDeadline("2025-10-09");
-            }
+            } 
+            router.push("/tasks");
         } else {
         console.error(
             `Error ${documentId ? "updating" : "creating"} task:`,
