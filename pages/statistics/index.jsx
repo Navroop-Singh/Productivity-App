@@ -76,8 +76,9 @@ const UserStatistics = () => {
 
   useEffect(() => {
     const loadTaskProgress = async () => {
-      const token = localStorage.getItem("token");
-      const userDocumentId = localStorage.getItem("userDocumentId");
+      // As per your lead: use "jwt"
+      const token = localStorage.getItem("jwt");
+      const userDocumentId = localStorage.getItem("userDocumentId"); // should be user.documentId
 
       if (!token || !userDocumentId) {
         console.error("No token or userDocumentId found in localStorage.");
@@ -85,9 +86,9 @@ const UserStatistics = () => {
       }
 
       try {
-        // IMPORTANT: &all=true triggers the "all tasks" branch in /api/tasks
+        // tasks.js list handler: /api/tasks?userDocumentId=<user.documentId>
         const res = await fetch(
-          `/api/tasks?userDocumentId=${userDocumentId}&all=true`,
+          `/api/tasks?userDocumentId=${encodeURIComponent(userDocumentId)}`,
           {
             method: "GET",
             headers: {
@@ -97,21 +98,34 @@ const UserStatistics = () => {
         );
 
         const data = await res.json();
+
         if (!res.ok) {
           console.error("Error fetching tasks for progress bar:", data);
           return;
         }
 
-        // data is an ARRAY from the "all=true" branch
-        const tasksFromApi = data;
+        console.log("Tasks response for progress bar:", data);
+
+        // data is Strapi-style: { data: [...] , meta: {...} }
+        // but each element in data.data is already a flat task object (no attributes)
+        const tasksFromApi = Array.isArray(data.data) ? data.data : [];
+
+        // DEBUG: see each task object
+        tasksFromApi.forEach((task) => {
+          console.log("Task item for progress:", task);
+        });
 
         const total = tasksFromApi.length;
 
-        // count completed tasks
-        // use the boolean OR fallback to entryStatus text
-        const completed = tasksFromApi.filter(
-          (t) => t.completed === true || t.entryStatus === "Completed"
-        ).length;
+        // Count tasks as completed if their entryStatus includes "complete" (case-insensitive)
+        // OR if they have a boolean completed=true
+        const completed = tasksFromApi.filter((task) => {
+          const status = String(task.entryStatus || "")
+            .trim()
+            .toLowerCase();
+          const boolCompleted = Boolean(task.completed);
+          return boolCompleted || status.includes("complete");
+        }).length;
 
         setProgressTotalTasks(total);
         setProgressCompletedTasks(completed);
@@ -312,6 +326,8 @@ const UserStatistics = () => {
           </div>
         </div>
       </div>
+
+
 
       <style jsx>{`
         .empty-page-layout {

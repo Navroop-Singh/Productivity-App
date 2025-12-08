@@ -44,8 +44,7 @@ const Login = () => {
             // store user + token in local storage
             localStorage.setItem("jwt", data.jwt);
             localStorage.setItem("user", JSON.stringify(data.user));
-            localStorage.setItem("token", data.jwt);                    // used by /statistics and CreateEditTask
-            localStorage.setItem("userDocumentId", data.user.id.toString()); // must be the numeric Strapi user id
+            localStorage.setItem("userDocumentId", data.user.documentId);
 
             router.push("/task-dashboard");
         }
