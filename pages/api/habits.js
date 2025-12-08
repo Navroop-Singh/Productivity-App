@@ -112,9 +112,22 @@ export default async function handler(req, res) {
             const { documentId, habit_name, habit_target, habit_cycle, habit_progress, habit_description, entry_image, userDocumentId } = req.body;
 
             if (!documentId || !userDocumentId) {
-                return res.status(400).json({ error: "Habit ID is required" });
+                return res.status(400).json({ error: "habit ID and userDocumentId are required" });
             }
 
+            // Fetch habit for ownership check
+            const habitRes = await fetch(`${STRAPI_URL}/api/habits/${documentId}?populate=users_permissions_user`, {
+                headers: { "Authorization": `Bearer ${token}` },
+            });
+            const habitData = await habitRes.json();
+            if (!habitRes.ok) return res.status(habitRes.status).json({ error: habitData });
+
+            const habitUserDocumentId = habitData?.data?.users_permissions_user?.documentId;
+            if (habitUserDocumentId !== userDocumentId) {
+                return res.status(403).json({ error: "Not authorized to update this habit" });
+            }
+
+            // Update habit
             const updatedHabit = {
                 data: {
                     habitName: habit_name,
@@ -126,22 +139,23 @@ export default async function handler(req, res) {
                 },
             };
 
-            const strapiRes = await fetch(`${STRAPI_URL}/api/habits/${documentId}`, {
+            const updateRes = await fetch(`${STRAPI_URL}/api/habits/${documentId}`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
+                headers: { 
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`,
+                },
                 body: JSON.stringify(updatedHabit),
             });
 
-            const data = await strapiRes.json();
-            if (!strapiRes.ok) return res.status(strapiRes.status).json({ error: data });
+            const updateData = await updateRes.json();
+            if (!updateRes.ok) return res.status(updateRes.status).json({ error: updateData });
 
-            return res.status(200).json(data);
+            return res.status(200).json(updateData);
         } catch (error) {
-            console.error("Error updating habit:", error);
+            console.error("PUT /api/habits error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
         }
-
-
     }
 
     
