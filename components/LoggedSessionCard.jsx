@@ -2,7 +2,7 @@ import React from 'react';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFileLines, faClock, faBullseye } from '@fortawesome/free-solid-svg-icons';
 
-const LoggedSessionCard = ({ sessionName, duration, focusScore }) => {
+const LoggedSessionCard = ({ sessionName, duration, focusScore, documentId }) => {
   // Convert focusScore to 0-10 scale
   const scaledScore = Math.min(Math.round((focusScore / 10) * 10) / 1, 10);
 

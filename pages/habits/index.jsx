@@ -19,35 +19,7 @@ const HabitEntry = dynamic(() => import('../../components/HabitEntry'), {
   ssr: false,
 });
 
-// function used to fetch data from Strapi
-export async function getServerSideProps() {
-  const STRAPI_URL = process.env.STRAPI_URL;
-  try {
-    // Fetch from your deployed Strapi API
-    const res = await fetch(`${STRAPI_URL}/api/habits?populate=*`);
-    const json = await res.json();
 
-    // access the array inside Strapi's response
-    const data = Array.isArray(json.data) ? json.data : [];
-
-    // map the Strapi structure our habit format
-    const habits = data.map((habit) => ({
-      documentId: habit.documentId,
-      habitName: habit.habitName,
-      habitTarget: habit.habitTarget,
-      habitCycle: habit.habitCycle || "Daily",
-      habitProgress: habit.habitProgress || 0,
-      habitDescription: habit.habitDescription || "",
-    }));
-
-    return {
-      props: { habits },
-    };
-  } catch (error) {
-    console.error("Error fetching tasks:", error);
-    return { props: { habits: [] } };
-  }
-}
 
 const Habits = () => {
 
