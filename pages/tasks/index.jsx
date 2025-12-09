@@ -5,7 +5,7 @@ import Image from "next/image";
 import logo from "../../assets/logo.png";
 import dynamic from 'next/dynamic';
 import { useRouter } from "next/router";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import SortPopup from "@/components/SortPopup";
 import Filter_Popup from "@/components/Filter_popup";
 
@@ -23,17 +23,41 @@ const ListEntry = dynamic(() => import("../../components/ListEntry"), {
   ssr: false,
 });
 
+// function used to fetch data from Strapi
+export async function getServerSideProps() {
+  const STRAPI_URL = process.env.STRAPI_URL;
+  try {
+    // Fetch from your deployed Strapi API
+    const res = await fetch(`${STRAPI_URL}/api/tasks?populate=*`);
+    const json = await res.json();
 
+    // Safely access the array inside Strapi's response
+    const data = Array.isArray(json.data) ? json.data : [];
 
+    // Map the Strapi structure to your task format
+    const tasks = data.map((task) => ({
+      documentId: task.documentId,
+      taskName: task.taskName,
+      entryStatus: task.entryStatus || "Not Started",
+      deadline: task.deadline || "N/A",
+      description: task.description || "",
+      notes: task.notes || "",
+    }));
 
+    return {
+      props: { tasks },
+    };
+  } catch (error) {
+    console.error("Error fetching tasks:", error);
+    return { props: { tasks: [] } };
+  }
+}
 
-const TaskManager = () => {
+const TaskManager = ({ tasks }) => {
 
   //Toggle Button State
   const router = useRouter();
   const [isHabits, setIsHabits] = useState(false);
-  const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   const handleToggle = () => {
     const nextState = !isHabits;
@@ -45,51 +69,6 @@ const TaskManager = () => {
       router.push('/tasks');
     }
   };
-
-  // runs on page load to fetch tasks for current user
-  useEffect(() => {
-      const loadTasks = async () => {
-          try {
-              const token = localStorage.getItem("jwt");
-              const userDocumentId = localStorage.getItem("userDocumentId");
-
-              if (!token || !userDocumentId) {
-                  console.error("Missing auth token or userDocumentId");
-                  setLoading(false);
-                  return;
-              }
-
-              const res = await fetch(`/api/tasks?userDocumentId=${userDocumentId}`, {
-                  headers: { Authorization: `Bearer ${token}` }
-              });
-
-              if (!res.ok) throw new Error("Failed to fetch tasks");
-              const json = await res.json();
-
-              // Strapi returns data in array format
-              const entries = Array.isArray(json.data) ? json.data : [];
-
-              const formatted = entries.map((t) => ({
-                  documentId: t.documentId,
-                  taskName: t.taskName,
-                  entryStatus: t.entryStatus || "Not Started",
-                  deadline: t.deadline || "N/A",
-                  description: t.description || "",
-                  notes: t.notes || "",
-              }));
-
-              setTasks(formatted);
-          } catch (err) 
-          {
-            console.error("Error fetching tasks:", err);
-          } finally {
-              setLoading(false);
-          }
-      };
-
-      loadTasks();
-  }, []);
-
 
 
 

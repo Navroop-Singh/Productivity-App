@@ -14,6 +14,16 @@ import arrow from "../assets/arrow.png";
 const MainNavbar = () => {
     const router = useRouter();
 
+    const handleSignout = () => {
+        localStorage.removeItem("jwt");
+        localStorage.removeItem("userDocumentId");
+        router.push("/login");
+    }
+
+    
+
+
+
     return (
         <div className="navbar">
         <div className="header">
@@ -149,9 +159,51 @@ const MainNavbar = () => {
                 </div>
             </li>
             </ul>
+            <div className="user-card">
+                <div className="user-left">
+                    <div className="username">
+                        <p>Username</p>
+                    </div>
+                </div>
+                <div className="user-right">
+                    <button className="signout-btn" onClick={handleSignout}>Sign Out</button>
+                </div>
+
+            </div>
         </div>
 
             <style jsx>{`
+
+                .user-card {
+                    display: flex;
+                    border-top: 2px solid #F0E6EF;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-top: 20px;
+                    padding: 20px;
+                    
+                }
+
+                .signout-btn {
+                    background-color: #FFF;
+                    color: #6D6D6D;
+                    border: 1px solid #9C89B8;
+                    border-radius: 5px;
+                    min-width: 70px;
+                    min-height: 25px;
+                }
+
+                .signout-btn:hover {
+                    background-color: #9C89B8;
+                    color: #FFF;
+                    transition: 0.2s;
+                    
+                }
+
+                .username {
+                    color: #9C89B8;
+                    
+                }
                 .navbar {
                     display: flex;
                     align-items: flex-start;
