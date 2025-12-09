@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/router";
 
@@ -13,12 +13,59 @@ import arrow from "../assets/arrow.png";
 
 const MainNavbar = () => {
     const router = useRouter();
+    const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL;
+
+    const [firstName, setFirstName] = useState("");
 
     const handleSignout = () => {
         localStorage.removeItem("jwt");
         localStorage.removeItem("userDocumentId");
         router.push("/login");
-    }
+        console.log("user signed out the current jwt is:", localStorage.getItem("jwt"));
+        console.log("user signed out the current userDocumentId is:", localStorage.getItem("userDocumentId"));
+    };
+
+    /*
+    useEffect(() => {
+        const loadUser = async () => {
+            
+            const token = localStorage.getItem("jwt");
+            const userDocumentId = localStorage.getItem("userDocumentId");
+
+            if (!token || !userDocumentId) {
+                console.error("No authentication token or userDocumentId found");
+                return;
+            }
+
+            try {
+                const res = await fetch(
+                    `${STRAPI_URL}/api/userprofiles/${userDocumentId}?populate=*`,
+                    {
+                        method: "GET",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${token}`,
+                        },
+                    }
+                );
+
+                const json = await res.json();
+                if (!res.ok) {
+                    console.error("Failed to fetch profile:", json);
+                    return;
+                }
+
+                const fullName = json?.data?.attributes?.fullName || "";
+                const extractedFirst = fullName.split(" ")[0] || "";
+
+                setFirstName(extractedFirst);
+            } catch (err) {
+                console.error("UserProfile fetch error:", err);
+            }
+        };
+
+        loadUser();
+    }, []); */
 
     
 
@@ -162,7 +209,7 @@ const MainNavbar = () => {
             <div className="user-card">
                 <div className="user-left">
                     <div className="username">
-                        <p>Username</p>
+                        <p>{firstName || "User"}</p>
                     </div>
                 </div>
                 <div className="user-right">
