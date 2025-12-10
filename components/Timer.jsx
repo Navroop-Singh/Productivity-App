@@ -6,11 +6,11 @@ import TimerButton from "./TimerButton";
 import { faPlay, faPause, faRedo } from "@fortawesome/free-solid-svg-icons";
 import TimerPopup from "./TimerPopup";
 
-const Timer = () => {
+const Timer = ({ time, sessionName }) => {
 
     //Timer State
     const [isRunning, setIsRunning] = useState(false);
-    const [secondsLeft, setSecondsLeft] = useState(25 * 60); // Default 25 minutes
+    const [secondsLeft, setSecondsLeft] = useState(25 * 60); // Default 25 minutes or custom time thats passed in by user
     const [mode, setMode] = useState('pomodoro'); // 'pomodoro' or 'custom'
 
     //Pomodoro Mode State
@@ -31,6 +31,16 @@ const Timer = () => {
     //Timer Popup State
     const [showCustomTimerPopup, setShowCustomTimerPopup] = useState(false);
 
+    // Set default time to custom if user passes one in
+    useEffect(() => {
+        if (time) {
+            setMode('custom');
+            setCustomDuration(time);
+            setSecondsLeft(getTotalSeconds(time));
+        }
+    }, [time]);
+    
+    
     //Timer Function
 
     useEffect(() => {
@@ -209,7 +219,7 @@ const Timer = () => {
                     <div className="progress-title">Progress</div>
                     <div className="progress-content">
                         <div className="progress-content-title">
-                            Goal: Study for 2 hours today
+                            {sessionName}
                         </div>
                         <div className="progress-wrapper">
                             <progress className="progress-bar" value={progressPercent} max="100"></progress>

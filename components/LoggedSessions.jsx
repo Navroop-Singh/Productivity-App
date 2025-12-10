@@ -36,7 +36,7 @@ const LoggedSessions = () => {
                 const formatted = entries.map((session) => ({
                     documentId: session.documentId,
                     sessionName: session.sessionName,
-                    sessionDuration: session.sessionDuration,
+                    duration: session.duration,
                     focusScore: session.focusScore || 0,
                     completed: session.completed || false,
                 }));

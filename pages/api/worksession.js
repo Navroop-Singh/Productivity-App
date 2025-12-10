@@ -48,33 +48,30 @@ export default async function handler(req, res) {
             return res.status(500).json({ error: "Internal Server Error" });
         }
     }
-    /*
+    
     // ---------- POST HANDLER ----------
     else if (req.method === "POST") {
         try {
-            const { task_name, description, notes, status, date, userDocumentId } = req.body;
-            if (!task_name || !status || !userDocumentId) {
+            const { session_name, duration, userDocumentId } = req.body;
+            if (!session_name || !duration || !userDocumentId) {
                 return res.status(400).json({ error: "Missing required fields" });
             }
 
-            const newTask = {
+            const newSession = {
                 data: {
-                    taskName: task_name,
-                    description,
-                    notes,
-                    entryStatus: status,
-                    deadline: date,
+                    sessionName: session_name,
+                    duration: duration,
                     users_permissions_user: { connect: [userDocumentId] }
                 },
             };
 
-            const postRes = await fetch(`${STRAPI_URL}/api/tasks`, {
+            const postRes = await fetch(`${STRAPI_URL}/api/worksessions`, {
                 method: "POST",
                 headers: { 
                     "Content-Type": "application/json",
                     "Authorization": `Bearer ${token}`,
                 },
-                body: JSON.stringify(newTask),
+                body: JSON.stringify(newSession),
             });
 
             const postData = await postRes.json();
@@ -82,11 +79,11 @@ export default async function handler(req, res) {
 
             return res.status(200).json(postData);
         } catch (error) {
-            console.error("POST /api/tasks error:", error);
+            console.error("POST /api/worksession error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
         }
     }
-
+    /*
     // ---------- PUT HANDLER ----------
     else if (req.method === "PUT") {
         try {
@@ -185,7 +182,7 @@ export default async function handler(req, res) {
 
     // ---------- METHOD NOT ALLOWED ----------
     else {
-        res.setHeader("Allow", ["GET"]);
+        res.setHeader("Allow", ["GET", "POST", "PUT", "DELETE"]);
         return res.status(405).end(`Method ${req.method} Not Allowed`);
     }
 }

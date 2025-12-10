@@ -19,7 +19,7 @@ const LoggedSessionCard = ({ sessionName, duration, focusScore, documentId }) =>
         <div className="time-section">
           <div className="time-content">
             <FontAwesomeIcon icon={faClock} className="icon clock-icon" />
-            <span className="time-text">Time: <span className="time-value">{duration}</span></span>
+            <span className="time-text">Duration: <span className="time-value">{duration}</span></span>
           </div>
         </div>
         

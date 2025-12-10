@@ -1,10 +1,65 @@
 import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSquareCheck, faCircleXmark } from "@fortawesome/free-solid-svg-icons";
+import { useRouter } from "next/router";
 
 const StartSession = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [sessionName, setSessionName] = useState("");
+  const [sessionLength, setSessionLength] = useState("");
   
+  const router = useRouter();
+
+  const handleSubmit = async () => {
+
+    // need to work on post request and when create new session the time needs to get to timer component and route to that page
+    if (!sessionName || !sessionLength) {
+      alert("Please fill in all fields.");
+      return;
+    }
+    
+    try {
+      const token = localStorage.getItem("jwt");
+      const userDocumentId = localStorage.getItem("userDocumentId");
+      if (!token || !userDocumentId) {
+        console.log("Missing auth token or userDocumentId");
+        return;
+      }
+
+      const res = await fetch("/api/worksession", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          session_name: sessionName,
+          duration: sessionLength,
+          userDocumentId,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to create work session");
+      }
+
+      const data = await res.json();
+      console.log("Work session created:", data);
+      setIsOpen(false);
+      
+      // take the params using the query into the timer page
+      router.push({
+        pathname: "/work-sessions-timer",
+        query: {
+          name: sessionName,
+          duration: sessionLength,
+        }
+      })
+
+    } catch (error) {
+      console.error("Error creating work session:", error);
+    }
+  };
 
   return (
     <>
@@ -25,19 +80,23 @@ const StartSession = () => {
                   type="text"
                   placeholder="Enter Session Name"
                   className="session-input"
+                  value={sessionName}
+                  onChange={(e) => setSessionName(e.target.value)}
                 />
               </div>
 
               <div className="session-length">
                 <input
                   type="text"
-                  placeholder="Enter Session Length (Ex: 2 hr)"
+                  placeholder="Enter Session Length (Ex: 01:25:00)"
                   className="session-input"
+                  value={sessionLength}
+                  onChange={(e) => setSessionLength(e.target.value)}
                 />
               </div>
 
               <div className="footer">
-                <button className="save-button">
+                <button className="save-button" onClick={handleSubmit}>
                   <FontAwesomeIcon icon={faSquareCheck} className="icon" /> Save
                 </button>
                 <button
