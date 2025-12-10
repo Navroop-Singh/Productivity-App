@@ -7,6 +7,7 @@ const StartSession = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [sessionName, setSessionName] = useState("");
   const [sessionLength, setSessionLength] = useState("");
+
   
   const router = useRouter();
 
@@ -15,6 +16,10 @@ const StartSession = () => {
     // need to work on post request and when create new session the time needs to get to timer component and route to that page
     if (!sessionName || !sessionLength) {
       alert("Please fill in all fields.");
+      return;
+    }
+    if (!isValidTimeFormat(sessionLength)) {
+      alert("Session length must be in HH:MM:SS format (e.g., 01:25:00)");
       return;
     }
     
@@ -61,6 +66,11 @@ const StartSession = () => {
     }
   };
 
+  const isValidTimeFormat = (time_str) => {
+    const regex = /^\d{2}:\d{2}:\d{2}$/;
+    return regex.test(time_str);
+  };
+
   return (
     <>
       <button className="open-button" onClick={() => setIsOpen(true)}>
@@ -91,7 +101,7 @@ const StartSession = () => {
                   placeholder="Enter Session Length (Ex: 01:25:00)"
                   className="session-input"
                   value={sessionLength}
-                  onChange={(e) => setSessionLength(e.target.value)}
+                  onChange={(e) =>  setSessionLength(e.target.value)}
                 />
               </div>
 

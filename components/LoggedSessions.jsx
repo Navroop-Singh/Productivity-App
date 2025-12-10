@@ -51,6 +51,10 @@ const LoggedSessions = () => {
         loadSessions();
     }, []);
 
+    // filter the sessions into completed and incomplete sessions
+    const completedSessions = sessions.filter(session => session.completed);
+    const incompleteSessions = sessions.filter(session => !session.completed);
+
   return (
     <div className="container">
       <div className='heading-container'>
@@ -62,7 +66,29 @@ const LoggedSessions = () => {
         </div>
       </div>
 
-      {sessions.map((session, index) => (
+      {/* Incomplete Sessions Section */}
+      <h2 className="section-title">Incomplete Sessions</h2>
+      {incompleteSessions.length === 0 && (
+        <p className="empty-msg">No incomplete sessions.</p>
+      )}
+      {incompleteSessions.map((session, index) => (
+        <div key={index} className="session-row">
+          <LoggedSessionCard
+            sessionName={session.sessionName}
+            duration={session.duration}
+            focusScore={session.focusScore}
+            documentId={session.documentId}
+          />
+          <EditSession />
+        </div>
+      ))}
+
+      {/* Completed Sessions Section */}
+      <h2 className="section-title">Completed Sessions</h2>
+      {completedSessions.length === 0 && (
+        <p className="empty-msg">No completed sessions yet.</p>
+      )}
+      {completedSessions.map((session, index) => (
         <div key={index} className="session-row">
           <LoggedSessionCard
             sessionName={session.sessionName}
@@ -101,6 +127,19 @@ const LoggedSessions = () => {
           margin: 0;
           line-height: 1;
           padding-bottom: 20px;
+        }
+
+        .section-title {
+          margin-left: 30px;
+          margin-top: 25px;
+          font-size: 20px;
+          font-weight: bold;
+          color: #292875;
+        }
+        .empty-msg {
+          margin-left: 30px;
+          font-size: 14px;
+          color: #444;
         }
 
         .start-session-wrapper {
