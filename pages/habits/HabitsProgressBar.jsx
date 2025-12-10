@@ -1,15 +1,9 @@
 import { useMediaQuery } from "react-responsive";
 
-const HabitsProgressBar = (dataNumbers) => {
-  dataNumbers = {
-    daily: 20,
-    weekly: 30,
-    monthly: 10,
-  };
-
-  const total = dataNumbers.daily + dataNumbers.weekly + dataNumbers.monthly;
-
+const HabitsProgressBar = ({ daily, weekly, monthly }) => {
+  const total = daily + weekly + monthly;
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
+
   return (
     <>
       <div className="container">
@@ -17,19 +11,18 @@ const HabitsProgressBar = (dataNumbers) => {
           <h1 className="heading">Habits Overview</h1>
         </div>
 
-        {/* Progress Bar */}
         <div className="bar">
           <div
             className="barSegment dailyBar"
-            style={{ width: `${(dataNumbers.daily / total) * 100}%` }}
+            style={{ width: `${(daily / total) * 100}%` }}
           ></div>
           <div
             className="barSegment weeklyBar"
-            style={{ width: `${(dataNumbers.weekly / total) * 100}%` }}
+            style={{ width: `${(weekly / total) * 100}%` }}
           ></div>
           <div
             className="barSegment monthlyBar"
-            style={{ width: `${(dataNumbers.monthly / total) * 100}%` }}
+            style={{ width: `${(monthly / total) * 100}%` }}
           ></div>
         </div>
 
@@ -49,7 +42,7 @@ const HabitsProgressBar = (dataNumbers) => {
         .container {
           border: 1px solid #6d6d6d;
           border-radius: 10px;
-          margin: 1em;
+          height: 168px;
         }
 
         .heading {
