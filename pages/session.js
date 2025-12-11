@@ -22,8 +22,6 @@ const Session = () => {
   return (
     <div>
       <WorkTimeline />  
-
-       
     </div>
   );
 };
