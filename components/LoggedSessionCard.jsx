@@ -4,7 +4,7 @@ import { faFileLines, faClock, faBullseye } from '@fortawesome/free-solid-svg-ic
 
 const LoggedSessionCard = ({ sessionName, duration, focusScore, documentId }) => {
   // Convert focusScore to 0-10 scale
-  const scaledScore = Math.min(Math.round((focusScore / 10) * 10) / 1, 10);
+  
 
   return (
     <div className="card">
@@ -26,7 +26,7 @@ const LoggedSessionCard = ({ sessionName, duration, focusScore, documentId }) =>
         {/* Focus Score - Right */}
         <div className="score-section">
           <FontAwesomeIcon icon={faBullseye} className="icon" />
-          <span>{scaledScore}</span>
+          <span>{focusScore}%</span>
         </div>
       </div>
 

@@ -13,7 +13,6 @@ const StartSession = () => {
 
   const handleSubmit = async () => {
 
-    // need to work on post request and when create new session the time needs to get to timer component and route to that page
     if (!sessionName || !sessionLength) {
       alert("Please fill in all fields.");
       return;
@@ -58,6 +57,7 @@ const StartSession = () => {
         query: {
           name: sessionName,
           duration: sessionLength,
+          documentId: data.data.documentId
         }
       })
 

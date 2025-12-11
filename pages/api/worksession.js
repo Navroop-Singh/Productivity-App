@@ -83,39 +83,40 @@ export default async function handler(req, res) {
             return res.status(500).json({ error: "Internal Server Error" });
         }
     }
-    /*
     // ---------- PUT HANDLER ----------
     else if (req.method === "PUT") {
         try {
-            const { documentId, task_name, description, notes, status, date, userDocumentId } = req.body;
+            const { documentId, userDocumentId, ...fieldsToUpdate } = req.body;
+
             if (!documentId || !userDocumentId) {
-                return res.status(400).json({ error: "Task ID and userDocumentId are required" });
+                return res.status(400).json({ error: "documentId and userDocumentId are required" });
+            }
+            
+            // Fetch session for ownership check
+            const sessionRes = await fetch(
+                `${STRAPI_URL}/api/worksessions/${documentId}?populate=users_permissions_user`,
+                { headers: { "Authorization": `Bearer ${token}` } }
+            );
+            const sessionData = await sessionRes.json();
+            if (!sessionRes.ok) return res.status(sessionRes.status).json({ error: sessionData });
+
+            const sessionUserDocumentId = sessionData?.data?.users_permissions_user?.documentId;
+            if (sessionUserDocumentId !== userDocumentId) {
+                return res.status(403).json({ error: "Not authorized to update this session" });
             }
 
-            // Fetch task for ownership check
-            const taskRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}?populate=users_permissions_user`, {
-                headers: { "Authorization": `Bearer ${token}` },
-            });
-            const taskData = await taskRes.json();
-            if (!taskRes.ok) return res.status(taskRes.status).json({ error: taskData });
-
-            const taskUserDocumentId = taskData?.data?.users_permissions_user?.documentId;
-            if (taskUserDocumentId !== userDocumentId) {
-                return res.status(403).json({ error: "Not authorized to update this task" });
-            }
-
-            // Update task
-            const updatedTask = {
-                data: { taskName: task_name, description, notes, entryStatus: status, deadline: date },
+            // Prepare dynamic update object (only update fields sent)
+            const updatedSession = {
+                data: { ...fieldsToUpdate }
             };
 
-            const updateRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}`, {
+            const updateRes = await fetch(`${STRAPI_URL}/api/worksessions/${documentId}`, {
                 method: "PUT",
-                headers: { 
+                headers: {
                     "Content-Type": "application/json",
                     "Authorization": `Bearer ${token}`,
                 },
-                body: JSON.stringify(updatedTask),
+                body: JSON.stringify(updatedSession),
             });
 
             const updateData = await updateRes.json();
@@ -123,12 +124,14 @@ export default async function handler(req, res) {
 
             return res.status(200).json(updateData);
         } catch (error) {
-            console.error("PUT /api/tasks error:", error);
+            console.error("PUT /api/worksession error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
         }
     }
 
-    // ---------- DELETE HANDLER ----------
+
+    /*
+    // ---------- DELETE HANDLER FROM TASK USE AS TEMPLATE ----------
     else if (req.method === "DELETE") {
         try {
             const { documentId, userDocumentId } = req.body;

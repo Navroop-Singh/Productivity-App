@@ -5,8 +5,9 @@ import 'react-circular-progressbar/dist/styles.css';
 import TimerButton from "./TimerButton";
 import { faPlay, faPause, faRedo } from "@fortawesome/free-solid-svg-icons";
 import TimerPopup from "./TimerPopup";
+import { useRouter } from "next/router";
 
-const Timer = ({ time, sessionName }) => {
+const Timer = ({ time, sessionName, documentId }) => {
 
     //Timer State
     const [isRunning, setIsRunning] = useState(false);
@@ -19,7 +20,8 @@ const Timer = ({ time, sessionName }) => {
     const [isBreak, setIsBreak] = useState(false);
     const [completedBreaks, setCompletedBreaks] = useState(0);
 
-    
+    const router = useRouter();
+
     //Custom Timer State
     const [customDuration, setCustomDuration] = useState("00:00:00");
 
@@ -40,7 +42,48 @@ const Timer = ({ time, sessionName }) => {
         }
     }, [time]);
     
-    
+    // check to see if timer is finished for custom timer
+    useEffect(() => {
+        if (secondsLeft === 0 && mode === "custom") {
+            finishSession();
+        }
+    }, [secondsLeft]);
+
+    // function to handle finishing a session
+    const finishSession = async () => {
+        try {
+            const token = localStorage.getItem("jwt");
+            const userDocumentId = localStorage.getItem("userDocumentId");
+            const formattedDuration = secondsToHHMMSS(totalDuration);
+
+            const res = await fetch("/api/worksession", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    documentId: documentId,
+                    duration: formattedDuration,
+                    focusScore,
+                    completed: true,   
+                    userDocumentId,
+                }),
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                console.error("Failed to update session:", data);
+                return;
+            }
+
+            router.push("/session");
+        } catch (err) {
+            console.error("Error finishing session:", err);
+        }
+    };
+
+
     //Timer Function
 
     useEffect(() => {
@@ -115,6 +158,15 @@ const Timer = ({ time, sessionName }) => {
         const minutes = Math.floor(secondsLeft / 60);
         const seconds = secondsLeft % 60;
         return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+    };
+
+    const secondsToHHMMSS = (totalSeconds) => {
+        const hh = Math.floor(totalSeconds / 3600);
+        const mm = Math.floor((totalSeconds % 3600) / 60);
+        const ss = totalSeconds % 60;
+
+        const pad = (num) => String(num).padStart(2, "0");
+        return `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
     };
 
     useEffect(() => {
