@@ -30,14 +30,28 @@ ChartJS.register(
   LinearScale
 );
 
+// Helper: build [Sun..Sat] counts from a list & a date getter
+function buildWeeklyCounts(list, getDate) {
+  const counts = [0, 0, 0, 0, 0, 0, 0];
+  list.forEach((item) => {
+    const dateStr = getDate(item);
+    if (!dateStr) return;
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return;
+    const day = d.getDay(); // 0-6
+    counts[day] += 1;
+  });
+  return counts;
+}
+
 const UserStatistics = () => {
-  // ====== STATIC DATA (for now) ======
-  const tasks = [
+  // ====== STATIC DEMO DATA (fallbacks for lists) ======
+  const demoTasks = [
     { id: 1, taskName: "Finish project report" },
     { id: 2, taskName: "Attend team meeting" },
   ];
 
-  const habits = [
+  const demoHabits = [
     { id: 1, habitName: "Morning Exercise" },
     { id: 2, habitName: "Read for 30 minutes" },
   ];
@@ -53,32 +67,36 @@ const UserStatistics = () => {
     { id: 3, name: "James", focus: 600 },
   ];
 
-  const streak = 32; // still static for now
+  const streak = 32; // still hard-coded for now
 
-  // For CATEGORY chart (still using static arrays)
-  const totalHabitsForChart = habits.length;
-  const totalTasksForChart = tasks.length;
-  const totalWorkSessionsForChart = workSessions.length;
+  // ====== REAL DATA LISTS ======
+  const [tasksList, setTasksList] = useState([]); // flattened tasks for category/weekly lists
+  const [habitsList, setHabitsList] = useState([]); // flattened habits for category/weekly
 
-  const habitsWeeklyData = [2, 1, 2, 4, 2, 2, 1];
-  const tasksWeeklyData = [3, 2, 1, 3, 7, 3, 1];
-  const workSessionsWeeklyData = [5, 6, 3, 1, 2, 6, 1];
+  // Category chart totals
+  const totalTasksForChart = tasksList.length;
+  const totalHabitsForChart = habitsList.length;
+  const totalWorkSessionsForChart = workSessions.length; // still static
 
-  const monthlyData = {
-    "2025-09": [2, 5, 10, 15, 22],
-    "2025-10": [1, 6, 12, 18, 25],
-    "2025-11": [3, 7, 14, 21, 28],
-  };
+  // Weekly chart data (Sun..Sat)
+  const [tasksWeeklyData, setTasksWeeklyData] = useState(
+    [0, 0, 0, 0, 0, 0, 0]
+  );
+  const [habitsWeeklyData, setHabitsWeeklyData] = useState(
+    [0, 0, 0, 0, 0, 0, 0]
+  );
+  // Work sessions weekly still static
+  const [workSessionsWeeklyData] = useState([5, 6, 3, 1, 2, 6, 1]);
 
   // ====== REAL DATA FOR TASK PROGRESS BAR ======
   const [progressCompletedTasks, setProgressCompletedTasks] = useState(0);
   const [progressTotalTasks, setProgressTotalTasks] = useState(0);
 
+  // Load tasks for progress bar + category + weekly
   useEffect(() => {
     const loadTaskProgress = async () => {
-      // As per your lead: use "jwt"
       const token = localStorage.getItem("jwt");
-      const userDocumentId = localStorage.getItem("userDocumentId"); // should be user.documentId
+      const userDocumentId = localStorage.getItem("userDocumentId"); // user.documentId
 
       if (!token || !userDocumentId) {
         console.error("No token or userDocumentId found in localStorage.");
@@ -86,7 +104,6 @@ const UserStatistics = () => {
       }
 
       try {
-        // tasks.js list handler: /api/tasks?userDocumentId=<user.documentId>
         const res = await fetch(
           `/api/tasks?userDocumentId=${encodeURIComponent(userDocumentId)}`,
           {
@@ -104,22 +121,17 @@ const UserStatistics = () => {
           return;
         }
 
-        console.log("Tasks response for progress bar:", data);
+        console.log("Tasks response for statistics:", data);
 
-        // data is Strapi-style: { data: [...] , meta: {...} }
-        // but each element in data.data is already a flat task object (no attributes)
+        // Strapi list format: { data: [...], meta: {...} }
         const tasksFromApi = Array.isArray(data.data) ? data.data : [];
 
-        // DEBUG: see each task object
-        tasksFromApi.forEach((task) => {
-          console.log("Task item for progress:", task);
-        });
+        // Flatten each entry: use attributes if present, otherwise the object itself
+        const flatTasks = tasksFromApi.map((item) => item.attributes || item);
 
-        const total = tasksFromApi.length;
+        const total = flatTasks.length;
 
-        // Count tasks as completed if their entryStatus includes "complete" (case-insensitive)
-        // OR if they have a boolean completed=true
-        const completed = tasksFromApi.filter((task) => {
+        const completed = flatTasks.filter((task) => {
           const status = String(task.entryStatus || "")
             .trim()
             .toLowerCase();
@@ -129,12 +141,72 @@ const UserStatistics = () => {
 
         setProgressTotalTasks(total);
         setProgressCompletedTasks(completed);
+
+        // Save flattened list for category + weekly
+        setTasksList(flatTasks);
+
+        // Weekly counts by deadline or createdAt
+        const weekly = buildWeeklyCounts(
+          flatTasks,
+          (task) => task.deadline || task.createdAt
+        );
+        setTasksWeeklyData(weekly);
       } catch (err) {
         console.error("Error loading task progress:", err);
       }
     };
 
     loadTaskProgress();
+  }, []);
+
+  // Load habits for category + weekly
+  useEffect(() => {
+    const loadHabits = async () => {
+      const token = localStorage.getItem("jwt");
+      const userDocumentId = localStorage.getItem("userDocumentId");
+
+      if (!token || !userDocumentId) {
+        console.error("No token or userDocumentId found in localStorage for habits.");
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `/api/habits?userDocumentId=${encodeURIComponent(userDocumentId)}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await res.json();
+        if (!res.ok) {
+          console.error("Error fetching habits:", data);
+          return;
+        }
+
+        console.log("Habits response for statistics:", data);
+
+        const habitsFromApi = Array.isArray(data.data) ? data.data : [];
+        const flatHabits = habitsFromApi.map(
+          (item) => item.attributes || item
+        );
+
+        setHabitsList(flatHabits);
+
+        const weekly = buildWeeklyCounts(
+          flatHabits,
+          (habit) => habit.createdAt
+        );
+        setHabitsWeeklyData(weekly);
+      } catch (err) {
+        console.error("Error loading habits:", err);
+      }
+    };
+
+    loadHabits();
   }, []);
 
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
@@ -184,6 +256,10 @@ const UserStatistics = () => {
     },
     maintainAspectRatio: false,
   };
+
+  // Choose dynamic lists if loaded, otherwise fallback to demo data for display
+  const displayTasks = tasksList.length ? tasksList : demoTasks;
+  const displayHabits = habitsList.length ? habitsList : demoHabits;
 
   return (
     <>
@@ -258,13 +334,13 @@ const UserStatistics = () => {
                 <div className="list">
                   <h3>Tasks</h3>
                   <ul>
-                    {tasks.map((task) => (
+                    {displayTasks.map((task) => (
                       <li key={task.id}>{task.taskName}</li>
                     ))}
                   </ul>
                   <h3>Habits</h3>
                   <ul>
-                    {habits.map((habit) => (
+                    {displayHabits.map((habit) => (
                       <li key={habit.id}>{habit.habitName}</li>
                     ))}
                   </ul>
