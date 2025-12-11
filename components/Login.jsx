@@ -44,6 +44,7 @@ const Login = () => {
       localStorage.setItem("jwt", data.jwt);
       localStorage.setItem("user", JSON.stringify(data.user));
       localStorage.setItem("userDocumentId", data.user.documentId);
+      // localStorage.setItem("userId", data.user.id);
 
       router.push("/task-dashboard");
     } catch (error) {
@@ -51,8 +52,12 @@ const Login = () => {
       setErrorMessage("An unexpected error occurred. Please try again.");
     }
 
+    setErrorMessage(msg);
     setLoading(false);
+    return;
   };
+
+  setLoading(false);
 
   return (
     <div className="login-container">

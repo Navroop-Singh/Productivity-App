@@ -78,6 +78,7 @@ const SignUp = () => {
 
             localStorage.setItem("jwt", jwt);
             localStorage.setItem("userDocumentId", user.documentId);
+            // localStorage.setItem("userId", user.id);
 
             // make the user profile
             const profileRes = await fetch("/api/userprofile", {

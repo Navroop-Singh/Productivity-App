@@ -12,48 +12,22 @@ import {
   faSearch,
 } from "@fortawesome/free-solid-svg-icons";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SortPopup from "../../components/SortPopup";
 
 const HabitEntry = dynamic(() => import('../../components/HabitEntry'), {
   ssr: false,
 });
 
-// function used to fetch data from Strapi
-export async function getServerSideProps() {
-  const STRAPI_URL = process.env.STRAPI_URL;
-  try {
-    // Fetch from your deployed Strapi API
-    const res = await fetch(`${STRAPI_URL}/api/habits?populate=*`);
-    const json = await res.json();
 
-    // access the array inside Strapi's response
-    const data = Array.isArray(json.data) ? json.data : [];
 
-    // map the Strapi structure our habit format
-    const habits = data.map((habit) => ({
-      documentId: habit.documentId,
-      habitName: habit.habitName,
-      habitTarget: habit.habitTarget,
-      habitCycle: habit.habitCycle || "Daily",
-      habitProgress: habit.habitProgress || 0,
-      habitDescription: habit.habitDescription || "",
-    }));
-
-    return {
-      props: { habits },
-    };
-  } catch (error) {
-    console.error("Error fetching tasks:", error);
-    return { props: { habits: [] } };
-  }
-}
-
-const Habits = ({ habits }) => {
+const Habits = () => {
 
   //Toggle Button State
   const router = useRouter();
+  const [habits, setHabits] = useState([]);
   const [isHabits, setIsHabits] = useState(true);
+  const [loading, setLoading] = useState(true);
 
   const handleToggle = () => {
     const nextState = !isHabits;
@@ -65,6 +39,49 @@ const Habits = ({ habits }) => {
       router.push("/tasks");
     }
   };
+
+  useEffect(() => {
+      const loadHabits = async () => {
+          try {
+              const token = localStorage.getItem("jwt");
+              const userDocumentId = localStorage.getItem("userDocumentId");
+
+              if (!token || !userDocumentId) {
+                  console.error("Missing auth token or userDocumentId");
+                  setLoading(false);
+                  return;
+              }
+
+              const res = await fetch(`/api/habits?userDocumentId=${userDocumentId}`, {
+                  headers: { Authorization: `Bearer ${token}` }
+              });
+
+              if (!res.ok) throw new Error("Failed to fetch habits");
+              const json = await res.json();
+
+              // Strapi returns data in array format
+              const entries = Array.isArray(json.data) ? json.data : [];
+
+              const formatted = entries.map((habit) => ({
+                  documentId: habit.documentId,
+                  habitName: habit.habitName,
+                  habitTarget: habit.habitTarget,
+                  habitCycle: habit.habitCycle || "Daily",
+                  habitProgress: habit.habitProgress || 0,
+                  habitDescription: habit.habitDescription || "",
+              }));
+
+              setHabits(formatted);
+          } catch (err) 
+          {
+            console.error("Error fetching habits:", err);
+          } finally {
+              setLoading(false);
+          }
+      };
+
+      loadHabits();
+  }, []);
 
 
   return (
