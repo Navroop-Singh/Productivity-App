@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/router";
 
@@ -14,6 +14,75 @@ import arrow from "../assets/arrow.png";
 const MainNavbar = () => {
     const router = useRouter();
     const isActive = (path) => router.pathname === path;
+    const [fullname, setFullname] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
+
+    const handleSignout = async () => {
+        localStorage.removeItem("jwt");
+        localStorage.removeItem("userDocumentId");
+        localStorage.removeItem("userProfileId");
+        router.push("/login");
+    };
+
+    const fetchUserProfile = async () => {
+        try {
+            setLoading(true);
+            const token = localStorage.getItem("jwt");
+            const userDocumentId = localStorage.getItem("userDocumentId");
+
+            if (!token) {
+                setError("Token not authenticated");
+                setLoading(false);
+                return;
+            }
+            if (!userDocumentId){
+                setError("User ID not authenticated");
+                setLoading(false);
+                return;
+            }
+
+            //console.log(userDocumentId);
+
+            const res = await fetch(`/api/userprofile?documentId=${userDocumentId}`, {
+                method: "GET",
+                headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+                },
+            });
+
+            // const text = await res.text();
+            // console.log("User Profile response:", text);
+            
+
+            if (!res.ok) throw new Error("Failed to fetch user profile");
+
+            const data = await res.json();
+            const profile = data[0].userprofile;
+
+            localStorage.setItem("userProfileId", profile.documentId);
+            const userId = localStorage.getItem("userProfileId");
+            console.log("User ID set to:", userId);
+
+            console.log("Fetched Data:", data);
+            console.log("Fetched Profile:", profile);
+
+            //Populate state with fetched profile data
+            setFullname(profile?.fullname || "");
+        } catch (err) {
+            setError(err.message);
+            console.error("Fetch user profile error:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+
+    useEffect(() => {
+        fetchUserProfile();
+    }, []);
 
 
     return (
@@ -52,7 +121,7 @@ const MainNavbar = () => {
             </li>
             <li>
                 <div className={`nav-item ${isActive("/tasks") ? "active" : ""}`}
-                 onClick={() => router.push("/tasks")}>
+                    onClick={() => router.push("/tasks")}>
                 <div className="active-indicator" />
                 <Image
                     src={tasks}
@@ -73,7 +142,7 @@ const MainNavbar = () => {
             </li>
             <li>
                 <div className={`nav-item ${isActive("/session") ? "active" : ""}`}
-                 onClick={() => router.push("session")}>
+                    onClick={() => router.push("session")}>
                 <div className="active-indicator" />
                 <Image
                     src={work_sessions}
@@ -136,9 +205,51 @@ const MainNavbar = () => {
                 </div>
             </li>
             </ul>
+            <div className="user-card">
+                <div className="user-left">
+                    <div className="username">
+                        <p>{fullname || "User"}</p>
+                    </div>
+                </div>
+                <div className="user-right">
+                    <button className="signout-btn" onClick={handleSignout}>Sign Out</button>
+                </div>
+
+            </div>
         </div>
 
             <style jsx>{`
+
+                .user-card {
+                    display: flex;
+                    border-top: 2px solid #F0E6EF;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-top: 20px;
+                    padding: 20px;
+                    
+                }
+
+                .signout-btn {
+                    background-color: #FFF;
+                    color: #6D6D6D;
+                    border: 1px solid #9C89B8;
+                    border-radius: 5px;
+                    min-width: 70px;
+                    min-height: 25px;
+                }
+
+                .signout-btn:hover {
+                    background-color: #9C89B8;
+                    color: #FFF;
+                    transition: 0.2s;
+                    
+                }
+
+                .username {
+                    color: #9C89B8;
+                    
+                }
                 .navbar {
                     display: flex;
                     align-items: flex-start;
