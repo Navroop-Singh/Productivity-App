@@ -116,6 +116,12 @@ const Timer = ({ time, sessionName, documentId }) => {
         return () => clearInterval(interval);
     }, [isRunning, mode, isBreak]);
 
+
+    //Set Break count to 0 when switching modes
+    useEffect(() => {
+        setBreakCount(0);
+    }, [mode]);
+
     //Time String Parser
     const getTotalSeconds = (timeStr) => {
         const [hh, mm, ss] = timeStr.split(':').map(Number);
@@ -138,8 +144,11 @@ const Timer = ({ time, sessionName, documentId }) => {
 
     //Pause Timer
     const pauseTimer = () => {
+        
+        if(isRunning){
+            setBreakCount(previous => previous + 1);
+        }
         setIsRunning(false);
-        setBreakCount(previous => previous + 1);
     };
 
     //Reset Timer
