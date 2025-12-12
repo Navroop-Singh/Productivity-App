@@ -67,7 +67,7 @@ const UserStatistics = () => {
     { id: 3, name: "James", focus: 600 },
   ];
 
-  const streak = 32; // still hard-coded for now
+  const [streak, setStreak] = useState(0);
 
   // Static monthly data for DailyStreak (still mocked)
   const monthlyData = {
@@ -267,6 +267,75 @@ const UserStatistics = () => {
 
     loadWorkSessions();
   }, []);
+
+  // Load streak from user profile (via /api/userprofile)
+  useEffect(() => {
+  const loadStreak = async () => {
+    const token = localStorage.getItem("jwt");
+    const userDocumentId = localStorage.getItem("userDocumentId"); // user's documentId
+
+    if (!token || !userDocumentId) {
+      console.error("No token or userDocumentId found in localStorage for streak.");
+      return;
+    }
+
+    try {
+      // Your userprofile.js GET expects ?documentId=<userDocumentId>
+      const res = await fetch(
+        `/api/userprofile?documentId=${encodeURIComponent(userDocumentId)}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        console.error("Error fetching user profile for streak:", data);
+        return;
+      }
+
+      console.log("Userprofile response for streak:", data);
+
+      // userprofile.js calls:
+      //  GET ${STRAPI_URL}/api/users?filters[documentId][$eq]=...&populate=userprofile.users_permissions_user
+      //
+      // So Strapi returns an ARRAY of users:
+      // [
+      //   {
+      //     id: 30,
+      //     username: "...",
+      //     documentId: "...",
+      //     userprofile: {
+      //       id: 23,
+      //       streak: 7,
+      //       ...
+      //     }
+      //   }
+      // ]
+      const users = Array.isArray(data) ? data : [];
+      const firstUser = users[0] || null;
+
+      if (!firstUser || !firstUser.userprofile) {
+        setStreak(0);
+        return;
+      }
+
+      const rawStreak = firstUser.userprofile.streak;
+      const streakValue =
+        typeof rawStreak === "number" ? rawStreak : Number(rawStreak) || 0;
+
+      setStreak(streakValue);
+    } catch (err) {
+      console.error("Error loading streak:", err);
+    }
+  };
+
+  loadStreak();
+}, []);
 
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
   const [activeChart, setActiveChart] = useState("category");
