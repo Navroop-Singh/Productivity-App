@@ -45,6 +45,7 @@ const Login = () => {
             localStorage.setItem("jwt", data.jwt);
             localStorage.setItem("user", JSON.stringify(data.user));
             localStorage.setItem("userDocumentId", data.user.documentId);
+            // localStorage.setItem("userId", data.user.id);
 
             router.push("/task-dashboard");
         }
