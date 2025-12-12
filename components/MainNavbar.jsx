@@ -14,6 +14,75 @@ import arrow from "../assets/arrow.png";
 const MainNavbar = () => {
     const router = useRouter();
     const isActive = (path) => router.pathname === path;
+    const [fullname, setFullname] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
+
+    const handleSignout = async () => {
+        localStorage.removeItem("jwt");
+        localStorage.removeItem("userDocumentId");
+        localStorage.removeItem("userProfileId");
+        router.push("/login");
+    };
+
+    const fetchUserProfile = async () => {
+        try {
+            setLoading(true);
+            const token = localStorage.getItem("jwt");
+            const userDocumentId = localStorage.getItem("userDocumentId");
+
+            if (!token) {
+                setError("Token not authenticated");
+                setLoading(false);
+                return;
+            }
+            if (!userDocumentId){
+                setError("User ID not authenticated");
+                setLoading(false);
+                return;
+            }
+
+            //console.log(userDocumentId);
+
+            const res = await fetch(`/api/userprofile?documentId=${userDocumentId}`, {
+                method: "GET",
+                headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`
+                },
+            });
+
+            // const text = await res.text();
+            // console.log("User Profile response:", text);
+            
+
+            if (!res.ok) throw new Error("Failed to fetch user profile");
+
+            const data = await res.json();
+            const profile = data[0].userprofile;
+
+            localStorage.setItem("userProfileId", profile.documentId);
+            const userId = localStorage.getItem("userProfileId");
+            console.log("User ID set to:", userId);
+
+            console.log("Fetched Data:", data);
+            console.log("Fetched Profile:", profile);
+
+            //Populate state with fetched profile data
+            setFullname(profile?.fullname || "");
+        } catch (err) {
+            setError(err.message);
+            console.error("Fetch user profile error:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+
+    useEffect(() => {
+        fetchUserProfile();
+    }, []);
 
 
     return (
@@ -52,7 +121,7 @@ const MainNavbar = () => {
             </li>
             <li>
                 <div className={`nav-item ${isActive("/tasks") ? "active" : ""}`}
-                 onClick={() => router.push("/tasks")}>
+                    onClick={() => router.push("/tasks")}>
                 <div className="active-indicator" />
                 <Image
                     src={tasks}
@@ -73,7 +142,7 @@ const MainNavbar = () => {
             </li>
             <li>
                 <div className={`nav-item ${isActive("/session") ? "active" : ""}`}
-                 onClick={() => router.push("session")}>
+                    onClick={() => router.push("session")}>
                 <div className="active-indicator" />
                 <Image
                     src={work_sessions}
@@ -139,7 +208,7 @@ const MainNavbar = () => {
             <div className="user-card">
                 <div className="user-left">
                     <div className="username">
-                        <p>{firstName || "User"}</p>
+                        <p>{fullname || "User"}</p>
                     </div>
                 </div>
                 <div className="user-right">
