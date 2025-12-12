@@ -4,6 +4,7 @@ import { faSquareCheck, faCircleXmark } from "@fortawesome/free-solid-svg-icons"
 
 const EditSession = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [sessionName, setSessionName] = useState("");
 
   return (
     <>
@@ -26,6 +27,8 @@ const EditSession = () => {
                   type="text"
                   placeholder="Edit Session Name"
                   className="session-input"
+                  value={sessionName}
+                  onChange={(e) => setSessionName(e.target.value)}
                 />
               </div>
 

@@ -2,9 +2,9 @@ import React from 'react';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFileLines, faClock, faBullseye } from '@fortawesome/free-solid-svg-icons';
 
-const LoggedSessionCard = ({ sessionName, duration, focusScore }) => {
+const LoggedSessionCard = ({ sessionName, duration, focusScore, documentId }) => {
   // Convert focusScore to 0-10 scale
-  const scaledScore = Math.min(Math.round((focusScore / 10) * 10) / 1, 10);
+  
 
   return (
     <div className="card">
@@ -19,14 +19,14 @@ const LoggedSessionCard = ({ sessionName, duration, focusScore }) => {
         <div className="time-section">
           <div className="time-content">
             <FontAwesomeIcon icon={faClock} className="icon clock-icon" />
-            <span className="time-text">Time: <span className="time-value">{duration}</span></span>
+            <span className="time-text">Duration: <span className="time-value">{duration}</span></span>
           </div>
         </div>
         
         {/* Focus Score - Right */}
         <div className="score-section">
           <FontAwesomeIcon icon={faBullseye} className="icon" />
-          <span>{scaledScore}</span>
+          <span>{focusScore}%</span>
         </div>
       </div>
 

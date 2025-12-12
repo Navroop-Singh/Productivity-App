@@ -5,12 +5,13 @@ import 'react-circular-progressbar/dist/styles.css';
 import TimerButton from "./TimerButton";
 import { faPlay, faPause, faRedo } from "@fortawesome/free-solid-svg-icons";
 import TimerPopup from "./TimerPopup";
+import { useRouter } from "next/router";
 
-const Timer = () => {
+const Timer = ({ time, sessionName, documentId }) => {
 
     //Timer State
     const [isRunning, setIsRunning] = useState(false);
-    const [secondsLeft, setSecondsLeft] = useState(25 * 60); // Default 25 minutes
+    const [secondsLeft, setSecondsLeft] = useState(25 * 60); // Default 25 minutes or custom time thats passed in by user
     const [mode, setMode] = useState('pomodoro'); // 'pomodoro' or 'custom'
 
     //Pomodoro Mode State
@@ -19,7 +20,8 @@ const Timer = () => {
     const [isBreak, setIsBreak] = useState(false);
     const [completedBreaks, setCompletedBreaks] = useState(0);
 
-    
+    const router = useRouter();
+
     //Custom Timer State
     const [customDuration, setCustomDuration] = useState("00:00:00");
 
@@ -30,6 +32,57 @@ const Timer = () => {
 
     //Timer Popup State
     const [showCustomTimerPopup, setShowCustomTimerPopup] = useState(false);
+
+    // Set default time to custom if user passes one in
+    useEffect(() => {
+        if (time) {
+            setMode('custom');
+            setCustomDuration(time);
+            setSecondsLeft(getTotalSeconds(time));
+        }
+    }, [time]);
+    
+    // check to see if timer is finished for custom timer
+    useEffect(() => {
+        if (secondsLeft === 0 && mode === "custom") {
+            finishSession();
+        }
+    }, [secondsLeft]);
+
+    // function to handle finishing a session
+    const finishSession = async () => {
+        try {
+            const token = localStorage.getItem("jwt");
+            const userDocumentId = localStorage.getItem("userDocumentId");
+            const formattedDuration = secondsToHHMMSS(totalDuration);
+
+            const res = await fetch("/api/worksession", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    documentId: documentId,
+                    duration: formattedDuration,
+                    focusScore,
+                    completed: true,   
+                    userDocumentId,
+                }),
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                console.error("Failed to update session:", data);
+                return;
+            }
+
+            router.push("/session");
+        } catch (err) {
+            console.error("Error finishing session:", err);
+        }
+    };
+
 
     //Timer Function
 
@@ -63,6 +116,12 @@ const Timer = () => {
         return () => clearInterval(interval);
     }, [isRunning, mode, isBreak]);
 
+
+    //Set Break count to 0 when switching modes
+    useEffect(() => {
+        setBreakCount(0);
+    }, [mode]);
+
     //Time String Parser
     const getTotalSeconds = (timeStr) => {
         const [hh, mm, ss] = timeStr.split(':').map(Number);
@@ -85,8 +144,11 @@ const Timer = () => {
 
     //Pause Timer
     const pauseTimer = () => {
+        
+        if(isRunning){
+            setBreakCount(previous => previous + 1);
+        }
         setIsRunning(false);
-        setBreakCount(previous => previous + 1);
     };
 
     //Reset Timer
@@ -105,6 +167,15 @@ const Timer = () => {
         const minutes = Math.floor(secondsLeft / 60);
         const seconds = secondsLeft % 60;
         return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+    };
+
+    const secondsToHHMMSS = (totalSeconds) => {
+        const hh = Math.floor(totalSeconds / 3600);
+        const mm = Math.floor((totalSeconds % 3600) / 60);
+        const ss = totalSeconds % 60;
+
+        const pad = (num) => String(num).padStart(2, "0");
+        return `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
     };
 
     useEffect(() => {
@@ -209,7 +280,7 @@ const Timer = () => {
                     <div className="progress-title">Progress</div>
                     <div className="progress-content">
                         <div className="progress-content-title">
-                            Goal: Study for 2 hours today
+                            {sessionName}
                         </div>
                         <div className="progress-wrapper">
                             <progress className="progress-bar" value={progressPercent} max="100"></progress>

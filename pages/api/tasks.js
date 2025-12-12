@@ -1,4 +1,3 @@
-// pages/api/tasks.js
 export default async function handler(req, res) {
     const STRAPI_URL = process.env.STRAPI_URL;
     

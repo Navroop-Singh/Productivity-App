@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -30,83 +30,186 @@ ChartJS.register(
   LinearScale
 );
 
-const UserStatistics = ({
-  tasks,
-  habits,
-  workSessions,
-  streak,
-  completedTasks,
-}) => {
-  tasks = [
-    {
-      id: 1,
-      taskName: "Finish project report",
-    },
-    {
-      id: 2,
-      taskName: "Attend team meeting",
-    },
+// Helper: build [Sun..Sat] counts from a list & a date getter
+function buildWeeklyCounts(list, getDate) {
+  const counts = [0, 0, 0, 0, 0, 0, 0];
+  list.forEach((item) => {
+    const dateStr = getDate(item);
+    if (!dateStr) return;
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return;
+    const day = d.getDay(); // 0-6
+    counts[day] += 1;
+  });
+  return counts;
+}
+
+const UserStatistics = () => {
+  // ====== STATIC DEMO DATA (fallbacks for lists) ======
+  const demoTasks = [
+    { id: 1, taskName: "Finish project report" },
+    { id: 2, taskName: "Attend team meeting" },
   ];
 
-  habits = [
-    {
-      id: 1,
-      habitName: "Morning Exercise",
-    },
-    {
-      id: 2,
-      habitName: "Read for 30 minutes",
-    },
+  const demoHabits = [
+    { id: 1, habitName: "Morning Exercise" },
+    { id: 2, habitName: "Read for 30 minutes" },
   ];
 
-  workSessions = [
-    {
-      id: 1,
-      workSessionName: "Client Meeting",
-    },
-    {
-      id: 2,
-      workSessionName: "Design Review",
-    },
+  const workSessions = [
+    { id: 1, workSessionName: "Client Meeting" },
+    { id: 2, workSessionName: "Design Review" },
   ];
 
   const friendsData = [
-    {
-      id: 1,
-      name: "Tony",
-      focus: 570,
-    },
-    {
-      id: 2,
-      name: "Max",
-      focus: 340,
-    },
-    {
-      id: 3,
-      name: "James",
-      focus: 600,
-    },
+    { id: 1, name: "Tony", focus: 570 },
+    { id: 2, name: "Max", focus: 340 },
+    { id: 3, name: "James", focus: 600 },
   ];
 
-  streak = 32;
+  const streak = 32; // still hard-coded for now
 
-  const totalHabits = habits.length;
-  const totalTasks = tasks.length;
-  const totalWorkSessions = workSessions.length;
-  completedTasks = 1;
+  // ====== REAL DATA LISTS ======
+  const [tasksList, setTasksList] = useState([]); // flattened tasks for category/weekly lists
+  const [habitsList, setHabitsList] = useState([]); // flattened habits for category/weekly
 
-  const habitsWeeklyData = [2, 1, 2, 4, 2, 2, 1];
-  const tasksWeeklyData = [3, 2, 1, 3, 7, 3, 1];
-  const workSessionsWeeklyData = [5, 6, 3, 1, 2, 6, 1];
+  // Category chart totals
+  const totalTasksForChart = tasksList.length;
+  const totalHabitsForChart = habitsList.length;
+  const totalWorkSessionsForChart = workSessions.length; // still static
 
-  const monthlyData = {
-    "2025-09": [2, 5, 10, 15, 22],
-    "2025-10": [1, 6, 12, 18, 25],
-    "2025-11": [3, 7, 14, 21, 28],
-  };
+  // Weekly chart data (Sun..Sat)
+  const [tasksWeeklyData, setTasksWeeklyData] = useState(
+    [0, 0, 0, 0, 0, 0, 0]
+  );
+  const [habitsWeeklyData, setHabitsWeeklyData] = useState(
+    [0, 0, 0, 0, 0, 0, 0]
+  );
+  // Work sessions weekly still static
+  const [workSessionsWeeklyData] = useState([5, 6, 3, 1, 2, 6, 1]);
+
+  // ====== REAL DATA FOR TASK PROGRESS BAR ======
+  const [progressCompletedTasks, setProgressCompletedTasks] = useState(0);
+  const [progressTotalTasks, setProgressTotalTasks] = useState(0);
+
+  // Load tasks for progress bar + category + weekly
+  useEffect(() => {
+    const loadTaskProgress = async () => {
+      const token = localStorage.getItem("jwt");
+      const userDocumentId = localStorage.getItem("userDocumentId"); // user.documentId
+
+      if (!token || !userDocumentId) {
+        console.error("No token or userDocumentId found in localStorage.");
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `/api/tasks?userDocumentId=${encodeURIComponent(userDocumentId)}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          console.error("Error fetching tasks for progress bar:", data);
+          return;
+        }
+
+        console.log("Tasks response for statistics:", data);
+
+        // Strapi list format: { data: [...], meta: {...} }
+        const tasksFromApi = Array.isArray(data.data) ? data.data : [];
+
+        // Flatten each entry: use attributes if present, otherwise the object itself
+        const flatTasks = tasksFromApi.map((item) => item.attributes || item);
+
+        const total = flatTasks.length;
+
+        const completed = flatTasks.filter((task) => {
+          const status = String(task.entryStatus || "")
+            .trim()
+            .toLowerCase();
+          const boolCompleted = Boolean(task.completed);
+          return boolCompleted || status.includes("complete");
+        }).length;
+
+        setProgressTotalTasks(total);
+        setProgressCompletedTasks(completed);
+
+        // Save flattened list for category + weekly
+        setTasksList(flatTasks);
+
+        // Weekly counts by deadline or createdAt
+        const weekly = buildWeeklyCounts(
+          flatTasks,
+          (task) => task.deadline || task.createdAt
+        );
+        setTasksWeeklyData(weekly);
+      } catch (err) {
+        console.error("Error loading task progress:", err);
+      }
+    };
+
+    loadTaskProgress();
+  }, []);
+
+  // Load habits for category + weekly
+  useEffect(() => {
+    const loadHabits = async () => {
+      const token = localStorage.getItem("jwt");
+      const userDocumentId = localStorage.getItem("userDocumentId");
+
+      if (!token || !userDocumentId) {
+        console.error("No token or userDocumentId found in localStorage for habits.");
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `/api/habits?userDocumentId=${encodeURIComponent(userDocumentId)}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await res.json();
+        if (!res.ok) {
+          console.error("Error fetching habits:", data);
+          return;
+        }
+
+        console.log("Habits response for statistics:", data);
+
+        const habitsFromApi = Array.isArray(data.data) ? data.data : [];
+        const flatHabits = habitsFromApi.map(
+          (item) => item.attributes || item
+        );
+
+        setHabitsList(flatHabits);
+
+        const weekly = buildWeeklyCounts(
+          flatHabits,
+          (habit) => habit.createdAt
+        );
+        setHabitsWeeklyData(weekly);
+      } catch (err) {
+        console.error("Error loading habits:", err);
+      }
+    };
+
+    loadHabits();
+  }, []);
 
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
-
   const [activeChart, setActiveChart] = useState("category");
 
   const progressData = {
@@ -114,7 +217,7 @@ const UserStatistics = ({
     datasets: [
       {
         label: "",
-        data: [completedTasks], // Completed
+        data: [progressCompletedTasks], // Completed
         backgroundColor: "#9C89B8",
         borderRadius: {
           topLeft: 20,
@@ -127,7 +230,7 @@ const UserStatistics = ({
       },
       {
         label: "",
-        data: [totalTasks - completedTasks], // Remaining
+        data: [progressTotalTasks - progressCompletedTasks], // Remaining
         backgroundColor: "#F0E6EF",
         borderRadius: {
           topRight: 20,
@@ -148,17 +251,15 @@ const UserStatistics = ({
       tooltip: { enabled: false },
     },
     scales: {
-      x: {
-        stacked: true,
-        display: false,
-      },
-      y: {
-        stacked: true,
-        display: false,
-      },
+      x: { stacked: true, display: false },
+      y: { stacked: true, display: false },
     },
     maintainAspectRatio: false,
   };
+
+  // Choose dynamic lists if loaded, otherwise fallback to demo data for display
+  const displayTasks = tasksList.length ? tasksList : demoTasks;
+  const displayHabits = habitsList.length ? habitsList : demoHabits;
 
   return (
     <>
@@ -205,13 +306,14 @@ const UserStatistics = ({
               Weekly Task Overview
             </button>
           </div>
+
           <div className="container1">
             <div className="chart">
               {activeChart === "category" && (
                 <DoughnutChart
-                  totalHabits={totalHabits}
-                  totalTasks={totalTasks}
-                  totalWorkSessions={totalWorkSessions}
+                  totalHabits={totalHabitsForChart}
+                  totalTasks={totalTasksForChart}
+                  totalWorkSessions={totalWorkSessionsForChart}
                 />
               )}
 
@@ -225,19 +327,20 @@ const UserStatistics = ({
 
               {activeChart === "streak" && <DailyStreak data={monthlyData} />}
             </div>
+
             <div className="chartContent">
               <h1>Categories</h1>
               <div className="contentList">
                 <div className="list">
                   <h3>Tasks</h3>
                   <ul>
-                    {tasks.map((task) => (
+                    {displayTasks.map((task) => (
                       <li key={task.id}>{task.taskName}</li>
                     ))}
                   </ul>
                   <h3>Habits</h3>
                   <ul>
-                    {habits.map((habit) => (
+                    {displayHabits.map((habit) => (
                       <li key={habit.id}>{habit.habitName}</li>
                     ))}
                   </ul>
@@ -253,6 +356,7 @@ const UserStatistics = ({
               </div>
             </div>
           </div>
+
           <div className="container2">
             <div className="streak">
               <p className="streak-num">{streak}</p>
@@ -270,6 +374,7 @@ const UserStatistics = ({
                 />
               </div>
             </div>
+
             <div className="friend-stats">
               <h1 className="heading-h1">Friend Stats</h1>
               {friendsData.map((friend) => (
@@ -279,6 +384,7 @@ const UserStatistics = ({
                 </div>
               ))}
             </div>
+
             <div className="task-progress">
               <h1 className="heading-h1">Task Progress</h1>
 
@@ -288,7 +394,7 @@ const UserStatistics = ({
 
               <div className="progress-bar-data">
                 <p>
-                  {completedTasks}/{totalTasks} Tasks
+                  {progressCompletedTasks}/{progressTotalTasks} Tasks
                 </p>
                 <p>Completed</p>
               </div>
@@ -296,6 +402,8 @@ const UserStatistics = ({
           </div>
         </div>
       </div>
+
+
 
       <style jsx>{`
         .empty-page-layout {
@@ -474,7 +582,6 @@ const UserStatistics = ({
         }
 
         @media (max-width: 768px) {
-          /* Whole page layout */
           .empty-page-layout {
             flex-direction: column;
           }
@@ -500,7 +607,6 @@ const UserStatistics = ({
             padding-bottom: 2rem;
           }
 
-          /* ========= TOP BUTTONS ========== */
           .topButtons {
             margin-top: 1rem;
             width: 100%;
@@ -517,17 +623,14 @@ const UserStatistics = ({
             border-radius: 5px;
           }
 
-          /* ========= DONUT CHART CARD ========== */
           .container1 {
             width: 100%;
             padding: 1.2em 1em;
             margin-top: 1.2rem;
-
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 1.2rem;
-
             border-radius: 10px;
           }
 
@@ -548,18 +651,15 @@ const UserStatistics = ({
             gap: 1rem;
           }
 
-          /* ========= SECOND CARD SECTION (streak + stats + progress) ========== */
           .container2 {
             padding: 1.5rem 1rem;
             width: 100%;
-
             display: flex;
             flex-direction: column;
             gap: 2rem;
             border-radius: 10px;
           }
 
-          /* ===== Streak Card ===== */
           .streak {
             text-align: center;
           }
@@ -572,7 +672,6 @@ const UserStatistics = ({
             font-size: 20px;
           }
 
-          /* ===== Friend Stats ===== */
           .friend-stats {
             width: 100%;
           }
@@ -593,7 +692,6 @@ const UserStatistics = ({
             margin-left: auto;
           }
 
-          /* ===== Task Progress ===== */
           .task-progress {
             width: 100%;
             text-align: center;
@@ -609,7 +707,6 @@ const UserStatistics = ({
             font-size: 0.85rem;
           }
 
-          /* General typography scaled down */
           h1 {
             font-size: 22px;
           }

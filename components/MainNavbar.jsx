@@ -69,6 +69,7 @@ const MainNavbar = () => {
 
     
 
+    const isActive = (path) => router.pathname === path;
 
 
     return (
@@ -84,7 +85,7 @@ const MainNavbar = () => {
             <ul className="nav-links">
             <li>
                 <div
-                className="nav-item"
+                className={`nav-item ${isActive("/task-dashboard") ? "active" : ""}`}
                 onClick={() => router.push("/task-dashboard")}
                 >
                 <div className="active-indicator" />
@@ -106,7 +107,8 @@ const MainNavbar = () => {
                 </div>
             </li>
             <li>
-                <div className="nav-item" onClick={() => router.push("/tasks")}>
+                <div className={`nav-item ${isActive("/tasks") ? "active" : ""}`}
+                 onClick={() => router.push("/tasks")}>
                 <div className="active-indicator" />
                 <Image
                     src={tasks}
@@ -126,7 +128,8 @@ const MainNavbar = () => {
                 </div>
             </li>
             <li>
-                <div className="nav-item" onClick={() => router.push("session")}>
+                <div className={`nav-item ${isActive("/session") ? "active" : ""}`}
+                 onClick={() => router.push("session")}>
                 <div className="active-indicator" />
                 <Image
                     src={work_sessions}
@@ -145,28 +148,10 @@ const MainNavbar = () => {
                 />
                 </div>
             </li>
+    
             <li>
-                <div className="nav-item">
-                <div className="active-indicator" />
-                <Image
-                    src={friends}
-                    alt="Friends Icon"
-                    width={20}
-                    height={20}
-                    className="icon"
-                />
-                <a href="#friends">Friends</a>
-                <Image
-                    src={arrow}
-                    alt="Arrow Icon"
-                    width={10}
-                    height={10}
-                    className="arrow"
-                />
-                </div>
-            </li>
-            <li>
-                <div className="nav-item" onClick={() => router.push("/statistics")}>
+                <div className={`nav-item ${isActive("/statistics") ? "active" : ""}`} 
+                onClick={() => router.push("/statistics")}>
                 <div className="active-indicator" />
                 <Image
                     src={user_statistics}
@@ -186,7 +171,8 @@ const MainNavbar = () => {
                 </div>
             </li>
             <li>
-                <div className="nav-item" onClick={() => router.push("/settings")}>
+                <div className={`nav-item ${isActive("/settings") ? "active" : ""}`} 
+                onClick={() => router.push("/settings")}>
                 <div className="active-indicator" />
                 <Image
                     src={settings}
@@ -333,6 +319,23 @@ const MainNavbar = () => {
                     text-decoration: none;
                     font-size: 16px;
                     transition: color 0.3s;
+                }
+                .nav-item.active {
+                    background-color: #cbcaff;
+                    border-radius: 3px;
+                }
+
+                .nav-item.active a {
+                    color: #0a07ff;
+                }
+
+                .nav-item.active .active-indicator {
+                    visibility: visible;
+                }
+
+                .nav-item.active :global(.arrow) {
+                    opacity: 1;
+                    visibility: visible;
                 }
                 .nav-item:hover {
                     background-color: #cbcaff;
