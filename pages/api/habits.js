@@ -1,5 +1,4 @@
 // pages/api/habits.js
-
 export default async function handler(req, res) {
     const STRAPI_URL = process.env.STRAPI_URL;
 
@@ -55,9 +54,7 @@ export default async function handler(req, res) {
         }
     }
 
-    // --------------------
-    // POST: create new habit
-    // --------------------
+    // ------------------ POST ------------------
     else if (req.method === "POST") {
         try {
             const {
@@ -69,7 +66,8 @@ export default async function handler(req, res) {
                 entry_image,
                 userDocumentId
             } = req.body;
-            if (!habit_name || !habit_cycle) {
+
+            if (!habit_name || !habit_cycle || !userDocumentId) {
                 return res.status(400).json({ error: "Missing required fields" });
             }
 
@@ -85,7 +83,7 @@ export default async function handler(req, res) {
                 },
             };
 
-            const strapiRes = await fetch(`${STRAPI_URL}/api/habits`, {
+            const postRes = await fetch(`${STRAPI_URL}/api/habits`, {
                 method: "POST",
                 headers: { 
                     "Content-Type": "application/json",
@@ -94,19 +92,18 @@ export default async function handler(req, res) {
                 body: JSON.stringify(newHabit),
             });
 
-            const data = await strapiRes.json();
+            const postData = await postRes.json();
+            if (!postRes.ok) return res.status(postRes.status).json({ error: postData });
 
-            if (!strapiRes.ok) return res.status(strapiRes.status).json({ error: data });
-            return res.status(200).json(data);
-        } catch (error) {
-        console.error("Error posting to Strapi:", error);
-        return res.status(500).json({ error: "Internal Server Error" });
+            return res.status(200).json(postData);
+
+        } catch (err) {
+            console.error("POST /api/habits error:", err);
+            return res.status(500).json({ error: "Internal Server Error" });
         }
     }
 
-    // --------------------
-    // PUT: update existing habit
-    // --------------------
+    // ------------------ PUT ------------------
     else if (req.method === "PUT") {
         try {
             const { documentId, habit_name, habit_target, habit_cycle, habit_progress, habit_description, entry_image, userDocumentId } = req.body;
@@ -135,7 +132,6 @@ export default async function handler(req, res) {
                     habitCycle: habit_cycle,
                     habitProgress: Number(habit_progress),
                     habitDescription: habit_description,
-                    entryImage: entry_image,
                 },
             };
 

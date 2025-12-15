@@ -3,27 +3,16 @@ import { useMediaQuery } from "react-responsive";
 import PieChart from "../../components/PieChart";
 import BarChart from "../../components/BarChart";
 
-const HabitsChart = (dataNumbers) => {
-  // Habits progress data
-  dataNumbers = {
-    daily: 70,
-    weekly: 300,
-    monthly: 40,
-  };
-
-  // Chart view state
+const HabitsChart = ({ daily, weekly, monthly }) => {
   const [chartType, setChartType] = useState("pie");
-
-  // Responsive check
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 
-  // Chart dataset
   const chartData = {
     labels: ["Daily", "Weekly", "Monthly"],
     datasets: [
       {
         label: "Habits Progress",
-        data: [dataNumbers.daily, dataNumbers.weekly, dataNumbers.monthly],
+        data: [daily, weekly, monthly],
         backgroundColor: ["#989797", "#ac6c13", "#00a83b"],
         borderWidth: 0,
       },
@@ -51,18 +40,12 @@ const HabitsChart = (dataNumbers) => {
             {chartType === "pie" ? (
               <PieChart
                 data={chartData}
-                options={{
-                  maintainAspectRatio: false,
-                  responsive: true,
-                }}
+                options={{ maintainAspectRatio: false, responsive: true }}
               />
             ) : (
               <BarChart
                 data={chartData}
-                options={{
-                  maintainAspectRatio: false,
-                  responsive: true,
-                }}
+                options={{ maintainAspectRatio: false, responsive: true }}
               />
             )}
           </div>
@@ -84,7 +67,7 @@ const HabitsChart = (dataNumbers) => {
         .container {
           border: 1px solid #6d6d6d;
           border-radius: 10px;
-          margin: 1em;
+          height: 274px;
         }
 
         .header {

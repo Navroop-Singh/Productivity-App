@@ -1,28 +1,31 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import BasicPopup from "./BasicPopup";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSquareCheck, faCircleXmark } from "@fortawesome/free-solid-svg-icons";
+import {
+  faSquareCheck,
+  faCircleXmark,
+} from "@fortawesome/free-solid-svg-icons";
 
-const ManageWidget = () => {
+const ManageWidget = ({ widgets, setWidgets }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [tempWidgets, setTempWidgets] = useState({ ...widgets });
 
-  const [widgets, setWidgets] = useState({
-    Graph: false,
-    "Progress Bar": false,
-    "Task Counts": false,
-    "Not Started": false,
-    Ongoing: false,
-    Completed: false,
-    "Total Tasks": false,
-  });
+  useEffect(() => {
+    if (isOpen) setTempWidgets({ ...widgets });
+  }, [isOpen, widgets]);
 
   const toggleWidget = (key) => {
-    setWidgets((prev) => ({ ...prev, [key]: !prev[key] }));
+    setTempWidgets((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handleApply = () => {
+    setWidgets({ ...tempWidgets });
+    setIsOpen(false);
   };
 
   const footerContent = (
     <div className="footer-buttons">
-      <button className="apply-btn" onClick={() => setIsOpen(false)}>
+      <button className="apply-btn" onClick={handleApply}>
         <FontAwesomeIcon
           icon={faSquareCheck}
           style={{ marginRight: "8px", color: "#ffffff" }}
@@ -37,40 +40,6 @@ const ManageWidget = () => {
         />
         Cancel
       </button>
-
-      <style jsx>{`
-        .footer-buttons {
-          display: flex;
-          justify-content: center;
-          gap: 2rem;
-        }
-
-        .apply-btn,
-        .cancel-btn {
-          color: white;
-          border: none;
-          border-radius: 10px;
-          padding: 10px 25px;
-          font-size: 18px;
-          font-weight: bold;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-
-        .apply-btn {
-          background-color: #2b7fff;
-        }
-
-        .cancel-btn {
-          background-color: #6d6d6d;
-        }
-
-        .apply-btn:hover,
-        .cancel-btn:hover {
-          opacity: 0.9;
-          transform: scale(1.02);
-        }
-      `}</style>
     </div>
   );
 
@@ -86,11 +55,11 @@ const ManageWidget = () => {
         footer={footerContent}
       >
         <ul className="widget-list">
-          {Object.keys(widgets).map((key) => (
+          {Object.keys(tempWidgets).map((key) => (
             <li key={key}>
               <input
                 type="checkbox"
-                checked={widgets[key]}
+                checked={tempWidgets[key]}
                 onChange={() => toggleWidget(key)}
               />
               {key}
@@ -109,14 +78,12 @@ const ManageWidget = () => {
             color: #000000;
             font-size: 1rem;
           }
-
           .widget-list li {
             display: flex;
             align-items: center;
             gap: 1rem;
             cursor: pointer;
           }
-
           input[type="checkbox"] {
             appearance: none;
             width: 18px;
@@ -128,18 +95,43 @@ const ManageWidget = () => {
             position: relative;
             transition: all 0.2s ease;
           }
-
           input[type="checkbox"]:checked::after {
-            content: '✔';
+            content: "✔";
             position: absolute;
             top: -1px;
             left: 2px;
             color: #000000;
             font-size: 14px;
           }
-
           input[type="checkbox"]:hover {
             transform: scale(1.1);
+          }
+          .footer-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+          }
+          .apply-btn,
+          .cancel-btn {
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+          }
+          .apply-btn {
+            background-color: #2b7fff;
+          }
+          .cancel-btn {
+            background-color: #6d6d6d;
+          }
+          .apply-btn:hover,
+          .cancel-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
           }
         `}</style>
       </BasicPopup>

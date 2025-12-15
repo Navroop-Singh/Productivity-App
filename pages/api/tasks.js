@@ -35,9 +35,13 @@ export default async function handler(req, res) {
             }
 
             // ALL TASKS FOR USER
-            const listRes = await fetch(`${STRAPI_URL}/api/tasks?filters[users_permissions_user][documentId][$eq]=${userDocumentId}&populate=users_permissions_user`, {
-                headers: { "Authorization": `Bearer ${token}` },
-            });
+            const listRes = await fetch(
+                `${STRAPI_URL}/api/tasks?populate=users_permissions_user&filters[users_permissions_user][documentId][$eq]=${userDocumentId}`,
+                {
+                  headers: { Authorization: `Bearer ${token}` },
+                }
+              );
+              
             const listData = await listRes.json();
             if (!listRes.ok) return res.status(listRes.status).json({ error: listData });
 
