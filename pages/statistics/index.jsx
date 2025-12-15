@@ -33,19 +33,33 @@ ChartJS.register(
 // Helper: build [Sun..Sat] counts from a list & a date getter
 function buildWeeklyCounts(list, getDate) {
   const counts = [0, 0, 0, 0, 0, 0, 0];
+
   list.forEach((item) => {
-    const dateStr = getDate(item);
-    if (!dateStr) return;
-    const d = new Date(dateStr);
+    const raw = getDate(item);
+    if (!raw) return;
+
+    const dateStr = String(raw);
+
+    // Get just the date portion (before "T" or space)
+    const datePart = dateStr.split("T")[0].split(" ")[0]; // covers "YYYY-MM-DD" and "YYYY-MM-DDTHH:MM..."
+
+    const [y, m, dayStr] = datePart.split("-");
+    if (!y || !m || !dayStr) return;
+
+    // Construct local calendar date to avoid timezone shifts
+    const d = new Date(Number(y), Number(m) - 1, Number(dayStr));
+
     if (Number.isNaN(d.getTime())) return;
-    const day = d.getDay(); // 0-6
+
+    const day = d.getDay(); // 0..6, Sun..Sat
     counts[day] += 1;
   });
+
   return counts;
 }
 
 const UserStatistics = () => {
-  // ====== STATIC DEMO DATA (fallbacks for lists) ======
+  //  DEMO DATA (fallbacks for lists) ======
   const demoTasks = [
     { id: 1, taskName: "Finish project report" },
     { id: 2, taskName: "Attend team meeting" },
@@ -56,9 +70,9 @@ const UserStatistics = () => {
     { id: 2, habitName: "Read for 30 minutes" },
   ];
 
-  const workSessions = [
-    { id: 1, workSessionName: "Client Meeting" },
-    { id: 2, workSessionName: "Design Review" },
+  const demoWorkSessions = [
+    { id: 1, sessionName: "Client Meeting" },
+    { id: 2, sessionName: "Design Review" },
   ];
 
   const friendsData = [
@@ -67,16 +81,24 @@ const UserStatistics = () => {
     { id: 3, name: "James", focus: 600 },
   ];
 
-  const streak = 32; // still hard-coded for now
+  const [streak, setStreak] = useState(0);
+
+  // Static monthly data for DailyStreak 
+  const monthlyData = {
+    "2025-09": [2, 5, 10, 15, 22],
+    "2025-10": [1, 6, 12, 18, 25],
+    "2025-11": [3, 7, 14, 21, 28],
+  };
 
   // ====== REAL DATA LISTS ======
-  const [tasksList, setTasksList] = useState([]); // flattened tasks for category/weekly lists
-  const [habitsList, setHabitsList] = useState([]); // flattened habits for category/weekly
+  const [tasksList, setTasksList] = useState([]);        // flattened tasks
+  const [habitsList, setHabitsList] = useState([]);      // flattened habits
+  const [workSessionsList, setWorkSessionsList] = useState([]); // flattened work sessions
 
   // Category chart totals
   const totalTasksForChart = tasksList.length;
   const totalHabitsForChart = habitsList.length;
-  const totalWorkSessionsForChart = workSessions.length; // still static
+  const totalWorkSessionsForChart = workSessionsList.length;
 
   // Weekly chart data (Sun..Sat)
   const [tasksWeeklyData, setTasksWeeklyData] = useState(
@@ -85,8 +107,9 @@ const UserStatistics = () => {
   const [habitsWeeklyData, setHabitsWeeklyData] = useState(
     [0, 0, 0, 0, 0, 0, 0]
   );
-  // Work sessions weekly still static
-  const [workSessionsWeeklyData] = useState([5, 6, 3, 1, 2, 6, 1]);
+  const [workSessionsWeeklyData, setWorkSessionsWeeklyData] = useState(
+    [0, 0, 0, 0, 0, 0, 0]
+  );
 
   // ====== REAL DATA FOR TASK PROGRESS BAR ======
   const [progressCompletedTasks, setProgressCompletedTasks] = useState(0);
@@ -96,7 +119,7 @@ const UserStatistics = () => {
   useEffect(() => {
     const loadTaskProgress = async () => {
       const token = localStorage.getItem("jwt");
-      const userDocumentId = localStorage.getItem("userDocumentId"); // user.documentId
+      const userDocumentId = localStorage.getItem("userDocumentId"); 
 
       if (!token || !userDocumentId) {
         console.error("No token or userDocumentId found in localStorage.");
@@ -117,16 +140,16 @@ const UserStatistics = () => {
         const data = await res.json();
 
         if (!res.ok) {
-          console.error("Error fetching tasks for progress bar:", data);
+          console.error("Error fetching tasks for statistics:", data);
           return;
         }
 
         console.log("Tasks response for statistics:", data);
 
-        // Strapi list format: { data: [...], meta: {...} }
+        
         const tasksFromApi = Array.isArray(data.data) ? data.data : [];
 
-        // Flatten each entry: use attributes if present, otherwise the object itself
+        
         const flatTasks = tasksFromApi.map((item) => item.attributes || item);
 
         const total = flatTasks.length;
@@ -209,6 +232,109 @@ const UserStatistics = () => {
     loadHabits();
   }, []);
 
+  // Load work sessions for category + weekly
+  useEffect(() => {
+    const loadWorkSessions = async () => {
+      const token = localStorage.getItem("jwt");
+      const userDocumentId = localStorage.getItem("userDocumentId");
+
+      if (!token || !userDocumentId) {
+        console.error("No token or userDocumentId found in localStorage for work sessions.");
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `/api/worksession?userDocumentId=${encodeURIComponent(userDocumentId)}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await res.json();
+        if (!res.ok) {
+          console.error("Error fetching work sessions:", data);
+          return;
+        }
+
+        console.log("Work sessions response for statistics:", data);
+
+        const sessionsFromApi = Array.isArray(data.data) ? data.data : [];
+        const flatSessions = sessionsFromApi.map(
+          (item) => item.attributes || item
+        );
+
+        setWorkSessionsList(flatSessions);
+
+        const weekly = buildWeeklyCounts(
+          flatSessions,
+          (session) => session.createdAt
+        );
+        setWorkSessionsWeeklyData(weekly);
+      } catch (err) {
+        console.error("Error loading work sessions:", err);
+      }
+    };
+
+    loadWorkSessions();
+  }, []);
+
+  // Load streak from user profile
+  useEffect(() => {
+  const loadStreak = async () => {
+    const token = localStorage.getItem("jwt");
+    const userDocumentId = localStorage.getItem("userDocumentId"); 
+
+    if (!token || !userDocumentId) {
+      console.error("No token or userDocumentId found in localStorage for streak.");
+      return;
+    }
+
+    try {
+      
+      const res = await fetch(
+        `/api/userprofile?documentId=${encodeURIComponent(userDocumentId)}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        console.error("Error fetching user profile for streak:", data);
+        return;
+      }
+
+      console.log("Userprofile response for streak:", data);
+
+      const users = Array.isArray(data) ? data : [];
+      const firstUser = users[0] || null;
+
+      if (!firstUser || !firstUser.userprofile) {
+        setStreak(0);
+        return;
+      }
+
+      const rawStreak = firstUser.userprofile.streak;
+      const streakValue =
+        typeof rawStreak === "number" ? rawStreak : Number(rawStreak) || 0;
+
+      setStreak(streakValue);
+    } catch (err) {
+      console.error("Error loading streak:", err);
+    }
+  };
+
+  loadStreak();
+}, []);
+
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
   const [activeChart, setActiveChart] = useState("category");
 
@@ -260,6 +386,9 @@ const UserStatistics = () => {
   // Choose dynamic lists if loaded, otherwise fallback to demo data for display
   const displayTasks = tasksList.length ? tasksList : demoTasks;
   const displayHabits = habitsList.length ? habitsList : demoHabits;
+  const displayWorkSessions = workSessionsList.length
+    ? workSessionsList
+    : demoWorkSessions;
 
   return (
     <>
@@ -303,7 +432,7 @@ const UserStatistics = () => {
               }`}
               onClick={() => setActiveChart("weekly")}
             >
-              Weekly Task Overview
+              All Time Overview
             </button>
           </div>
 
@@ -348,8 +477,10 @@ const UserStatistics = () => {
                 <div className="percentage">
                   <h3>Work Session</h3>
                   <ul>
-                    {workSessions.map((session) => (
-                      <li key={session.id}>{session.workSessionName}</li>
+                    {displayWorkSessions.map((session) => (
+                      <li key={session.id}>
+                        {session.sessionName || session.workSessionName}
+                      </li>
                     ))}
                   </ul>
                 </div>
