@@ -33,19 +33,33 @@ ChartJS.register(
 // Helper: build [Sun..Sat] counts from a list & a date getter
 function buildWeeklyCounts(list, getDate) {
   const counts = [0, 0, 0, 0, 0, 0, 0];
+
   list.forEach((item) => {
-    const dateStr = getDate(item);
-    if (!dateStr) return;
-    const d = new Date(dateStr);
+    const raw = getDate(item);
+    if (!raw) return;
+
+    const dateStr = String(raw);
+
+    // Get just the date portion (before "T" or space)
+    const datePart = dateStr.split("T")[0].split(" ")[0]; // covers "YYYY-MM-DD" and "YYYY-MM-DDTHH:MM..."
+
+    const [y, m, dayStr] = datePart.split("-");
+    if (!y || !m || !dayStr) return;
+
+    // Construct local calendar date to avoid timezone shifts
+    const d = new Date(Number(y), Number(m) - 1, Number(dayStr));
+
     if (Number.isNaN(d.getTime())) return;
-    const day = d.getDay(); // 0-6 (Sun..Sat)
+
+    const day = d.getDay(); // 0..6, Sun..Sat
     counts[day] += 1;
   });
+
   return counts;
 }
 
 const UserStatistics = () => {
-  // ====== STATIC DEMO DATA (fallbacks for lists) ======
+  //  DEMO DATA (fallbacks for lists) ======
   const demoTasks = [
     { id: 1, taskName: "Finish project report" },
     { id: 2, taskName: "Attend team meeting" },
@@ -69,7 +83,7 @@ const UserStatistics = () => {
 
   const [streak, setStreak] = useState(0);
 
-  // Static monthly data for DailyStreak (still mocked)
+  // Static monthly data for DailyStreak 
   const monthlyData = {
     "2025-09": [2, 5, 10, 15, 22],
     "2025-10": [1, 6, 12, 18, 25],
@@ -105,7 +119,7 @@ const UserStatistics = () => {
   useEffect(() => {
     const loadTaskProgress = async () => {
       const token = localStorage.getItem("jwt");
-      const userDocumentId = localStorage.getItem("userDocumentId"); // user.documentId
+      const userDocumentId = localStorage.getItem("userDocumentId"); 
 
       if (!token || !userDocumentId) {
         console.error("No token or userDocumentId found in localStorage.");
@@ -132,10 +146,10 @@ const UserStatistics = () => {
 
         console.log("Tasks response for statistics:", data);
 
-        // Strapi list format: { data: [...], meta: {...} }
+        
         const tasksFromApi = Array.isArray(data.data) ? data.data : [];
 
-        // Flatten each entry: prefer attributes if present
+        
         const flatTasks = tasksFromApi.map((item) => item.attributes || item);
 
         const total = flatTasks.length;
@@ -268,11 +282,11 @@ const UserStatistics = () => {
     loadWorkSessions();
   }, []);
 
-  // Load streak from user profile (via /api/userprofile)
+  // Load streak from user profile
   useEffect(() => {
   const loadStreak = async () => {
     const token = localStorage.getItem("jwt");
-    const userDocumentId = localStorage.getItem("userDocumentId"); // user's documentId
+    const userDocumentId = localStorage.getItem("userDocumentId"); 
 
     if (!token || !userDocumentId) {
       console.error("No token or userDocumentId found in localStorage for streak.");
@@ -280,7 +294,7 @@ const UserStatistics = () => {
     }
 
     try {
-      // Your userprofile.js GET expects ?documentId=<userDocumentId>
+      
       const res = await fetch(
         `/api/userprofile?documentId=${encodeURIComponent(userDocumentId)}`,
         {
@@ -300,22 +314,6 @@ const UserStatistics = () => {
 
       console.log("Userprofile response for streak:", data);
 
-      // userprofile.js calls:
-      //  GET ${STRAPI_URL}/api/users?filters[documentId][$eq]=...&populate=userprofile.users_permissions_user
-      //
-      // So Strapi returns an ARRAY of users:
-      // [
-      //   {
-      //     id: 30,
-      //     username: "...",
-      //     documentId: "...",
-      //     userprofile: {
-      //       id: 23,
-      //       streak: 7,
-      //       ...
-      //     }
-      //   }
-      // ]
       const users = Array.isArray(data) ? data : [];
       const firstUser = users[0] || null;
 
