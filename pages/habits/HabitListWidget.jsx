@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useMediaQuery } from "react-responsive";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -9,75 +9,83 @@ import {
   faRefresh,
 } from "@fortawesome/free-solid-svg-icons";
 
-const HabitListWidget = ({ habits }) => {
+const HabitListWidget = ({ habits, onHabitUpdate }) => {
   const [habitsData, setHabits] = useState(habits);
 
-  const options = [
-    { value: "Daily", label: "Daily" },
-    { value: "Weekly", label: "Weekly" },
-    { value: "Monthly", label: "Monthly" },
-  ];
+  useEffect(() => setHabits(habits), [habits]);
 
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
+  const options = ["Daily", "Weekly", "Monthly"];
 
-  const toggleStatus = (habitId) => {
-    const updated = habitsData.map((h) =>
-      h.id === habitId
-        ? { ...h, status: h.status === "Completed" ? "Ongoing" : "Completed" }
-        : h
+  const updateHabit = async (updatedHabit) => {
+    setHabits((prev) =>
+      prev.map((h) => (h.id === updatedHabit.id ? updatedHabit : h))
     );
-    setHabits(updated);
-  };
+    if (onHabitUpdate) onHabitUpdate(updatedHabit);
 
-  const updateCycle = (habitId, newCycle) => {
-    const updated = habitsData.map((h) =>
-      h.id === habitId ? { ...h, cycle: newCycle } : h
+    // Persist to Strapi
+    const token = localStorage.getItem("jwt");
+    const userDocumentId = localStorage.getItem("userDocumentId");
+    try {
+      await fetch("/api/habits", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          documentId: updatedHabit.id,
+          habit_name: updatedHabit.name,
+          habit_target: updatedHabit.target,
+          habit_cycle: updatedHabit.cycle,
+          habit_progress: updatedHabit.progress,
+          userDocumentId,
+        }),
+      });
+    } catch (err) {
+      console.error("Failed to update habit in Strapi", err);
+    }
+
+    // Update localStorage
+    const savedHabits = JSON.parse(localStorage.getItem("habits") || "[]");
+    const newSaved = savedHabits.map((h) =>
+      h.id === updatedHabit.id ? updatedHabit : h
     );
-    setHabits(updated);
+    localStorage.setItem("habits", JSON.stringify(newSaved));
   };
 
-  const increaseProgress = (habitId) => {
-    const updated = habitsData.map((h) => {
-      if (h.id === habitId) {
-        const newProgress = Number(h.progress) + 1;
-        return {
-          ...h,
-          progress: newProgress,
-          status: newProgress >= h.target ? "Completed" : "Ongoing",
-        };
-      }
-      return h;
-    });
-    setHabits(updated);
+  const changeCycle = (habitId, newCycle) => {
+    const habit = habitsData.find((h) => h.id === habitId);
+    if (!habit) return;
+    updateHabit({ ...habit, cycle: newCycle });
   };
 
-  const decreaseProgress = (habitId) => {
-    const updated = habitsData.map((h) => {
-      if (h.id === habitId) {
-        const newProgress = Math.max(0, Number(h.progress) - 1);
-        return {
-          ...h,
-          progress: newProgress,
-          status: newProgress < h.target ? "Ongoing" : h.status,
-        };
-      }
-      return h;
-    });
-    setHabits(updated);
+  const changeProgress = (habitId, delta) => {
+    const habit = habitsData.find((h) => h.id === habitId);
+    if (!habit) return;
+    const newProgress = Math.max(0, habit.progress + delta);
+    const status = newProgress >= habit.target ? "Completed" : "In Progress";
+    updateHabit({ ...habit, progress: newProgress, status });
   };
 
   const resetProgress = (habitId) => {
-    const updated = habitsData.map((h) =>
-      h.id === habitId ? { ...h, progress: 0, status: "Ongoing" } : h
-    );
-    setHabits(updated);
+    const habit = habitsData.find((h) => h.id === habitId);
+    if (!habit) return;
+    updateHabit({ ...habit, progress: 0, status: "In Progress" });
+  };
+
+  const toggleStatus = (habitId) => {
+    const habit = habitsData.find((h) => h.id === habitId);
+    if (!habit) return;
+    const newStatus =
+      habit.status === "Completed" ? "In Progress" : "Completed";
+    updateHabit({ ...habit, status: newStatus });
   };
 
   return (
     <>
       <div className="container">
         {isMobile && <h1>Habits Info</h1>}
-
         <ul className="header-ul">
           <li className="header-li">Habits</li>
           <li className="header-li item">Target</li>
@@ -94,13 +102,13 @@ const HabitListWidget = ({ habits }) => {
             {!isMobile && (
               <li className="list-li item">
                 <select
+                  className="cycle-select"
                   value={habit.cycle}
-                  onChange={(e) => updateCycle(habit.id, e.target.value)}
-                  className="status-dropdown"
+                  onChange={(e) => changeCycle(habit.id, e.target.value)}
                 >
-                  {options.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
+                  {options.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
                     </option>
                   ))}
                 </select>
@@ -113,18 +121,30 @@ const HabitListWidget = ({ habits }) => {
                 <>
                   <FontAwesomeIcon
                     icon={faPlusCircle}
-                    style={{ cursor: "pointer", marginLeft: 5 }}
-                    onClick={() => increaseProgress(habit.id)}
+                    onClick={() => changeProgress(habit.id, 1)}
+                    style={{
+                      cursor: "pointer",
+                      marginLeft: 5,
+                      color: "#7a7a7a",
+                    }}
                   />
                   <FontAwesomeIcon
                     icon={faMinusCircle}
-                    style={{ cursor: "pointer", marginLeft: 5 }}
-                    onClick={() => decreaseProgress(habit.id)}
+                    onClick={() => changeProgress(habit.id, -1)}
+                    style={{
+                      cursor: "pointer",
+                      marginLeft: 5,
+                      color: "#7a7a7a",
+                    }}
                   />
                   <FontAwesomeIcon
                     icon={faRefresh}
-                    style={{ cursor: "pointer", marginLeft: 5 }}
                     onClick={() => resetProgress(habit.id)}
+                    style={{
+                      cursor: "pointer",
+                      marginLeft: 5,
+                      color: "#7a7a7a",
+                    }}
                   />
                 </>
               )}
@@ -154,7 +174,7 @@ const HabitListWidget = ({ habits }) => {
         .container {
           border: 1px solid #6d6d6d;
           border-radius: 10px;
-          padding: 1em;
+          height: 274px;
         }
         .header-ul,
         .list-ul {
@@ -177,6 +197,18 @@ const HabitListWidget = ({ habits }) => {
         .item {
           max-width: 30%;
           text-align: center;
+          min-width: fit-content;
+        }
+
+        .cycle-select {
+          background-color: #9e9e9e;
+          color: #ffffff;
+          border: none;
+          border-radius: 4px;
+          padding: 6px 10px 6px 10px;
+          appearance: none;
+          cursor: pointer;
+          font-size: 14px;
         }
 
         @media (max-width: 758px) {

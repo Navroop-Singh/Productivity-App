@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import MainNavbar from "./MainNavbar";
-import FilterDashboard from "./FilterDashboard";
 import ManageWidget from "./ManageWidget";
 import TaskListWidget from "@/pages/tasks/TaskListWidget";
 import TasksProgressBar from "@/pages/tasks/TasksProgressBar";
@@ -14,6 +13,7 @@ const TaskPageLayout = () => {
 
   const router = useRouter();
 
+  const [allTasks, setAllTasks] = useState([]);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -23,6 +23,127 @@ const TaskPageLayout = () => {
     "Progress Bar": false,
     "Task Counts": false,
   });
+
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    const saved = localStorage.getItem("taskWidgets");
+    if (saved) setWidgets(JSON.parse(saved));
+  }, [isHydrated]);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+    localStorage.setItem("taskWidgets", JSON.stringify(widgets));
+  }, [widgets, isHydrated]);
+
+  const cap = (s) =>
+    s
+      .split(" ")
+      .map((w) => w[0].toUpperCase() + w.slice(1))
+      .join(" ");
+
+  useEffect(() => {
+    const fetchTasks = async () => {
+      try {
+        const token = localStorage.getItem("jwt");
+        const userDocumentId = localStorage.getItem("userDocumentId");
+
+        if (!token || !userDocumentId) return;
+
+        const res = await fetch(`/api/tasks?userDocumentId=${userDocumentId}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (!res.ok) throw new Error("Failed to fetch tasks");
+
+        const json = await res.json();
+
+        const formattedTasks = (json.data || []).map((t) => {
+          const raw = t.entryStatus?.toLowerCase() || "not started";
+          return {
+            id: t.documentId,
+            name: t.taskName,
+            status: cap(raw),
+            entryStatus: cap(raw),
+            deadline: t.deadline || "N/A",
+            createdAt: t.createdAt,
+          };
+        });
+
+        setAllTasks(formattedTasks);
+      } catch (err) {
+        console.error("Error fetching tasks:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTasks();
+  }, []);
+
+  const getStartDate = () => {
+    const now = new Date();
+    const start = new Date();
+
+    switch (timeRange) {
+      case "1 day ago":
+        start.setDate(now.getDate() - 1);
+        break;
+      case "Last week":
+        start.setDate(now.getDate() - 7);
+        break;
+      case "Last 30 days":
+        start.setDate(now.getDate() - 30);
+        break;
+      case "Last 3 months":
+        start.setMonth(now.getMonth() - 3);
+        break;
+      case "Last year":
+        start.setFullYear(now.getFullYear() - 1);
+        break;
+      default:
+        return null;
+    }
+
+    return start;
+  };
+
+  useEffect(() => {
+    if (!allTasks.length) return;
+
+    const startDate = getStartDate();
+
+    if (!startDate) {
+      setTasks(allTasks);
+      return;
+    }
+
+    const filtered = allTasks.filter((task) => {
+      if (!task.createdAt) return false;
+      return new Date(task.createdAt) >= startDate;
+    });
+
+    setTasks(filtered);
+  }, [timeRange, allTasks]);
+
+  const counts = tasks.reduce(
+    (acc, task) => {
+      const s = task.status?.toLowerCase();
+      if (s === "not started") acc.notStarted++;
+      else if (s === "in progress") acc.inProgress++;
+      else if (s === "completed") acc.completed++;
+      return acc;
+    },
+    { notStarted: 0, inProgress: 0, completed: 0 }
+  );
 
   const timeOptions = [
     "1 day ago",
@@ -37,49 +158,9 @@ const TaskPageLayout = () => {
     setIsDropdownOpen(false);
   };
 
-  useEffect(() => {
-    const fetchTasks = async () => {
-      try {
-        const token = localStorage.getItem("jwt");
-        const userDocumentId = localStorage.getItem("userDocumentId");
-
-        if (!token || !userDocumentId) return;
-
-        const res = await fetch(`/api/tasks?userDocumentId=${userDocumentId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        if (!res.ok) throw new Error("Failed to fetch tasks");
-
-        const json = await res.json();
-
-        const formattedTasks = (json.data || []).map((t) => ({
-          id: t.documentId,
-          name: t.taskName,
-          status: t.entryStatus?.toLowerCase() || "not started",
-          deadline: t.deadline || "N/A",
-        }));
-
-        setTasks(formattedTasks);
-      } catch (err) {
-        console.error("Error fetching tasks:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchTasks();
-  }, []);
-
-  const counts = tasks.reduce(
-    (acc, task) => {
-      if (task.status === "not started") acc.notStarted++;
-      else if (task.status === "in progress") acc.ongoing++;
-      else if (task.status === "completed") acc.completed++;
-      return acc;
-    },
-    { notStarted: 0, ongoing: 0, completed: 0 }
-  );
+  if (!isHydrated) {
+    return <div style={{ background: "#ededed", height: "100vh" }} />;
+  }
 
   return (
     <div className="empty-page-layout">
@@ -101,7 +182,6 @@ const TaskPageLayout = () => {
             </div>
 
             <div className="action-btns">
-              <FilterDashboard />
               <ManageWidget widgets={widgets} setWidgets={setWidgets} />
             </div>
           </div>
@@ -168,6 +248,7 @@ const TaskPageLayout = () => {
           </div>
         </div>
       </div>
+
       <style jsx>{`
         .empty-page-layout {
           display: flex;

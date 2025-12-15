@@ -12,7 +12,7 @@ const TasksChart = ({ counts, loading }) => {
     datasets: [
       {
         label: "Tasks Progress",
-        data: [counts.notStarted, counts.ongoing, counts.completed],
+        data: [counts.notStarted, counts.inProgress, counts.completed],
         backgroundColor: ["#989797", "#ac6c13", "#00a83b"],
         borderWidth: 0,
       },
@@ -64,7 +64,7 @@ const TasksChart = ({ counts, loading }) => {
           <p className="pTags">Not Started ({counts.notStarted})</p>
 
           <div className="circle circleOngoing"></div>
-          <p className="pTags">Ongoing ({counts.ongoing})</p>
+          <p className="pTags">In Progress ({counts.inProgress})</p>
 
           <div className="circle circleCompleted"></div>
           <p className="pTags">Completed ({counts.completed})</p>

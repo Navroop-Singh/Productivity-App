@@ -3,7 +3,7 @@ import { useMediaQuery } from "react-responsive";
 const TasksProgressBar = ({ counts, loading }) => {
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 
-  const total = counts.notStarted + counts.ongoing + counts.completed;
+  const total = counts.notStarted + counts.inProgress + counts.completed;
 
   if (loading)
     return (
@@ -30,7 +30,7 @@ const TasksProgressBar = ({ counts, loading }) => {
           ></div>
           <div
             className="barSegment ongoingBar"
-            style={{ width: `${(counts.ongoing / total) * 100}%` }}
+            style={{ width: `${(counts.inProgress / total) * 100}%` }}
           ></div>
           <div
             className="barSegment completedBar"
@@ -42,7 +42,7 @@ const TasksProgressBar = ({ counts, loading }) => {
           <div className="circle circleNotStarted"></div>
           <p className="pTags">Not Started</p>
           <div className="circle circleOngoing"></div>
-          <p className="pTags">Ongoing</p>
+          <p className="pTags">In Progress</p>
           <div className="circle circleCompleted"></div>
           <p className="pTags">Completed</p>
         </div>

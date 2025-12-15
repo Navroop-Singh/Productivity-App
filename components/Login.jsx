@@ -44,20 +44,14 @@ const Login = () => {
       localStorage.setItem("jwt", data.jwt);
       localStorage.setItem("user", JSON.stringify(data.user));
       localStorage.setItem("userDocumentId", data.user.documentId);
-      // localStorage.setItem("userId", data.user.id);
 
       router.push("/task-dashboard");
     } catch (error) {
       console.error("Login error:", error);
       setErrorMessage("An unexpected error occurred. Please try again.");
+      setLoading(false);
     }
-
-    setErrorMessage(msg);
-    setLoading(false);
-    return;
   };
-
-  setLoading(false);
 
   return (
     <div className="login-container">
@@ -65,6 +59,7 @@ const Login = () => {
       <div className="subtitle">
         Sign in to continue your Productivity Journey!
       </div>
+
       <form className="login-form" onSubmit={handleSubmit}>
         {/* Username */}
         <div className="input-field-title">Username</div>
@@ -115,13 +110,13 @@ const Login = () => {
           {loading ? "Signing In..." : "Sign In"}
         </button>
       </form>
+
       <div className="login-redirect">
         Don't have an account?{" "}
         <a href="/register" className="link">
           Sign Up
         </a>
       </div>
-
       <style jsx>{`
         .login-container {
           max-width: 400px;

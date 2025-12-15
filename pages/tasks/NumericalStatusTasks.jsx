@@ -3,7 +3,7 @@ import { useMediaQuery } from "react-responsive";
 const NumericalStatusTasks = ({ counts, loading }) => {
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 
-  const totalTasks = counts.notStarted + counts.ongoing + counts.completed;
+  const totalTasks = counts.notStarted + counts.inProgress + counts.completed;
 
   if (loading)
     return (
@@ -26,8 +26,8 @@ const NumericalStatusTasks = ({ counts, loading }) => {
             <p>{counts.notStarted}</p>
           </div>
           <div className="grid-item">
-            <p>Ongoing</p>
-            <p>{counts.ongoing}</p>
+            <p>In Progress</p>
+            <p>{counts.inProgress}</p>
           </div>
           <div className="grid-item">
             <p>Completed</p>

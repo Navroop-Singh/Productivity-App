@@ -1,4 +1,3 @@
-// HabitPageLayout.jsx
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import MainNavbar from "./MainNavbar";
@@ -18,13 +17,14 @@ const HabitPageLayout = () => {
   const [habits, setHabits] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Widgets state (persisted in localStorage)
   const [widgets, setWidgets] = useState({
     Graph: false,
     "Recent Habits": false,
     "Progress Bar": false,
     "Habit Counts": false,
   });
+
+  const [isHydrated, setIsHydrated] = useState(false);
 
   const timeOptions = [
     "1 day ago",
@@ -39,18 +39,20 @@ const HabitPageLayout = () => {
     setIsDropdownOpen(false);
   };
 
-  // Load saved widgets from localStorage
+  useEffect(() => setIsHydrated(true), []);
+
   useEffect(() => {
+    if (!isHydrated) return;
     const savedWidgets = localStorage.getItem("habitWidgets");
     if (savedWidgets) setWidgets(JSON.parse(savedWidgets));
-  }, []);
+  }, [isHydrated]);
 
-  // Save widgets whenever updated
   useEffect(() => {
+    if (!isHydrated) return;
     localStorage.setItem("habitWidgets", JSON.stringify(widgets));
-  }, [widgets]);
+  }, [widgets, isHydrated]);
 
-  // Load saved habits from localStorage (to avoid empty widget on refresh)
+  // Load habits from localStorage
   useEffect(() => {
     const savedHabits = localStorage.getItem("habits");
     if (savedHabits) {
@@ -59,13 +61,12 @@ const HabitPageLayout = () => {
     }
   }, []);
 
-  // Fetch habits from API
+  // Fetch habits from Strapi
   useEffect(() => {
     const fetchHabits = async () => {
       try {
         const token = localStorage.getItem("jwt");
         const userDocumentId = localStorage.getItem("userDocumentId");
-
         if (!token || !userDocumentId) return;
 
         const res = await fetch(
@@ -74,7 +75,6 @@ const HabitPageLayout = () => {
             headers: { Authorization: `Bearer ${token}` },
           }
         );
-
         if (!res.ok) throw new Error("Failed to fetch habits");
 
         const json = await res.json();
@@ -82,14 +82,18 @@ const HabitPageLayout = () => {
         const formattedHabits = (json.data || []).map((h) => ({
           id: h.documentId,
           name: h.habitName,
-          status: h.entryStatus?.toLowerCase() || "not started",
-          cycle: h.habitCycle, // Daily / Weekly / Monthly
+          status:
+            h.habitProgress >= h.habitTarget
+              ? "Completed"
+              : h.entryStatus?.toLowerCase() || "not started",
+          cycle: h.habitCycle,
           target: h.habitTarget || 0,
           progress: h.habitProgress || 0,
+          createdAt: h.createdAt,
         }));
 
         setHabits(formattedHabits);
-        localStorage.setItem("habits", JSON.stringify(formattedHabits)); // persist
+        localStorage.setItem("habits", JSON.stringify(formattedHabits));
       } catch (err) {
         console.error("Error fetching habits:", err);
       } finally {
@@ -100,8 +104,49 @@ const HabitPageLayout = () => {
     fetchHabits();
   }, []);
 
-  // summary calculation
-  const summary = habits.reduce(
+  // Filter habits by date range
+  const filteredHabits = habits
+    .map((h) => ({
+      ...h,
+      status: h.progress >= h.target ? "Completed" : h.status || "not started",
+    }))
+    .filter((habit) => {
+      if (!habit.createdAt) return true;
+      const habitDate = new Date(habit.createdAt);
+      const now = new Date();
+      switch (timeRange) {
+        case "1 day ago": {
+          const oneDayAgo = new Date();
+          oneDayAgo.setDate(now.getDate() - 1);
+          return habitDate >= oneDayAgo;
+        }
+        case "Last week": {
+          const lastWeek = new Date();
+          lastWeek.setDate(now.getDate() - 7);
+          return habitDate >= lastWeek;
+        }
+        case "Last 30 days": {
+          const last30Days = new Date();
+          last30Days.setDate(now.getDate() - 30);
+          return habitDate >= last30Days;
+        }
+        case "Last 3 months": {
+          const last3Months = new Date();
+          last3Months.setMonth(now.getMonth() - 3);
+          return habitDate >= last3Months;
+        }
+        case "Last year": {
+          const lastYear = new Date();
+          lastYear.setFullYear(now.getFullYear() - 1);
+          return habitDate >= lastYear;
+        }
+        default:
+          return true;
+      }
+    });
+
+  // Summary
+  const summary = filteredHabits.reduce(
     (acc, h) => {
       if (h.cycle === "Daily") acc.daily++;
       else if (h.cycle === "Weekly") acc.weekly++;
@@ -110,17 +155,24 @@ const HabitPageLayout = () => {
     },
     { daily: 0, weekly: 0, monthly: 0 }
   );
+  summary.total = filteredHabits.length;
 
-  summary.total = habits.length;
+  // Update habit from child
+  const handleHabitUpdate = (updatedHabit) => {
+    setHabits((prev) =>
+      prev.map((h) => (h.id === updatedHabit.id ? updatedHabit : h))
+    );
+  };
+
+  if (!isHydrated)
+    return <div style={{ background: "#ededed", height: "100vh" }} />;
 
   return (
     <div className="habit-page-layout">
-      {/* NAVBAR */}
       <div className="navbar-placeholder">
         <MainNavbar />
       </div>
 
-      {/* MAIN CONTENT */}
       <div className="main-content">
         <div className="header">
           <div className="topButtons">
@@ -135,7 +187,6 @@ const HabitPageLayout = () => {
             </div>
 
             <div className="action-btns">
-              <FilterDashboard />
               <ManageWidget widgets={widgets} setWidgets={setWidgets} />
             </div>
           </div>
@@ -143,17 +194,15 @@ const HabitPageLayout = () => {
 
         <div className="content-wrapper">
           <div className="content-placeholder">
-            {/* TIME RANGE DROPDOWN */}
+            {/* Time range dropdown */}
             <div className="dropdown-section">
               <div className="time-range-dropdown">
                 <button
                   className="dropdown-trigger"
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 >
-                  {timeRange}
-                  <span className="dropdown-arrow">▼</span>
+                  {timeRange} <span className="dropdown-arrow">▼</span>
                 </button>
-
                 {isDropdownOpen && (
                   <div className="dropdown-menu">
                     {timeOptions.map((option) => (
@@ -172,7 +221,6 @@ const HabitPageLayout = () => {
               </div>
             </div>
 
-            {/* WIDGETS GRID */}
             <div className="widgets-grid">
               {widgets.Graph && (
                 <div className="Pie-chart">
@@ -185,15 +233,16 @@ const HabitPageLayout = () => {
                 </div>
               )}
 
-              {widgets["Recent Habits"] && !loading && habits.length > 0 && (
-                <div className="habit-list">
-                  <HabitListWidget
-                    habits={habits.slice(-3)}
-                    setHabits={setHabits}
-                    loading={loading}
-                  />
-                </div>
-              )}
+              {widgets["Recent Habits"] &&
+                !loading &&
+                filteredHabits.length > 0 && (
+                  <div className="habit-list">
+                    <HabitListWidget
+                      habits={filteredHabits.slice(-3)} // <-- last 3 habits
+                      onHabitUpdate={handleHabitUpdate}
+                    />
+                  </div>
+                )}
 
               {widgets["Progress Bar"] && (
                 <div className="habit-overview">

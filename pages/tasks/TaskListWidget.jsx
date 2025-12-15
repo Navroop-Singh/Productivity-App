@@ -10,29 +10,94 @@ const TaskListWidget = ({ tasks, setTasks, loading }) => {
 
   const statusOptions = [
     { value: "not started", label: "Not Started", color: "#989797" },
-    { value: "in progress", label: "Ongoing", color: "#AC6C13" },
+    { value: "in progress", label: "In Progress", color: "#AC6C13" },
     { value: "completed", label: "Completed", color: "#00A83B" },
   ];
 
-  const toggleStatus = (taskId) => {
+  // Helper: Capitalize words
+  const capitalizeStatus = (status) =>
+    status
+      .split(" ")
+      .map((w) => w[0].toUpperCase() + w.slice(1))
+      .join(" ");
+
+  // ------------------------------
+  // Update status dropdown
+  // ------------------------------
+  const updateStatus = async (taskId, newStatus) => {
+    const capitalizedStatus = capitalizeStatus(newStatus);
+
     setTasks((prev) =>
       prev.map((task) =>
         task.id === taskId
           ? {
               ...task,
-              status: task.status === "completed" ? "in progress" : "completed",
+              status: capitalizedStatus,
+              entryStatus: capitalizedStatus,
             }
           : task
       )
     );
+
+    try {
+      const token = localStorage.getItem("jwt");
+      const userDocumentId = localStorage.getItem("userDocumentId");
+
+      await fetch("/api/tasks", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          documentId: taskId,
+          status: capitalizedStatus,
+          userDocumentId,
+        }),
+      });
+    } catch (error) {
+      console.error("Failed to update task:", error);
+    }
   };
 
-  const updateStatus = (taskId, newStatus) => {
+  // ------------------------------
+  // Toggle status via icon
+  // ------------------------------
+  const toggleStatus = async (taskId) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (!task) return;
+
+    const currentStatus = task.status || "Not Started";
+    const newStatus =
+      currentStatus === "Completed" ? "In Progress" : "Completed";
+
     setTasks((prev) =>
       prev.map((task) =>
-        task.id === taskId ? { ...task, status: newStatus } : task
+        task.id === taskId
+          ? { ...task, status: newStatus, entryStatus: newStatus }
+          : task
       )
     );
+
+    try {
+      const token = localStorage.getItem("jwt");
+      const userDocumentId = localStorage.getItem("userDocumentId");
+
+      await fetch("/api/tasks", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          documentId: taskId,
+          status: newStatus,
+          userDocumentId,
+        }),
+      });
+    } catch (error) {
+      console.error("Failed to toggle task:", error);
+    }
   };
 
   return (
@@ -62,52 +127,64 @@ const TaskListWidget = ({ tasks, setTasks, loading }) => {
           </p>
         )}
 
-        {tasks.slice(-3).map((task) => (
-          <ul className="list-ul" key={task.id}>
-            <li className="list-li">{task.name}</li>
+        {tasks.slice(-3).map((task) => {
+          const taskStatusCapitalized =
+            task.status || task.entryStatus || "Not Started";
 
-            <li className="list-li status">
-              <select
-                value={task.status}
-                onChange={(e) => updateStatus(task.id, e.target.value)}
-                style={{
-                  backgroundColor: statusOptions.find(
-                    (o) => o.value === task.status
-                  )?.color,
-                  color: "white",
-                  padding: isMobile ? "1px 2.5px" : "2px 5px",
-                  fontSize: isMobile ? "6px" : "12px",
-                  textAlign: "center",
-                  cursor: "pointer",
-                }}
-              >
-                {statusOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </li>
+          const taskStatusValue = taskStatusCapitalized.toLowerCase();
 
-            {isMobile ? (
-              <li className="list-li status">{task.deadline}</li>
-            ) : (
+          return (
+            <ul className="list-ul" key={task.id}>
+              <li className="list-li">{task.name}</li>
+
               <li className="list-li status">
-                <FontAwesomeIcon
-                  icon={
-                    task.status === "completed" ? faClipboardCheck : faClipboard
-                  }
+                <select
+                  value={taskStatusValue}
+                  onChange={(e) => updateStatus(task.id, e.target.value)}
                   style={{
+                    backgroundColor: statusOptions.find(
+                      (o) => o.value === taskStatusValue
+                    )?.color,
+                    color: "white",
+                    padding: isMobile ? "1px 2.5px" : "2px 5px",
+                    fontSize: isMobile ? "6px" : "12px",
+                    textAlign: "center",
                     cursor: "pointer",
-                    color: task.status === "completed" ? "green" : "gray",
-                    height: "20px",
                   }}
-                  onClick={() => toggleStatus(task.id)}
-                />
+                >
+                  {statusOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
               </li>
-            )}
-          </ul>
-        ))}
+
+              {isMobile ? (
+                <li className="list-li status">{task.deadline}</li>
+              ) : (
+                <li className="list-li status">
+                  <FontAwesomeIcon
+                    icon={
+                      taskStatusCapitalized === "Completed"
+                        ? faClipboardCheck
+                        : faClipboard
+                    }
+                    style={{
+                      cursor: "pointer",
+                      color:
+                        taskStatusCapitalized === "Completed"
+                          ? "green"
+                          : "gray",
+                      height: "20px",
+                    }}
+                    onClick={() => toggleStatus(task.id)}
+                  />
+                </li>
+              )}
+            </ul>
+          );
+        })}
       </div>
 
       <style jsx>{`
