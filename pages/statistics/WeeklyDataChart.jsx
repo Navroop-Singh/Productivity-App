@@ -39,7 +39,7 @@ const WeeklyDataChart = ({
 
   const options = {
     responsive: true,
-    maintainAspectRatio: false, // ⭐ Fill full container height
+    maintainAspectRatio: false, 
     plugins: {
       legend: {
         position: "bottom",
@@ -57,7 +57,7 @@ const WeeklyDataChart = ({
       },
       x: {
         ticks: {
-          font: { size: 13 }, // ⭐ cleaner label visibility
+          font: { size: 13 }, 
         },
         grid: { display: false },
       },

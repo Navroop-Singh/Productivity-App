@@ -432,7 +432,7 @@ const UserStatistics = () => {
               }`}
               onClick={() => setActiveChart("weekly")}
             >
-              Weekly Task Overview
+              All Time Overview
             </button>
           </div>
 
