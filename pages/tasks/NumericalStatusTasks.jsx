@@ -1,12 +1,21 @@
 import { useMediaQuery } from "react-responsive";
 
-const NumericalStatusTasks = ({
-  notStarted,
-  ongoing,
-  completed,
-  totalTasks,
-}) => {
+const NumericalStatusTasks = ({ counts, loading }) => {
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
+
+  const totalTasks = counts.notStarted + counts.inProgress + counts.completed;
+
+  if (loading)
+    return (
+      <p style={{ padding: "1em", textAlign: "center" }}>Loading tasks...</p>
+    );
+  if (totalTasks === 0)
+    return (
+      <p style={{ padding: "1em", textAlign: "center", color: "#666" }}>
+        No tasks available
+      </p>
+    );
+
   return (
     <>
       <div className="container">
@@ -14,19 +23,19 @@ const NumericalStatusTasks = ({
         <div className="grid-container">
           <div className="grid-item">
             <p>Not Started</p>
-            <p>{notStarted}5</p>
+            <p>{counts.notStarted}</p>
           </div>
           <div className="grid-item">
-            <p>Ongoing</p>
-            <p>{ongoing}4</p>
+            <p>In Progress</p>
+            <p>{counts.inProgress}</p>
           </div>
           <div className="grid-item">
             <p>Completed</p>
-            <p>{completed}4</p>
+            <p>{counts.completed}</p>
           </div>
           <div className="grid-item">
             <p>Total Tasks</p>
-            <p>{totalTasks}3</p>
+            <p>{totalTasks}</p>
           </div>
         </div>
       </div>
@@ -36,9 +45,7 @@ const NumericalStatusTasks = ({
           border: 1px solid #6d6d6d;
           border-radius: 10px;
           padding: 1em;
-          margin: 1em;
         }
-
         .grid-container {
           display: grid;
           grid-template-columns: 1fr 1fr;
@@ -46,14 +53,14 @@ const NumericalStatusTasks = ({
           gap: 2em 0;
           overflow-x: hidden;
         }
-
         .grid-item {
+          display: flex;
+          flex-direction: column;
           align-items: center;
           justify-content: center;
           border-radius: 10px;
           padding: 1.5px;
         }
-
         @media (max-width: 758px) {
           .grid-container {
             font-size: 10px;

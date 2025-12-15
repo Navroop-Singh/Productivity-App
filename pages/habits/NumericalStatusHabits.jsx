@@ -1,32 +1,32 @@
 import { useMediaQuery } from "react-responsive";
 
-const NumericalStatusHabits = ({
-  notStarted,
-  ongoing,
-  completed,
-  totalHabits,
-}) => {
+const NumericalStatusHabits = ({ daily, weekly, monthly, total }) => {
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
+
   return (
     <>
       <div className="container">
         {isMobile && <h1>Habit</h1>}
+
         <div className="grid-container">
           <div className="grid-item">
-            <p>Not Started</p>
-            <p>{notStarted}5</p>
+            <p>Daily</p>
+            <p>{daily}</p>
           </div>
+
           <div className="grid-item">
-            <p>Ongoing</p>
-            <p>{ongoing}4</p>
+            <p>Weekly</p>
+            <p>{weekly}</p>
           </div>
+
           <div className="grid-item">
-            <p>Completed</p>
-            <p>{completed}4</p>
+            <p>Monthly</p>
+            <p>{monthly}</p>
           </div>
+
           <div className="grid-item">
             <p>Total Habits</p>
-            <p>{totalHabits}3</p>
+            <p>{total}</p>
           </div>
         </div>
       </div>
@@ -36,7 +36,6 @@ const NumericalStatusHabits = ({
           border: 1px solid #6d6d6d;
           border-radius: 10px;
           padding: 1em;
-          margin: 1em;
         }
 
         .grid-container {
@@ -48,6 +47,8 @@ const NumericalStatusHabits = ({
         }
 
         .grid-item {
+          display: flex;
+          flex-direction: column;
           align-items: center;
           justify-content: center;
           border-radius: 10px;
