@@ -1,6 +1,6 @@
 import { useMediaQuery } from "react-responsive";
 
-const NumericalStatusTasks = ({ counts, loading }) => {
+const NumericalStatusTasks = ({ counts = { notStarted: 0, inProgress: 0, completed: 0 }, loading }) => {
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 
   const totalTasks = counts.notStarted + counts.inProgress + counts.completed;

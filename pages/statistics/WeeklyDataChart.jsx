@@ -12,10 +12,10 @@ import {
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
 const WeeklyDataChart = ({
-  habitsWeeklyData,
-  tasksWeeklyData,
-  workSessionsWeeklyData,
-}) => {
+  habitsWeeklyData = [],
+  tasksWeeklyData = [],
+  workSessionsWeeklyData = [],
+} = {}) => {
   const data = {
     labels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     datasets: [

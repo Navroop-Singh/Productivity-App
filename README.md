@@ -1,40 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# Pancake Planner 🥞
 
-## Getting Started
+Pancake Planner is a modern, responsive, and visually polished productivity dashboard designed for managing tasks, tracking habits, and recording focused work sessions. Built with Next.js, Prisma ORM, and PostgreSQL, this application is optimized for fast performance and serverless hosting on Vercel.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🌟 Key Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+*   **Task Management**: Create, view, edit, and delete tasks. Track status (Not Started, In Progress, Completed) and set deadlines.
+*   **Habit Tracker**: Build healthy routines with progress indicators, customized cycle frequencies (Daily, Weekly, Monthly), and automated completion marks.
+*   **Work Sessions (Pomodoro & Custom Timer)**: Log focused work blocks using a circular timer. Custom session durations are supported. Tracks session completion and focus score (calculated automatically based on break frequencies).
+*   **Interactive Statistics Dashboard**:
+    *   **Category Breakdown**: A Doughnut chart showing your split between tasks, habits, and sessions.
+    *   **All Time Overview**: A Bar chart displaying weekly completion progress.
+    *   **Daily Streak Heatmap**: A calendar heatmap showing consecutive days where tasks/habits were completed.
+*   **User Profiles & Settings**: Set a custom avatar (with client-side circle crop uploader), update nicknames, specify pronouns, and set status (Online, Away, Busy, Offline).
+*   **Secure Authentication**: Secure registration and login using salted password hashing (`bcryptjs`) and stateless session tokens (`jsonwebtoken`).
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+---
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+## 🛠 Tech Stack
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+*   **Frontend**: React (Next.js Pages Router), Vanilla CSS, Chart.js (with `react-chartjs-2`), FontAwesome, CSS Transitions.
+*   **Backend API**: Serverless Next.js API Routes (`/pages/api/*`).
+*   **Database**: Serverless PostgreSQL (e.g. Supabase, Neon).
+*   **ORM**: Prisma Client.
+*   **Authentication**: JSON Web Tokens (JWT) + bcryptjs password hashing.
+*   **Hosting**: Vercel (Frontend & Serverless API functions).
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.

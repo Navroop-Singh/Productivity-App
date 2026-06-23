@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const DailyStreak = ({ data }) => {
+const DailyStreak = ({ data = {} }) => {
   const today = new Date();
 
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());

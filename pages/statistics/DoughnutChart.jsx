@@ -20,7 +20,7 @@ ChartJS.register(
   LinearScale
 );
 
-const DoughnutChart = ({ totalHabits, totalTasks, totalWorkSessions }) => {
+const DoughnutChart = ({ totalHabits = 0, totalTasks = 0, totalWorkSessions = 0 } = {}) => {
   // Donut chart data
   const data = {
     labels: ["Habits", "Tasks", "Work Sessions"],

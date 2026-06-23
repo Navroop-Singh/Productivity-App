@@ -1,0 +1,77 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id             Int           @id @default(autoincrement())
+  documentId     String        @unique @default(uuid())
+  username       String        @unique
+  email          String        @unique
+  passwordHash   String
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  userprofile    UserProfile?
+  habits         Habit[]
+  tasks          Task[]
+  worksessions   WorkSession[]
+}
+
+model UserProfile {
+  id             Int      @id @default(autoincrement())
+  documentId     String   @unique @default(uuid())
+  userDocumentId String   @unique
+  user           User     @relation(fields: [userDocumentId], references: [documentId], onDelete: Cascade)
+  fullname       String?
+  birthday       String?
+  pronouns       String?
+  activityStatus String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Habit {
+  id             Int      @id @default(autoincrement())
+  documentId     String   @unique @default(uuid())
+  userDocumentId String
+  user           User     @relation(fields: [userDocumentId], references: [documentId], onDelete: Cascade)
+  habitName      String
+  habitTarget    Int      @default(0)
+  habitCycle     String?
+  habitProgress  Int      @default(0)
+  habitDescription String?
+  entryImage     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Task {
+  id             Int      @id @default(autoincrement())
+  documentId     String   @unique @default(uuid())
+  userDocumentId String
+  user           User     @relation(fields: [userDocumentId], references: [documentId], onDelete: Cascade)
+  taskName       String
+  description    String?
+  notes          String?
+  entryStatus    String
+  deadline       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model WorkSession {
+  id             Int      @id @default(autoincrement())
+  documentId     String   @unique @default(uuid())
+  userDocumentId String
+  user           User     @relation(fields: [userDocumentId], references: [documentId], onDelete: Cascade)
+  sessionName    String
+  duration       String
+  focusScore     Int?
+  completed      Boolean? @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}

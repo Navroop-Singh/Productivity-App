@@ -1,6 +1,6 @@
 import { useMediaQuery } from "react-responsive";
 
-const TasksProgressBar = ({ counts, loading }) => {
+const TasksProgressBar = ({ counts = { notStarted: 0, inProgress: 0, completed: 0 }, loading }) => {
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 
   const total = counts.notStarted + counts.inProgress + counts.completed;

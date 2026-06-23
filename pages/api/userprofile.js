@@ -1,37 +1,40 @@
-export default async function handler(req, res) {
-    const STRAPI_URL = process.env.STRAPI_URL;
-    //retrieve token from request
-    let token = null;
-    const auth = req.headers.authorization;
-    if (auth) {
-        token = auth.split(" ")[1];
-    } else if (req.method === "POST" && req.body && req.body.jwt) {
-        token = req.body.jwt;
-    }
+import prisma from "../../lib/prisma";
+import { authenticate } from "../../lib/auth";
 
-    //For GET and PUT, Auth Header token required
-    if (!token && (req.method === "GET" || req.method === "PUT")) {
-        return res.status(401).json({ error: "No token found" });
+export default async function handler(req, res) {
+    const decoded = authenticate(req);
+    if (!decoded) {
+        return res.status(401).json({ error: "No token found or invalid token" });
     }
-    
 
     // ---------- GET HANDLER ----------
     if (req.method === "GET") {
         try {
-            const { documentId } = req.query;
-            if (!documentId) {
-                return res.status(400).json({ error: "documentId is required" });
+            const user = await prisma.user.findUnique({
+                where: { documentId: decoded.documentId },
+                include: { userprofile: true }
+            });
+
+            if (!user) {
+                return res.status(404).json({ error: "User not found" });
             }
 
-            // FETCH USER PROFILE
-            const profileRes = await fetch (`${STRAPI_URL}/api/users?filters[documentId][$eq]=${documentId}&populate=userprofile.users_permissions_user`, {
-                headers: { "Authorization": `Bearer ${token}` },
-            });
-            const profileData = await profileRes.json();
-            if (!profileRes.ok) return res.status(profileRes.status).json({ error: profileData });
+            const formattedUser = {
+                id: user.id,
+                documentId: user.documentId,
+                username: user.username,
+                email: user.email,
+                userprofile: user.userprofile ? {
+                    id: user.userprofile.id,
+                    documentId: user.userprofile.documentId,
+                    fullname: user.userprofile.fullname,
+                    birthday: user.userprofile.birthday,
+                    pronouns: user.userprofile.pronouns,
+                    activityStatus: user.userprofile.activityStatus
+                } : null
+            };
 
-            return res.status(200).json(profileData);
-
+            return res.status(200).json([formattedUser]);
         } catch (error) {
             console.error("GET /api/userprofile error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
@@ -41,76 +44,96 @@ export default async function handler(req, res) {
     // ---------- POST HANDLER ----------
     else if (req.method === "POST") {
         try {
-            const {userDocumentId, fullname } = req.body;
-            const strapiRes = await fetch(`${STRAPI_URL}/api/userprofiles`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    data: {
-                        fullname: fullname,
-                        users_permissions_user: {
-                            connect: [userDocumentId], 
-                        },
-                    },
-                }),
+            const { userDocumentId, fullname } = req.body;
+            if (!userDocumentId) {
+                return res.status(400).json({ error: "userDocumentId is required" });
+            }
+
+            // Check if profile already exists for this user
+            const existingProfile = await prisma.userProfile.findUnique({
+                where: { userDocumentId }
             });
 
-            const data = await strapiRes.json();
-
-            if (!strapiRes.ok) {
-                return res.status(strapiRes.status).json({
-                    error: data?.error || "Failed to create user profile",
+            if (existingProfile) {
+                return res.status(200).json({
+                    success: true,
+                    profile: {
+                        data: {
+                            id: existingProfile.id,
+                            documentId: existingProfile.documentId,
+                            fullname: existingProfile.fullname
+                        }
+                    }
                 });
             }
 
-            return res.status(200).json({ success: true, profile: data });
-        } 
-        catch (err) {
-            console.error("UserProfile API error:", err);
+            const profile = await prisma.userProfile.create({
+                data: {
+                    userDocumentId,
+                    fullname: fullname || "",
+                    activityStatus: "online"
+                }
+            });
+
+            return res.status(200).json({
+                success: true,
+                profile: {
+                    data: {
+                        id: profile.id,
+                        documentId: profile.documentId,
+                        fullname: profile.fullname
+                    }
+                }
+            });
+        } catch (err) {
+            console.error("UserProfile POST error:", err);
             return res.status(500).json({ error: "Server error" });
         }
     }
+
     // ---------- PUT HANDLER ----------
     else if (req.method === "PUT") {
         try {
-            const { documentId, fullname, birthday, pronouns, activityStatus, avatarImage, streak} = req.body;
+            const { documentId, fullname, birthday, pronouns, activityStatus } = req.body;
             if (!documentId) {
                 return res.status(400).json({ error: "Document ID required" });
             }
 
-            const updatedUserProfile = {
-                data: {
-                    fullname,
-                    birthday,
-                    pronouns,
-                    activityStatus
-                },
-            };
-
-            const putRes =  await fetch(`${STRAPI_URL}/api/userprofiles/${documentId}`, {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify(updatedUserProfile),
+            const existingProfile = await prisma.userProfile.findUnique({
+                where: { documentId }
             });
 
-            const putData =  await putRes.json();
+            if (!existingProfile) {
+                return res.status(404).json({ error: "Profile not found" });
+            }
 
-            
-            if (!putRes.ok) return res.status(putRes.status).json({ error: putData });
+            const updated = await prisma.userProfile.update({
+                where: { documentId },
+                data: {
+                    fullname: fullname !== undefined ? fullname : existingProfile.fullname,
+                    birthday: birthday !== undefined ? birthday : existingProfile.birthday,
+                    pronouns: pronouns !== undefined ? pronouns : existingProfile.pronouns,
+                    activityStatus: activityStatus !== undefined ? activityStatus : existingProfile.activityStatus
+                }
+            });
 
-            return res.status(200).json(putData);
+            return res.status(200).json({
+                data: {
+                    id: updated.id,
+                    documentId: updated.documentId,
+                    fullname: updated.fullname,
+                    birthday: updated.birthday,
+                    pronouns: updated.pronouns,
+                    activityStatus: updated.activityStatus
+                }
+            });
         } catch (error) {
             console.error("PUT /api/userprofile error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
         }
-    } 
-    //Method Not Allowed
+    }
+
+    // Method Not Allowed
     else {
         res.setHeader("Allow", ["GET", "POST", "PUT"]);
         return res.status(405).end(`Method ${req.method} Not Allowed`);

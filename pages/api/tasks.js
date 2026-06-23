@@ -1,12 +1,11 @@
+import prisma from "../../lib/prisma";
+import { authenticate } from "../../lib/auth";
+
 export default async function handler(req, res) {
-    const STRAPI_URL = process.env.STRAPI_URL;
-    
-    // retrieve token from request
-    const auth = req.headers.authorization;
-    if (!auth) {
-        return res.status(401).json({ error: "No token found" });
+    const decoded = authenticate(req);
+    if (!decoded) {
+        return res.status(401).json({ error: "No token found or invalid token" });
     }
-    const token = auth.split(" ")[1];
 
     // ---------- GET HANDLER ----------
     if (req.method === "GET") {
@@ -19,33 +18,62 @@ export default async function handler(req, res) {
 
             // SINGLE TASK
             if (documentId) {
-                const taskRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}?populate=users_permissions_user`, {
-                    headers: { "Authorization": `Bearer ${token}` },
+                const task = await prisma.task.findUnique({
+                    where: { documentId },
+                    include: { user: true }
                 });
-                const taskData = await taskRes.json();
-                if (!taskRes.ok) return res.status(taskRes.status).json({ error: taskData });
+
+                if (!task) {
+                    return res.status(404).json({ error: "Task not found" });
+                }
 
                 // Ownership check
-                const taskUserDocumentId = taskData?.data?.users_permissions_user?.documentId;
-                if (taskUserDocumentId !== userDocumentId) {
+                if (task.userDocumentId !== userDocumentId) {
                     return res.status(403).json({ error: "Not authorized to view this task" });
                 }
 
-                return res.status(200).json(taskData);
+                return res.status(200).json({
+                    data: {
+                        id: task.id,
+                        documentId: task.documentId,
+                        taskName: task.taskName,
+                        description: task.description,
+                        notes: task.notes,
+                        entryStatus: task.entryStatus,
+                        deadline: task.deadline,
+                        users_permissions_user: {
+                            id: task.user.id,
+                            documentId: task.user.documentId,
+                            username: task.user.username,
+                            email: task.user.email
+                        }
+                    }
+                });
             }
 
             // ALL TASKS FOR USER
-            const listRes = await fetch(
-                `${STRAPI_URL}/api/tasks?populate=users_permissions_user&filters[users_permissions_user][documentId][$eq]=${userDocumentId}`,
-                {
-                  headers: { Authorization: `Bearer ${token}` },
-                }
-              );
-              
-            const listData = await listRes.json();
-            if (!listRes.ok) return res.status(listRes.status).json({ error: listData });
+            const tasks = await prisma.task.findMany({
+                where: { userDocumentId },
+                include: { user: true }
+            });
 
-            return res.status(200).json(listData);
+            const formatted = tasks.map((task) => ({
+                id: task.id,
+                documentId: task.documentId,
+                taskName: task.taskName,
+                description: task.description,
+                notes: task.notes,
+                entryStatus: task.entryStatus,
+                deadline: task.deadline,
+                users_permissions_user: {
+                    id: task.user.id,
+                    documentId: task.user.documentId,
+                    username: task.user.username,
+                    email: task.user.email
+                }
+            }));
+
+            return res.status(200).json({ data: formatted });
 
         } catch (error) {
             console.error("GET /api/tasks error:", error);
@@ -61,30 +89,28 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: "Missing required fields" });
             }
 
-            const newTask = {
+            const task = await prisma.task.create({
                 data: {
                     taskName: task_name,
-                    description,
-                    notes,
+                    description: description || "",
+                    notes: notes || "",
                     entryStatus: status,
-                    deadline: date,
-                    users_permissions_user: { connect: [userDocumentId] }
-                },
-            };
-
-            const postRes = await fetch(`${STRAPI_URL}/api/tasks`, {
-                method: "POST",
-                headers: { 
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify(newTask),
+                    deadline: date || null,
+                    userDocumentId
+                }
             });
 
-            const postData = await postRes.json();
-            if (!postRes.ok) return res.status(postRes.status).json({ error: postData });
-
-            return res.status(200).json(postData);
+            return res.status(200).json({
+                data: {
+                    id: task.id,
+                    documentId: task.documentId,
+                    taskName: task.taskName,
+                    description: task.description,
+                    notes: task.notes,
+                    entryStatus: task.entryStatus,
+                    deadline: task.deadline
+                }
+            });
         } catch (error) {
             console.error("POST /api/tasks error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
@@ -100,35 +126,41 @@ export default async function handler(req, res) {
             }
 
             // Fetch task for ownership check
-            const taskRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}?populate=users_permissions_user`, {
-                headers: { "Authorization": `Bearer ${token}` },
+            const task = await prisma.task.findUnique({
+                where: { documentId }
             });
-            const taskData = await taskRes.json();
-            if (!taskRes.ok) return res.status(taskRes.status).json({ error: taskData });
 
-            const taskUserDocumentId = taskData?.data?.users_permissions_user?.documentId;
-            if (taskUserDocumentId !== userDocumentId) {
+            if (!task) {
+                return res.status(404).json({ error: "Task not found" });
+            }
+
+            if (task.userDocumentId !== userDocumentId) {
                 return res.status(403).json({ error: "Not authorized to update this task" });
             }
 
             // Update task
-            const updatedTask = {
-                data: { taskName: task_name, description, notes, entryStatus: status, deadline: date },
-            };
-
-            const updateRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}`, {
-                method: "PUT",
-                headers: { 
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify(updatedTask),
+            const updated = await prisma.task.update({
+                where: { documentId },
+                data: {
+                    taskName: task_name !== undefined ? task_name : task.taskName,
+                    description: description !== undefined ? description : task.description,
+                    notes: notes !== undefined ? notes : task.notes,
+                    entryStatus: status !== undefined ? status : task.entryStatus,
+                    deadline: date !== undefined ? date : task.deadline
+                }
             });
 
-            const updateData = await updateRes.json();
-            if (!updateRes.ok) return res.status(updateRes.status).json({ error: updateData });
-
-            return res.status(200).json(updateData);
+            return res.status(200).json({
+                data: {
+                    id: updated.id,
+                    documentId: updated.documentId,
+                    taskName: updated.taskName,
+                    description: updated.description,
+                    notes: updated.notes,
+                    entryStatus: updated.entryStatus,
+                    deadline: updated.deadline
+                }
+            });
         } catch (error) {
             console.error("PUT /api/tasks error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
@@ -144,38 +176,24 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: "Task ID and userDocumentId are required" });
             }
 
-            // Step 1: Fetch the task to verify ownership
-            const taskRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}?populate=users_permissions_user`, {
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                },
+            // Fetch task for ownership check
+            const task = await prisma.task.findUnique({
+                where: { documentId }
             });
 
-            if (!taskRes.ok) {
-                const errorData = await taskRes.json().catch(() => null);
-                return res.status(taskRes.status).json({ error: errorData || "Failed to fetch task" });
+            if (!task) {
+                return res.status(404).json({ error: "Task not found" });
             }
 
-            const taskData = await taskRes.json();
-
-            // Step 2: Check ownership using userDocumentId
-            const taskUserDocumentId = taskData?.data?.users_permissions_user?.documentId;
-            if (taskUserDocumentId !== userDocumentId) {
+            // Check ownership using userDocumentId
+            if (task.userDocumentId !== userDocumentId) {
                 return res.status(403).json({ error: "Not authorized to delete this task" });
             }
 
-            // Step 3: Delete the task
-            const deleteRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}`, {
-                method: "DELETE",
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                },
+            // Delete the task
+            await prisma.task.delete({
+                where: { documentId }
             });
-
-            if (!deleteRes.ok) {
-                const errData = await deleteRes.json().catch(() => null);
-                return res.status(deleteRes.status).json({ error: errData || "Failed to delete task" });
-            }
 
             return res.status(200).json({ message: "Task successfully deleted" });
 
@@ -184,8 +202,6 @@ export default async function handler(req, res) {
             return res.status(500).json({ error: "Internal Server Error" });
         }
     }
-
-
 
     // ---------- METHOD NOT ALLOWED ----------
     else {

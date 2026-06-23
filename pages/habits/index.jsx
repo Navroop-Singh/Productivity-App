@@ -1,5 +1,6 @@
 // habits/index.jsx
 import React from "react";
+import NumericalStatusHabits from "./NumericalStatusHabits";
 import MainNavbar from "../../components/MainNavbar";
 import Image from "next/image";
 import logo from "../../assets/logo.png";

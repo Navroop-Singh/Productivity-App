@@ -1,17 +1,11 @@
-// pages/api/habits.js
+import prisma from "../../lib/prisma";
+import { authenticate } from "../../lib/auth";
+
 export default async function handler(req, res) {
-    const STRAPI_URL = process.env.STRAPI_URL;
-
-    // retrieve token from request
-    const auth = req.headers.authorization;
-    if (!auth) {
-        return res.status(401).json({ error: "No token found" });
+    const decoded = authenticate(req);
+    if (!decoded) {
+        return res.status(401).json({ error: "No token found or invalid token" });
     }
-    const token = auth.split(" ")[1];
-
-    // --------------------
-    // GET habit by documentId
-    // --------------------
 
     // ---------- GET HANDLER ----------
     if (req.method === "GET") {
@@ -24,29 +18,64 @@ export default async function handler(req, res) {
 
             // SINGLE HABIT
             if (documentId) {
-                const habitRes = await fetch(`${STRAPI_URL}/api/habits/${documentId}?populate=users_permissions_user`, {
-                    headers: { "Authorization": `Bearer ${token}` },
+                const habit = await prisma.habit.findUnique({
+                    where: { documentId },
+                    include: { user: true }
                 });
-                const habitData = await habitRes.json();
-                if (!habitRes.ok) return res.status(habitRes.status).json({ error: habitData });
+
+                if (!habit) {
+                    return res.status(404).json({ error: "Habit not found" });
+                }
 
                 // Ownership check
-                const habitUserDocumentId = habitData?.data?.users_permissions_user?.documentId;
-                if (habitUserDocumentId !== userDocumentId) {
+                if (habit.userDocumentId !== userDocumentId) {
                     return res.status(403).json({ error: "Not authorized to view this habit" });
                 }
 
-                return res.status(200).json(habitData);
+                return res.status(200).json({
+                    data: {
+                        id: habit.id,
+                        documentId: habit.documentId,
+                        habitName: habit.habitName,
+                        habitTarget: habit.habitTarget,
+                        habitCycle: habit.habitCycle,
+                        habitProgress: habit.habitProgress,
+                        habitDescription: habit.habitDescription,
+                        entryImage: habit.entryImage,
+                        users_permissions_user: {
+                            id: habit.user.id,
+                            documentId: habit.user.documentId,
+                            username: habit.user.username,
+                            email: habit.user.email
+                        }
+                    }
+                });
             }
 
             // ALL HABITS FOR USER
-            const listRes = await fetch(`${STRAPI_URL}/api/habits?filters[users_permissions_user][documentId][$eq]=${userDocumentId}&populate=users_permissions_user`, {
-                headers: { "Authorization": `Bearer ${token}` },
+            const habits = await prisma.habit.findMany({
+                where: { userDocumentId },
+                include: { user: true }
             });
-            const listData = await listRes.json();
-            if (!listRes.ok) return res.status(listRes.status).json({ error: listData });
 
-            return res.status(200).json(listData);
+            const formatted = habits.map((habit) => ({
+                id: habit.id,
+                documentId: habit.documentId,
+                habitName: habit.habitName,
+                habitTarget: habit.habitTarget,
+                habitCycle: habit.habitCycle,
+                habitProgress: habit.habitProgress,
+                habitDescription: habit.habitDescription,
+                entryImage: habit.entryImage,
+                users_permissions_user: {
+                    id: habit.user.id,
+                    documentId: habit.user.documentId,
+                    username: habit.user.username,
+                    email: habit.user.email
+                }
+            }));
+
+            return res.status(200).json({ data: formatted });
 
         } catch (error) {
             console.error("GET /api/habits error:", error);
@@ -71,7 +100,7 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: "Missing required fields" });
             }
 
-            const newHabit = {
+            const habit = await prisma.habit.create({
                 data: {
                     habitName: habit_name,
                     habitTarget: Number(habit_target) || 0,
@@ -79,23 +108,22 @@ export default async function handler(req, res) {
                     habitProgress: Number(habit_progress) || 0,
                     habitDescription: habit_description || "",
                     entryImage: entry_image || null,
-                    users_permissions_user: { connect: [userDocumentId] }
-                },
-            };
-
-            const postRes = await fetch(`${STRAPI_URL}/api/habits`, {
-                method: "POST",
-                headers: { 
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify(newHabit),
+                    userDocumentId
+                }
             });
 
-            const postData = await postRes.json();
-            if (!postRes.ok) return res.status(postRes.status).json({ error: postData });
-
-            return res.status(200).json(postData);
+            return res.status(200).json({
+                data: {
+                    id: habit.id,
+                    documentId: habit.documentId,
+                    habitName: habit.habitName,
+                    habitTarget: habit.habitTarget,
+                    habitCycle: habit.habitCycle,
+                    habitProgress: habit.habitProgress,
+                    habitDescription: habit.habitDescription,
+                    entryImage: habit.entryImage
+                }
+            });
 
         } catch (err) {
             console.error("POST /api/habits error:", err);
@@ -113,41 +141,43 @@ export default async function handler(req, res) {
             }
 
             // Fetch habit for ownership check
-            const habitRes = await fetch(`${STRAPI_URL}/api/habits/${documentId}?populate=users_permissions_user`, {
-                headers: { "Authorization": `Bearer ${token}` },
+            const habit = await prisma.habit.findUnique({
+                where: { documentId }
             });
-            const habitData = await habitRes.json();
-            if (!habitRes.ok) return res.status(habitRes.status).json({ error: habitData });
 
-            const habitUserDocumentId = habitData?.data?.users_permissions_user?.documentId;
-            if (habitUserDocumentId !== userDocumentId) {
+            if (!habit) {
+                return res.status(404).json({ error: "Habit not found" });
+            }
+
+            if (habit.userDocumentId !== userDocumentId) {
                 return res.status(403).json({ error: "Not authorized to update this habit" });
             }
 
             // Update habit
-            const updatedHabit = {
+            const updated = await prisma.habit.update({
+                where: { documentId },
                 data: {
-                    habitName: habit_name,
-                    habitTarget: Number(habit_target),
-                    habitCycle: habit_cycle,
-                    habitProgress: Number(habit_progress),
-                    habitDescription: habit_description,
-                },
-            };
-
-            const updateRes = await fetch(`${STRAPI_URL}/api/habits/${documentId}`, {
-                method: "PUT",
-                headers: { 
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify(updatedHabit),
+                    habitName: habit_name !== undefined ? habit_name : habit.habitName,
+                    habitTarget: habit_target !== undefined ? Number(habit_target) : habit.habitTarget,
+                    habitCycle: habit_cycle !== undefined ? habit_cycle : habit.habitCycle,
+                    habitProgress: habit_progress !== undefined ? Number(habit_progress) : habit.habitProgress,
+                    habitDescription: habit_description !== undefined ? habit_description : habit.habitDescription,
+                    entryImage: entry_image !== undefined ? entry_image : habit.entryImage
+                }
             });
 
-            const updateData = await updateRes.json();
-            if (!updateRes.ok) return res.status(updateRes.status).json({ error: updateData });
-
-            return res.status(200).json(updateData);
+            return res.status(200).json({
+                data: {
+                    id: updated.id,
+                    documentId: updated.documentId,
+                    habitName: updated.habitName,
+                    habitTarget: updated.habitTarget,
+                    habitCycle: updated.habitCycle,
+                    habitProgress: updated.habitProgress,
+                    habitDescription: updated.habitDescription,
+                    entryImage: updated.entryImage
+                }
+            });
         } catch (error) {
             console.error("PUT /api/habits error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
@@ -163,38 +193,24 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: "Habit ID and userDocumentId are required" });
             }
 
-            // Step 1: Fetch the habit to verify ownership
-            const habitRes = await fetch(`${STRAPI_URL}/api/habits/${documentId}?populate=users_permissions_user`, {
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                },
+            // Fetch habit for ownership check
+            const habit = await prisma.habit.findUnique({
+                where: { documentId }
             });
 
-            if (!habitRes.ok) {
-                const errorData = await habitRes.json().catch(() => null);
-                return res.status(habitRes.status).json({ error: errorData || "Failed to fetch habit" });
+            if (!habit) {
+                return res.status(404).json({ error: "Habit not found" });
             }
 
-            const habitData = await habitRes.json();
-
-            // Step 2: Check ownership using userDocumentId
-            const habitUserDocumentId = habitData?.data?.users_permissions_user?.documentId;
-            if (habitUserDocumentId !== userDocumentId) {
+            // Check ownership using userDocumentId
+            if (habit.userDocumentId !== userDocumentId) {
                 return res.status(403).json({ error: "Not authorized to delete this habit" });
             }
 
-            // Step 3: Delete the habit
-            const deleteRes = await fetch(`${STRAPI_URL}/api/habits/${documentId}`, {
-                method: "DELETE",
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                },
+            // Delete the habit
+            await prisma.habit.delete({
+                where: { documentId }
             });
-
-            if (!deleteRes.ok) {
-                const errData = await deleteRes.json().catch(() => null);
-                return res.status(deleteRes.status).json({ error: errData || "Failed to delete habit" });
-            }
 
             return res.status(200).json({ message: "habit successfully deleted" });
 
@@ -203,8 +219,6 @@ export default async function handler(req, res) {
             return res.status(500).json({ error: "Internal Server Error" });
         }
     }
-
-
 
     // ---------- METHOD NOT ALLOWED ----------
     else {

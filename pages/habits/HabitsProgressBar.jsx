@@ -1,6 +1,6 @@
 import { useMediaQuery } from "react-responsive";
 
-const HabitsProgressBar = ({ daily, weekly, monthly }) => {
+const HabitsProgressBar = ({ daily = 0, weekly = 0, monthly = 0 } = {}) => {
   const total = daily + weekly + monthly;
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 

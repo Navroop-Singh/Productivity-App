@@ -1,6 +1,6 @@
 import { useMediaQuery } from "react-responsive";
 
-const NumericalStatusHabits = ({ daily, weekly, monthly, total }) => {
+const NumericalStatusHabits = ({ daily = 0, weekly = 0, monthly = 0, total = 0 } = {}) => {
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 
   return (

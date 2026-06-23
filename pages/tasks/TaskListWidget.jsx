@@ -5,7 +5,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useMediaQuery } from "react-responsive";
 
-const TaskListWidget = ({ tasks, setTasks, loading }) => {
+const TaskListWidget = ({ tasks = [], setTasks, loading }) => {
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 
   const statusOptions = [

@@ -3,7 +3,7 @@ import { useMediaQuery } from "react-responsive";
 import PieChart from "../../components/PieChart";
 import BarChart from "../../components/BarChart";
 
-const TasksChart = ({ counts, loading }) => {
+const TasksChart = ({ counts = { notStarted: 0, inProgress: 0, completed: 0 }, loading }) => {
   const [chartType, setChartType] = useState("pie");
   const isMobile = useMediaQuery({ query: "(max-width: 758px)" });
 

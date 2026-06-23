@@ -41,9 +41,18 @@ const Login = () => {
       }
 
       // store user + token in local storage
+      const userDocumentId =
+        data.userDocumentId || data.user?.documentId || data.user?.id;
+
+      if (!userDocumentId) {
+        setErrorMessage("Login succeeded but user id was not returned.");
+        setLoading(false);
+        return;
+      }
+
       localStorage.setItem("jwt", data.jwt);
       localStorage.setItem("user", JSON.stringify(data.user));
-      localStorage.setItem("userDocumentId", data.user.documentId);
+      localStorage.setItem("userDocumentId", userDocumentId);
 
       router.push("/task-dashboard");
     } catch (error) {

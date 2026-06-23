@@ -9,7 +9,7 @@ import {
   faRefresh,
 } from "@fortawesome/free-solid-svg-icons";
 
-const HabitListWidget = ({ habits, onHabitUpdate }) => {
+const HabitListWidget = ({ habits = [], onHabitUpdate }) => {
   const [habitsData, setHabits] = useState(habits);
 
   useEffect(() => setHabits(habits), [habits]);

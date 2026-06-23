@@ -1,12 +1,11 @@
+import prisma from "../../lib/prisma";
+import { authenticate } from "../../lib/auth";
+
 export default async function handler(req, res) {
-    const STRAPI_URL = process.env.STRAPI_URL;
-    
-    // retrieve token from request
-    const auth = req.headers.authorization;
-    if (!auth) {
-        return res.status(401).json({ error: "No token found" });
+    const decoded = authenticate(req);
+    if (!decoded) {
+        return res.status(401).json({ error: "No token found or invalid token" });
     }
-    const token = auth.split(" ")[1];
 
     // ---------- GET HANDLER ----------
     if (req.method === "GET") {
@@ -19,32 +18,67 @@ export default async function handler(req, res) {
 
             // SINGLE SESSION
             if (documentId) {
-                const sessionRes = await fetch(`${STRAPI_URL}/api/worksessions/${documentId}?populate=users_permissions_user`, {
-                    headers: { "Authorization": `Bearer ${token}` },
+                const session = await prisma.workSession.findUnique({
+                    where: { documentId },
+                    include: { user: true }
                 });
-                const sessionData = await sessionRes.json();
-                if (!sessionRes.ok) return res.status(sessionRes.status).json({ error: sessionData });
+
+                if (!session) {
+                    return res.status(404).json({ error: "Session not found" });
+                }
 
                 // Ownership check
-                const sessionUserDocumentId = sessionData?.data?.users_permissions_user?.documentId;
-                if (sessionUserDocumentId !== userDocumentId) {
+                if (session.userDocumentId !== userDocumentId) {
                     return res.status(403).json({ error: "Not authorized to view this session" });
                 }
 
-                return res.status(200).json(sessionData);
+                return res.status(200).json({
+                    data: {
+                        id: session.id,
+                        documentId: session.documentId,
+                        sessionName: session.sessionName,
+                        duration: session.duration,
+                        focusScore: session.focusScore,
+                        completed: session.completed,
+                        createdAt: session.createdAt,
+                        updatedAt: session.updatedAt,
+                        users_permissions_user: {
+                            id: session.user.id,
+                            documentId: session.user.documentId,
+                            username: session.user.username,
+                            email: session.user.email
+                        }
+                    }
+                });
             }
 
             // ALL SESSIONS FOR USER
-            const listRes = await fetch(`${STRAPI_URL}/api/worksessions?filters[users_permissions_user][documentId][$eq]=${userDocumentId}&populate=users_permissions_user`, {
-                headers: { "Authorization": `Bearer ${token}` },
+            const sessions = await prisma.workSession.findMany({
+                where: { userDocumentId },
+                include: { user: true }
             });
-            const listData = await listRes.json();
-            if (!listRes.ok) return res.status(listRes.status).json({ error: listData });
 
-            return res.status(200).json(listData);
+            const formatted = sessions.map((session) => ({
+                id: session.id,
+                documentId: session.documentId,
+                sessionName: session.sessionName,
+                duration: session.duration,
+                focusScore: session.focusScore,
+                completed: session.completed,
+                createdAt: session.createdAt,
+                updatedAt: session.updatedAt,
+                users_permissions_user: {
+                    id: session.user.id,
+                    documentId: session.user.documentId,
+                    username: session.user.username,
+                    email: session.user.email
+                }
+            }));
+
+            return res.status(200).json({ data: formatted });
 
         } catch (error) {
-            console.error("GET /api/sessions error:", error);
+            console.error("GET /api/worksession error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
         }
     }
@@ -53,36 +87,34 @@ export default async function handler(req, res) {
     else if (req.method === "POST") {
         try {
             const { session_name, duration, userDocumentId } = req.body;
-            if (!session_name || !duration || !userDocumentId) {
+            if (!session_name || duration === undefined || !userDocumentId) {
                 return res.status(400).json({ error: "Missing required fields" });
             }
 
-            const newSession = {
+            const session = await prisma.workSession.create({
                 data: {
                     sessionName: session_name,
-                    duration: duration,
-                    users_permissions_user: { connect: [userDocumentId] }
-                },
-            };
-
-            const postRes = await fetch(`${STRAPI_URL}/api/worksessions`, {
-                method: "POST",
-                headers: { 
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify(newSession),
+                    duration: String(duration),
+                    userDocumentId,
+                    completed: false
+                }
             });
 
-            const postData = await postRes.json();
-            if (!postRes.ok) return res.status(postRes.status).json({ error: postData });
-
-            return res.status(200).json(postData);
+            return res.status(200).json({
+                data: {
+                    id: session.id,
+                    documentId: session.documentId,
+                    sessionName: session.sessionName,
+                    duration: session.duration,
+                    completed: session.completed
+                }
+            });
         } catch (error) {
             console.error("POST /api/worksession error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
         }
     }
+
     // ---------- PUT HANDLER ----------
     else if (req.method === "PUT") {
         try {
@@ -93,95 +125,78 @@ export default async function handler(req, res) {
             }
             
             // Fetch session for ownership check
-            const sessionRes = await fetch(
-                `${STRAPI_URL}/api/worksessions/${documentId}?populate=users_permissions_user`,
-                { headers: { "Authorization": `Bearer ${token}` } }
-            );
-            const sessionData = await sessionRes.json();
-            if (!sessionRes.ok) return res.status(sessionRes.status).json({ error: sessionData });
+            const session = await prisma.workSession.findUnique({
+                where: { documentId }
+            });
 
-            const sessionUserDocumentId = sessionData?.data?.users_permissions_user?.documentId;
-            if (sessionUserDocumentId !== userDocumentId) {
+            if (!session) {
+                return res.status(404).json({ error: "Session not found" });
+            }
+
+            if (session.userDocumentId !== userDocumentId) {
                 return res.status(403).json({ error: "Not authorized to update this session" });
             }
 
-            // Prepare dynamic update object (only update fields sent)
-            const updatedSession = {
-                data: { ...fieldsToUpdate }
-            };
+            // Prepare update payload
+            const updateData = {};
+            if (fieldsToUpdate.session_name !== undefined) updateData.sessionName = fieldsToUpdate.session_name;
+            if (fieldsToUpdate.sessionName !== undefined) updateData.sessionName = fieldsToUpdate.sessionName;
+            if (fieldsToUpdate.duration !== undefined) updateData.duration = String(fieldsToUpdate.duration);
+            if (fieldsToUpdate.focusScore !== undefined) updateData.focusScore = Number(fieldsToUpdate.focusScore);
+            if (fieldsToUpdate.completed !== undefined) updateData.completed = Boolean(fieldsToUpdate.completed);
 
-            const updateRes = await fetch(`${STRAPI_URL}/api/worksessions/${documentId}`, {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": `Bearer ${token}`,
-                },
-                body: JSON.stringify(updatedSession),
+            const updated = await prisma.workSession.update({
+                where: { documentId },
+                data: updateData
             });
 
-            const updateData = await updateRes.json();
-            if (!updateRes.ok) return res.status(updateRes.status).json({ error: updateData });
-
-            return res.status(200).json(updateData);
+            return res.status(200).json({
+                data: {
+                    id: updated.id,
+                    documentId: updated.documentId,
+                    sessionName: updated.sessionName,
+                    duration: updated.duration,
+                    focusScore: updated.focusScore,
+                    completed: updated.completed
+                }
+            });
         } catch (error) {
             console.error("PUT /api/worksession error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
         }
     }
 
-
-    /*
-    // ---------- DELETE HANDLER FROM TASK USE AS TEMPLATE ----------
+    // ---------- DELETE HANDLER ----------
     else if (req.method === "DELETE") {
         try {
             const { documentId, userDocumentId } = req.body;
 
             if (!documentId || !userDocumentId) {
-                return res.status(400).json({ error: "Task ID and userDocumentId are required" });
+                return res.status(400).json({ error: "Session ID and userDocumentId are required" });
             }
 
-            // Step 1: Fetch the task to verify ownership
-            const taskRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}?populate=users_permissions_user`, {
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                },
+            const session = await prisma.workSession.findUnique({
+                where: { documentId }
             });
 
-            if (!taskRes.ok) {
-                const errorData = await taskRes.json().catch(() => null);
-                return res.status(taskRes.status).json({ error: errorData || "Failed to fetch task" });
+            if (!session) {
+                return res.status(404).json({ error: "Session not found" });
             }
 
-            const taskData = await taskRes.json();
-
-            // Step 2: Check ownership using userDocumentId
-            const taskUserDocumentId = taskData?.data?.users_permissions_user?.documentId;
-            if (taskUserDocumentId !== userDocumentId) {
-                return res.status(403).json({ error: "Not authorized to delete this task" });
+            if (session.userDocumentId !== userDocumentId) {
+                return res.status(403).json({ error: "Not authorized to delete this session" });
             }
 
-            // Step 3: Delete the task
-            const deleteRes = await fetch(`${STRAPI_URL}/api/tasks/${documentId}`, {
-                method: "DELETE",
-                headers: {
-                    "Authorization": `Bearer ${token}`,
-                },
+            await prisma.workSession.delete({
+                where: { documentId }
             });
 
-            if (!deleteRes.ok) {
-                const errData = await deleteRes.json().catch(() => null);
-                return res.status(deleteRes.status).json({ error: errData || "Failed to delete task" });
-            }
-
-            return res.status(200).json({ message: "Task successfully deleted" });
-
+            return res.status(200).json({ message: "Session successfully deleted" });
         } catch (error) {
-            console.error("Error deleting task:", error);
+            console.error("DELETE /api/worksession error:", error);
             return res.status(500).json({ error: "Internal Server Error" });
         }
     }
-    */
-
 
     // ---------- METHOD NOT ALLOWED ----------
     else {

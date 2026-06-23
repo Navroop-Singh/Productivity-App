@@ -69,16 +69,16 @@ const SignUp = () => {
             
             // grab the full name to store in user profile
             const { jwt, user } = data;
+            const userDocumentId = user?.documentId || user?.id;
 
-            if(!jwt || !user?.documentId) {
+            if (!jwt || !userDocumentId) {
                 setError("Failed to get user credentials");
                 setLoading(false);
                 return;
             }
 
             localStorage.setItem("jwt", jwt);
-            localStorage.setItem("userDocumentId", user.documentId);
-            // localStorage.setItem("userId", user.id);
+            localStorage.setItem("userDocumentId", userDocumentId);
 
             // make the user profile
             const profileRes = await fetch("/api/userprofile", {
@@ -86,7 +86,7 @@ const SignUp = () => {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     jwt,
-                    userDocumentId: user.documentId,                    
+                    userDocumentId,
                     fullname: fullName,
                 }),
             });
