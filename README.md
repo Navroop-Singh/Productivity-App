@@ -2,6 +2,8 @@
 
 Pancake Planner is a modern, responsive, and visually polished productivity dashboard designed for managing tasks, tracking habits, and recording focused work sessions. Built with Next.js, Prisma ORM, and PostgreSQL, this application is optimized for fast performance and serverless hosting on Vercel.
 
+Live Demo: https://productivity-app-4mhf-hz9tw3es9-navroops-projects.vercel.app 
+
 ---
 
 ## 🌟 Key Features
